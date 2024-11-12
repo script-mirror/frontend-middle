@@ -1,0 +1,34 @@
+.boxAnalise {
+    background-color: #00000023;
+    width: 18vw;
+    height: auto;
+    border-radius: 1.25rem;
+    border: 0.15rem solid #53145227;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-right: 2rem;
+
+    .title {
+        background-color: #4f104e;
+        color: #ffffff;
+        border-radius: 1.25rem 1.25rem 0 0;
+        text-align: center;
+        width: 100%;
+        padding: 0.5rem;
+    }
+
+    .multipleSelect {
+        width: 90%; /* Mude para 100% para ocupar o espaço disponível */
+        color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+        & {
+            width: 80vw;
+            margin-right: 0;
+            margin-bottom: 1rem;
+            font-size: 10px;
+        }
+    }
+}

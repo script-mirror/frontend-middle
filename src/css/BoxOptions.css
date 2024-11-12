@@ -1,0 +1,48 @@
+.boxOptions {
+    background-color: #963994;
+    width: 90vw;
+    height: 21vh;
+    margin-top: 1rem;
+    border-radius: 1.25rem;
+    padding: 1rem 3vw;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    & .btnPlotar {
+        width: 8rem;
+        height: 3rem;
+        margin-left: 220px;
+        background-color: #00BF3A;
+        color: #ffffff;
+        font-weight: bold;
+        border-radius: 10px;
+        border: none;
+        transition: 0.4s;
+        cursor: pointer;
+
+        &:hover {
+            transform: scale(1.1);
+            background-color: #007222;
+            transition: 0.4s;
+        }
+    }
+
+    @media (max-width: 768px) {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem 2rem;
+
+        & button {
+            width: 100%; /* Para preencher todo o espaço disponível */
+            margin-left: 0;
+            margin-top: 1rem; /* Adiciona um espaço acima do botão para telas pequenas */
+        }
+    }
+
+    @media (max-width: 480px) {
+        & button {
+            width: 90%; /* Reduz um pouco o tamanho em telas ainda menores */
+        }
+    }
+}
