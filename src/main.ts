@@ -1,7 +1,11 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import './registerServiceWorker'
-import router from './router'
-import store from './store'
-
-createApp(App).use(store).use(router).mount('#app')
+import { createApp } from "vue";
+import App from "./App.vue";
+import "./registerServiceWorker";
+import vuetify from "./plugins/vuetify";
+import router from "./router";
+import store from "./store";
+import { appServiceProvider } from "@/serviceProvider";
+const app = createApp(App);
+app.use(store).use(vuetify).use(router);
+appServiceProvider.registerServices(app);
+app.mount("#app");

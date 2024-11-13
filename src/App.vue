@@ -1,9 +1,10 @@
 <template>
   <nav>
     <router-link to="/">Home</router-link> |
-    <router-link to="/about">About</router-link>
+    <router-link to="/about">About</router-link> |
+    <router-link to="/enaPrevisoes">Ena Previsoes</router-link>
   </nav>
-  <router-view/>
+  <router-view />
 </template>
 
 <style lang="scss">
@@ -28,3 +29,14 @@ nav {
   }
 }
 </style>
+
+<script setup lang="ts">
+import { provide } from "vue";
+import { AcomphService } from "@/services/acomph.service";
+import { ChuvaService } from "@/services/chuva.service";
+import { EnaService } from "@/services/ena.service";
+
+provide("acomphService", AcomphService);
+provide("chuvaService", ChuvaService);
+provide("enaService", EnaService);
+</script>
