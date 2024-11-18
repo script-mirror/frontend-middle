@@ -1,11 +1,6 @@
-import { createApp } from "vue";
-import App from "./App.vue";
-import "./registerServiceWorker";
-import vuetify from "./plugins/vuetify";
-import router from "./router";
-import store from "./store";
-import { appServiceProvider } from "@/serviceProvider";
-const app = createApp(App);
-app.use(store).use(vuetify).use(router);
-appServiceProvider.registerServices(app);
-app.mount("#app");
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from '../../raizen-power-trading-front-middle/app/app.config';
+import { AppComponent } from '../../raizen-power-trading-front-middle/app/app.component';
+
+bootstrapApplication(AppComponent, appConfig)
+  .catch((err) => console.error(err));

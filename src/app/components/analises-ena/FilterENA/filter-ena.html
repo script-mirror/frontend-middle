@@ -1,0 +1,19 @@
+<div class="divENA">
+    <h2>ENA</h2>
+    <div
+    class="shadow p-3 mb-5 bg-white rounded"
+    style="background-color: gray"
+    v-for="(enaModel, index) in enaModels"
+    >
+    ENA {{ index }}
+        <v-select
+                    :items=acomphOptions
+                    variant="outlined"
+                    placeholder="Selecione um filtro"
+                    class="selectFiltro"
+                    v-model="granularidadeOption"
+                    density="compact"
+                ></v-select>
+    </div>
+    <v-btn v-on:click="adicionarEna">Adicionar ENA <b>+</b></v-btn>
+</div>
