@@ -4,4 +4,8 @@
   <option value="previsoes">Previsões</option>
 </select>
 
-<app-filter-ena></app-filter-ena>
+<app-filter-ena [enasSelecionadas]="enasSelecionadas" (enasSelecionadasChange)="onEnasSelecionadasChange($event)"></app-filter-ena>
+
+<app-filter-prevs [modelosSelecionados]="prevModelsSelecionados"></app-filter-prevs>
+<p>analise selecionada: {{analiseSelecionada }}</p>
+<p>enas selecionadas: {{enasSelecionadas}}</p>

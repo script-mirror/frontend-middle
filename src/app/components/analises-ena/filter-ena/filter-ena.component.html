@@ -1,17 +1,25 @@
 <h2>ENA</h2>
+<div class="" [formGroup]="enaForm">
+  <div formArrayName="enaModels">
     <div
-        class="shadow p-3 mb-5 bg-white rounded"
-        style="background-color: rgb(255, 255, 255)"
-        *ngFor="let enaModel of enaModels; let index = index"
+      class="shadow p-3 mb-5 bg-white rounded"
+      style="background-color: rgb(255, 255, 255)"
+      *ngFor="let control of enaModels.controls; let index = index"
+      [formGroupName]="index"
     >
-        ENA {{ index }}
-        <mat-form-field appearance="outline" class="selectFiltro">
-            <mat-label>Selecione um filtro</mat-label>
-            <mat-select [(ngModel)]="granularidadeOption">
-                <mat-option *ngFor="let option of acomphOptions" [value]="option">
-                    {{ option }}
-                </mat-option>
-            </mat-select>
-        </mat-form-field>
+      ENA {{ index }}
+      <mat-form-field appearance="outline" class="selectFiltro">
+        <mat-label>Selecione um filtro</mat-label>
+        <mat-select formControlName="referenceDay" (selectionChange)="emitirEnasSelecionadas()">
+          <mat-option *ngFor="let option of acomphOptions" [value]="option">
+            {{ option }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
     </div>
-    <button mat-raised-button color="primary" (click)="adicionarEna()">Adicionar ENA <b>+</b></button>
+  </div>
+  <button mat-raised-button color="primary" (click)="adicionarEna()">Adicionar ENA <b>+</b></button>
+
+</div>
+
+<!--{{ enaForm.value | json }}-->

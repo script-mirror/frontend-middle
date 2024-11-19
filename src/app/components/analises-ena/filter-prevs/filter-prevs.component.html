@@ -1,0 +1,34 @@
+
+<!--<mat-form-field>-->
+<!--  <ngx-multiple-dates [matDatepicker]="picker" placeholder="Selecione Datas" name="excludedDates"-->
+<!--                      [(ngModel)]="selectedDates" >-->
+<!--  </ngx-multiple-dates>-->
+<!--  <mat-datepicker-toggle matPrefix [for]="picker" ></mat-datepicker-toggle>-->
+<!--  <mat-datepicker #picker></mat-datepicker>-->
+<!--</mat-form-field>-->
+
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Escolha as datas</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <mat-form-field class="full-width">
+      <mat-label>Escolha</mat-label>
+      <ngx-multiple-dates [matDatepicker]="pickerSimple" placeholder="Escolha"
+                          #forValuesOutput="ngxMultipleDates">
+      </ngx-multiple-dates>
+      <mat-datepicker #pickerSimple></mat-datepicker>
+    </mat-form-field>
+    <pre>{{ forValuesOutput.value | json }}</pre>
+  </mat-card-content>
+</mat-card>
+
+<div>
+  <h3>Selected Dates:</h3>
+  <ul>
+    <li *ngFor="let date of selectedDates">
+      {{ date | date: 'longDate' }}
+    </li>
+  </ul>
+</div>
+
