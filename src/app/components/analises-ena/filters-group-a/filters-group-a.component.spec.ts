@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { FilterPrevsComponent } from './filter-prevs.component';
+import { FiltersGroupAComponent } from './filters-group-a.component';
 
-describe('FilterPrevsComponent', () => {
-  let component: FilterPrevsComponent;
-  let fixture: ComponentFixture<FilterPrevsComponent>;
+describe('FiltersGroupAComponent', () => {
+  let component: FiltersGroupAComponent;
+  let fixture: ComponentFixture<FiltersGroupAComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FilterPrevsComponent]
+      imports: [FiltersGroupAComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(FilterPrevsComponent);
+    fixture = TestBed.createComponent(FiltersGroupAComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

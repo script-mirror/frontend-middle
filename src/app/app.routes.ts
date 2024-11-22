@@ -1,14 +1,17 @@
 import { Routes } from '@angular/router';
-import { AnalisesEnaComponent } from './pages/AnaliseENA/analises-ena/analises-ena.component';
+import { AnalisesEnaComponent } from './pages/ENA/analises-ena/analises-ena.component';
+import { HomeComponent } from './pages/home/home.component';
+import { CalculadoraPldComponent } from './pages/PLD/calculadora-pld/calculadora-pld.component';
 
-// export const routes: Routes = [
-//   { path: '', component: HomeComponent }
-// ];
 
 export const routes: Routes = [
-  { path: 'analises-ena', component: AnalisesEnaComponent }
+  { path: '', component: HomeComponent },
+  { path: 'analises-ena', component: AnalisesEnaComponent },
+  { path: 'calculadora-pld', component: CalculadoraPldComponent }
+
 ];
 
-// export const routes: Routes = [
-//   { path: '/calculadora-pld', component: CalculadoraPLDComponent }
-// ];
+
+
+
+

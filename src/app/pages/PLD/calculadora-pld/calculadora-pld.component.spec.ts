@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { FilterEnaComponent } from './filter-ena.component';
+import { CalculadoraPldComponent } from './calculadora-pld.component';
 
-describe('FilterEnaComponent', () => {
-  let component: FilterEnaComponent;
-  let fixture: ComponentFixture<FilterEnaComponent>;
+describe('CalculadoraPldComponent', () => {
+  let component: CalculadoraPldComponent;
+  let fixture: ComponentFixture<CalculadoraPldComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FilterEnaComponent]
+      imports: [CalculadoraPldComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(FilterEnaComponent);
+    fixture = TestBed.createComponent(CalculadoraPldComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
