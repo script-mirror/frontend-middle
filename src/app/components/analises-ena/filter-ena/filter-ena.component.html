@@ -1,25 +1,23 @@
-<h2>ENA</h2>
-<div class="" [formGroup]="enaForm">
-  <div formArrayName="enaModels">
-    <div
-      class="shadow p-3 mb-5 bg-white rounded"
-      style="background-color: rgb(255, 255, 255)"
-      *ngFor="let control of enaModels.controls; let index = index"
-      [formGroupName]="index"
-    >
-      ENA {{ index }}
-      <mat-form-field appearance="outline" class="selectFiltro">
-        <mat-label>Selecione um filtro</mat-label>
-        <mat-select formControlName="referenceDay" (selectionChange)="emitirEnasSelecionadas()">
-          <mat-option *ngFor="let option of acomphOptions" [value]="option">
-            {{ option }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-  </div>
-  <button mat-raised-button color="primary" (click)="adicionarEna()">Adicionar ENA <b>+</b></button>
-
-</div>
-
-<!--{{ enaForm.value | json }}-->
+<h4>ENA</h4>
+<mat-card>
+  <mat-form-field appearance="outline">
+    <mat-label>Data Inicial</mat-label>
+    <input matInput [matDatepicker]="dataInicialPicker" [(ngModel)]="dataInicial">
+    <mat-datepicker-toggle matSuffix [for]="dataInicialPicker"></mat-datepicker-toggle>
+    <mat-datepicker #dataInicialPicker></mat-datepicker>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Data Final</mat-label>
+    <input matInput [matDatepicker]="dataFinalPicker" [(ngModel)]="dataFinal">
+    <mat-datepicker-toggle matSuffix [for]="dataFinalPicker"></mat-datepicker-toggle>
+    <mat-datepicker #dataFinalPicker></mat-datepicker>
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="selectAcomph">
+    <mat-label>Opções de Acomph</mat-label>
+    <mat-select [(ngModel)]="selectedEnaModels" multiple>
+      <mat-option *ngFor="let enaModel of enaModels" [value]="enaModel">
+        {{ enaModel.nome }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+</mat-card>

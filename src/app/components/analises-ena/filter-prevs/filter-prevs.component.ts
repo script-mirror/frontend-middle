@@ -1,8 +1,6 @@
 import {Component, EventEmitter, Input, Output, output} from '@angular/core';
-import {BrowserModule} from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatDatepickerInputEvent, MatDatepickerModule} from '@angular/material/datepicker';
+import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatInputModule} from '@angular/material/input';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
@@ -15,20 +13,28 @@ import {MatCard, MatCardContent, MatCardHeader, MatCardTitle} from '@angular/mat
 @Component({
   selector: 'app-filter-prevs',
   standalone: true,
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     NgxMultipleDatesModule,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
     MatIconModule,
-    MatNativeDateModule, FormsModule, MatCard, MatCardHeader, MatCardContent, MatCardTitle],
+    MatNativeDateModule, 
+    FormsModule, 
+    MatCard, 
+    MatCardHeader, 
+    MatCardContent, 
+    MatCardTitle
+  ],
   templateUrl: './filter-prevs.component.html',
   styleUrl: './filter-prevs.component.css'
 })
+
+
 export class FilterPrevsComponent {
   selectedDates: Date[] = [];
-
 
   @Input() modelosSelecionados!: [];
 

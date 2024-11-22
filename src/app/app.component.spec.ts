@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AppComponent } from '../../raizen-power-trading-front-angular-middle/src/app/app.component';
+import { AppComponent } from '../../../raizen-power-trading-front-middle/src/app/app.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {

@@ -1,1 +1,27 @@
+.mat-mdc-card {
+    width: 300px;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+}
+
+.mat-mdc-card.mdc-card{
+    height: 90px;
+}
+
+.mat-mdc-card-content:first-child {
+    padding-top: 8px;
+}
+
+h4{
+    font-family: "Montserrat", serif;
+    margin: 0 0 10px 0;
+    color: #ffffff;
+}
+
+.date-multiselect {
+    max-height: 35px; /* Ajuste a altura conforme necessário */
+    overflow-y: auto;
+}
 

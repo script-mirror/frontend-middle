@@ -1,0 +1,52 @@
+.filtrosGrafico{
+    display: flex;
+    flex-direction: row;
+    margin: 15px 10px;
+    gap: 30px;
+}
+
+.filtrosAnalise{
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+    justify-content: center;
+    align-self: center;
+}
+
+.selecaoAnalise{
+    display: flex;
+    flex-direction: column;
+}
+
+mat-card{
+    width: 300px;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    padding-top: 20px;
+}
+
+mat-form-field{
+    width: 230px;
+}
+
+h4{
+    font-family: "Montserrat", serif;
+    margin: 0 0 10px 0;
+}
+
+.parameters{
+    display: flex; 
+    flex-direction: column; 
+    background-color: #782777;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.mat-mdc-raised-button:not(:disabled){
+    color: #782777;
+    margin-top: 30px;
+    padding: 25px;
+    width: 150px;
+    font-size: 15px;
+}
