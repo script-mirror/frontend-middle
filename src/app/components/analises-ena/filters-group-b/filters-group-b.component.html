@@ -1,0 +1,67 @@
+<div class="parametersBtn">
+    <button mat-mini-fab aria-label="Image icon button">
+        <mat-icon>image</mat-icon>
+    </button>
+    <button mat-mini-fab aria-label="Table icon button">
+        <mat-icon>table_chart</mat-icon>
+    </button>
+    <button mat-mini-fab aria-label="Favorite icon button">
+        <mat-icon>favorite</mat-icon>
+    </button>
+    <button mat-mini-fab aria-label="Settings icon button">
+        <mat-icon>settings</mat-icon>
+    </button>
+</div>
+<div class="parametersInputs">
+    <mat-form-field appearance="outline">
+        <mat-label>Nome da Aba</mat-label>
+        <input matInput>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+        <mat-label>Modelos Disponíveis</mat-label>
+        <mat-select>
+          <mat-option *ngFor="let option of modelos" [value]="option.value">
+            {{ option.viewValue }}
+          </mat-option>
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+        <mat-label>Medidas</mat-label>
+        <mat-select>
+          <mat-option *ngFor="let option of medidas" [value]="option.value">
+            {{ option.viewValue }}
+          </mat-option>
+        </mat-select>
+    </mat-form-field>
+    <div class="parametersGroups">
+        <mat-form-field appearance="outline">
+            <mat-label>Agrupar por</mat-label>
+            <mat-select>
+              <mat-option *ngFor="let option of agrupamentos" [value]="option.value">
+                {{ option.viewValue }}
+              </mat-option>
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Agrupamentos</mat-label>
+            <mat-select>
+              <mat-option *ngFor="let option of agrupamentosDisponiveis" [value]="option.value">
+                {{ option.viewValue }}
+              </mat-option>
+            </mat-select>
+        </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline">
+        <mat-label>Análise Temporal</mat-label>
+        <mat-select>
+          <mat-option *ngFor="let option of modelosAcomph" [value]="option.value">
+            {{ option.viewValue }}
+          </mat-option>
+        </mat-select>
+    </mat-form-field>
+    <p><mat-slide-toggle>Calcular diferença entre previsões</mat-slide-toggle></p>
+    <div class="boxBtns">
+        <button mat-raised-button color="primary" class="btnPlotar">PLOTAR</button>
+        <button mat-raised-button color="primary" class="btnPlotar">PLOTAR EM NOVA ABA</button>
+    </div>
+</div>
