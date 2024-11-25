@@ -26,4 +26,5 @@ body{
     flex-direction: column;
     background-color: #dadada;
     padding-left: 10px;
+    padding-right: 10px;
 }
