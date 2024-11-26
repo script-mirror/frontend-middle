@@ -8,10 +8,22 @@
   <mat-sidenav-container class="sidenav-container">
     <mat-sidenav #sidenav mode="side" class="sidenav">
       <mat-nav-list>
-        <a mat-list-item (click)="navigateTo('/')">Home</a>
-        <a mat-list-item (click)="navigateTo('/analises-ena')">Análise ENA</a>
-        <a mat-list-item (click)="navigateTo('/calculadora-pld')">Calculadora PLD</a>
-        <a mat-list-item (click)="navigateTo('/')">Gerar Chuva</a>
+        <div class="boxBtnNav">
+          <mat-icon class="iconNav">home</mat-icon>
+          <a mat-list-item (click)="navigateTo('/')">Home</a>  
+        </div>
+        <div class="boxBtnNav">
+          <mat-icon class="iconNav">energy_savings_leaf</mat-icon>
+          <a mat-list-item (click)="navigateTo('/analises-ena')">Análise ENA</a>  
+        </div>
+        <div class="boxBtnNav">
+          <mat-icon class="iconNav">calculate</mat-icon>
+          <a mat-list-item (click)="navigateTo('/calculadora-pld')">Calculadora PLD</a>  
+        </div>
+        <div class="boxBtnNav">
+          <mat-icon class="iconNav">water_drop</mat-icon>
+          <a mat-list-item (click)="navigateTo('/')">Gerar Chuva</a>  
+        </div>
       </mat-nav-list>
     </mat-sidenav>
     <mat-sidenav-content>

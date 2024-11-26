@@ -10,6 +10,7 @@ import { MatListModule } from '@angular/material/list';
 import { Router } from '@angular/router';
 
 
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -20,7 +21,7 @@ import { Router } from '@angular/router';
     MatIconModule,
     MatButtonModule,
     MatSidenavModule,
-    MatListModule,
+    MatListModule
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'

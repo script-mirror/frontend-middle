@@ -28,21 +28,26 @@ export class FiltersGroupAComponent {
   selectedDates: Date[] = [];
 
   options1 = [
-    { value: 'option1', viewValue: 'Option 1' },
-    { value: 'option2', viewValue: 'Option 2' },
-    { value: 'option3', viewValue: 'Option 3' }
+    { value: 'gpm', viewValue: 'GPM' },
+    { value: 'pdb', viewValue: 'PDP' },
+    { value: 'psat', viewValue: 'PSAT' },
   ];
 
   options2 = [
-    { value: 'option1', viewValue: 'Option 1' },
-    { value: 'option2', viewValue: 'Option 2' },
-    { value: 'option3', viewValue: 'Option 3' }
+    { value: 'cfs', viewValue: 'CFS' },
+    { value: 'gfs', viewValue: 'GFS' },
+    { value: 'gefs', viewValue: 'GEFS' },
+    { value: 'eta', viewValue: 'ETA' },
+    { value: 'merge', viewValue: 'MERGE' },
   ];
 
   options3 = [
-    { value: 'option1', viewValue: 'Option 1' },
-    { value: 'option2', viewValue: 'Option 2' },
-    { value: 'option3', viewValue: 'Option 3' }
+    { value: '00', viewValue: '00' },
+    { value: '01', viewValue: '01' },
+    { value: '02', viewValue: '02' },
+    { value: '03', viewValue: '03' },
+    { value: '04', viewValue: '04' },
+    { value: '05', viewValue: '05' },
   ];
 
   addDate(event: any) {

@@ -38,3 +38,19 @@
   .mat-nav-list a:hover {
     color: #f1f1f1;
   }
+
+  .iconNav{
+    padding: 11px; 
+    color: #82309f; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    left: 10px; 
+    position: relative;
+    z-index: 2
+  }
+
+  .boxBtnNav{
+    display: flex; 
+    flex-direction: row;
+  }

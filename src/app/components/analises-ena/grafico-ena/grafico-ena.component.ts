@@ -3,6 +3,8 @@ import { Component } from '@angular/core';
 import { NgxEchartsDirective, provideEcharts, NgxEchartsModule } from 'ngx-echarts';
 import { CommonModule } from '@angular/common';
 import { EChartsOption } from 'echarts';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-grafico-ena',
@@ -10,7 +12,9 @@ import { EChartsOption } from 'echarts';
   imports: [
     CommonModule, 
     NgxEchartsDirective,
-    NgxEchartsModule
+    NgxEchartsModule,
+    MatIconModule,
+    MatButtonModule
   ],
   templateUrl: './grafico-ena.component.html',
   styleUrl: './grafico-ena.component.css',
@@ -57,6 +61,15 @@ export class GraficoEnaComponent {
         105, 110, 115, 320, 125, 40, 35, 240, 115, 150
       ],
       smooth: true
-    }]
+    },
+    {
+      type: 'line',
+      data: [
+        10, 55, 11, 15, 15, 64, 20, 30, 33, 12, 233, 775, 65, 70, 75, 80, 15, 90, 65, 25, 100,
+        105, 12, 115, 320, 23, 23, 45, 250, 125
+      ],
+      smooth: true
+    }
+  ]
   };
 }

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FiltersGroupAComponent } from '../../../components/analises-ena/filters-group-a/filters-group-a.component';
 import { GraficoEnaComponent } from '../../../components/analises-ena/grafico-ena/grafico-ena.component';
 import { FiltersGroupBComponent } from '../../../components/analises-ena/filters-group-b/filters-group-b.component';
@@ -18,11 +19,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
     FiltersGroupBComponent,
     MatIconModule,
     MatButtonModule,
-    MatFormFieldModule
+    MatFormFieldModule,
+    CommonModule
   ],
   templateUrl: './analises-ena.component.html',
   styleUrl: './analises-ena.component.css'
 })
 export class AnalisesEnaComponent {
+  showParameters: boolean = true;
 
+  toggleParameters() {
+    this.showParameters = !this.showParameters;
+  }
 }
