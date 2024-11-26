@@ -2,6 +2,12 @@ import { Component } from '@angular/core';
 import { FiltersGroupAComponent } from '../../../components/analises-ena/filters-group-a/filters-group-a.component';
 import { GraficoEnaComponent } from '../../../components/analises-ena/grafico-ena/grafico-ena.component';
 import { FiltersGroupBComponent } from '../../../components/analises-ena/filters-group-b/filters-group-b.component';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+
+
+
 
 @Component({
   selector: 'app-analises-ena',
@@ -9,7 +15,10 @@ import { FiltersGroupBComponent } from '../../../components/analises-ena/filters
   imports: [
     FiltersGroupAComponent,
     GraficoEnaComponent,
-    FiltersGroupBComponent
+    FiltersGroupBComponent,
+    MatIconModule,
+    MatButtonModule,
+    MatFormFieldModule
   ],
   templateUrl: './analises-ena.component.html',
   styleUrl: './analises-ena.component.css'
