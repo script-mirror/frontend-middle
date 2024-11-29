@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FiltersGroupAComponent } from '../../../components/analises-ena/filters-group-a/filters-group-a.component';
+import { FiltersGroupAComponent } from '../../../components/analises-ena/filters-group-mapas/filters-group-a.component';
 import { GraficoEnaComponent } from '../../../components/analises-ena/grafico-ena/grafico-ena.component';
-import { FiltersGroupBComponent } from '../../../components/analises-ena/filters-group-b/filters-group-b.component';
+import { FiltersGroupBComponent } from '../../../components/analises-ena/filters-group-grafico/filters-group-b.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';

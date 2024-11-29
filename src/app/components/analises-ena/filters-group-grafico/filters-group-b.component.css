@@ -1,3 +1,10 @@
+:host {
+    --mdc-chip-label-text-color: #ffffff!important;
+    --mat-app-on-surface-variant: #ffffff!important; 
+    --mdc-outlined-text-field-input-text-color: transparent !important;
+}
+
+
 .parametersBtn{
     border-radius: 2px solid #000000;
     width: 100%;
@@ -35,3 +42,25 @@ mat-label{
 .mat-mdc-slide-toggle .mdc-switch:enabled+.mdc-label{
     color: #ffffff88;
 }
+
+.scrollable-dates {
+    max-height: 55px; 
+    overflow-y: auto;
+    overflow-x: hidden;
+    color: transparent;
+}
+
+.scrollable-dates::-webkit-scrollbar {
+    width: 10px;
+    background-color: #80387c;
+  }
+
+.scrollable-dates::-webkit-scrollbar-thumb {
+    background-color: #ffffff;
+
+  }
+
+  .scrollable-dates::placeholder {
+    color: transparent;
+  }
+
