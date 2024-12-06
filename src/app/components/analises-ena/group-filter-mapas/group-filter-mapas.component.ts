@@ -1,0 +1,101 @@
+import { Component, Output, EventEmitter, NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { NgxMultipleDatesModule} from 'ngx-multiple-dates';
+import { MaterialModule } from '../../../modules/material.module';
+
+
+interface Option {
+  value: string;
+  viewValue: string;
+}
+
+
+@Component({
+  selector: 'app-group-filter-mapas',
+  standalone: true,
+  imports: [
+    MaterialModule,
+    CommonModule,
+    NgxMultipleDatesModule,
+    FormsModule
+  ],
+  templateUrl: './group-filter-mapas.component.html',
+  styleUrls: ['./group-filter-mapas.component.css'],
+})
+
+
+export class GroupFilterMapasComponent {
+
+  @Output() valoresSelecionados = new EventEmitter<any>();
+
+  fontes: Option[] = [
+    { value: 'ena', viewValue: 'Ambas' },
+    { value: 'VNA', viewValue: 'VNA' },
+    { value: 'sager-ena', viewValue: 'PREVS' },
+  ]
+
+  medidas: Option[] = [
+    { value: 'mlt', viewValue: '%MLT' },
+    { value: 'mwmed', viewValue: 'MWmed' }
+  ];
+  
+  decks: Option[] = [
+
+  ];
+
+  bases: Option[] = [
+    { value: 'ena', viewValue: 'Semanal' },
+    { value: 'mensal', viewValue: 'Mensal'}
+  ];
+    
+  agrupamentos: Option[] = [
+    { value: 'bacias', viewValue: 'Bacias' },
+    { value: 'submercados', viewValue: 'Submercados' },
+    { value: 'ree', viewValue: 'REE' },
+  ];
+
+  agrupamentoBacias: Option[] = [
+    // Requisição de bacias
+  ];
+
+  agrupamentoSubmercados: Option[] = [
+    // Requisição de submercados
+  ];
+
+  agrupamentosREE: Option[] = [
+    // Requisição de reservatórios equivalentes
+  ];
+  
+  modelosAcomph: Option[] = [
+    { value: 'd0', viewValue: 'D-0' },
+    { value: 'd1', viewValue: 'D-1' },
+    { value: 'd2', viewValue: 'D-2' },
+  ];
+
+  datasAnaliseAcomph: Date[] = [];
+
+  constructor() { }
+
+  ngOnInit(): void {
+  }
+
+  onDatesChange(event: any): void {
+    this.datasAnaliseAcomph = event.value;
+  }
+
+  selecaoValores() {
+    const valoresSelecionados = {
+      fontes: this.fontes,
+      medidas: this.medidas,
+      decks: this.decks,
+      bases: this.bases,
+      agrupamentos: this.agrupamentos,
+      modelosAcomph: this.modelosAcomph,
+      datasAnaliseAcomph: this.datasAnaliseAcomph
+    };
+    this.valoresSelecionados.emit(valoresSelecionados);
+  }
+
+}
+

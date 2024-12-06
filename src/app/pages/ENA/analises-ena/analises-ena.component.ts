@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FiltersGroupAComponent } from '../../../components/analises-ena/filters-group-mapas/filters-group-a.component';
+import { GroupSelecaoMapasComponent } from '../../../components/analises-ena/group-selecao-mapas/group-selecao-mapas.component';
 import { GraficoEnaComponent } from '../../../components/analises-ena/grafico-ena/grafico-ena.component';
-import { FiltersGroupBComponent } from '../../../components/analises-ena/filters-group-grafico/filters-group-b.component';
+import { GroupFilterMapasComponent } from '../../../components/analises-ena/group-filter-mapas/group-filter-mapas.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,9 +14,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
   selector: 'app-analises-ena',
   standalone: true,
   imports: [
-    FiltersGroupAComponent,
+    GroupSelecaoMapasComponent,
     GraficoEnaComponent,
-    FiltersGroupBComponent,
+    GroupFilterMapasComponent,
     MatIconModule,
     MatButtonModule,
     MatFormFieldModule,

@@ -8,7 +8,6 @@ export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'analises-ena', component: AnalisesEnaComponent },
   { path: 'calculadora-pld', component: CalculadoraPldComponent }
-
 ];
 
 

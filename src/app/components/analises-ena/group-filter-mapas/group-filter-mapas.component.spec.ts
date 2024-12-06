@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { FiltersGroupBComponent } from './filters-group-b.component';
+import { GroupFilterMapasComponent } from './group-filter-mapas.component';
 
 describe('FiltersGroupBComponent', () => {
-  let component: FiltersGroupBComponent;
-  let fixture: ComponentFixture<FiltersGroupBComponent>;
+  let component: GroupFilterMapasComponent;
+  let fixture: ComponentFixture<GroupFilterMapasComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FiltersGroupBComponent]
+      imports: [GroupFilterMapasComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(FiltersGroupBComponent);
+    fixture = TestBed.createComponent(GroupFilterMapasComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

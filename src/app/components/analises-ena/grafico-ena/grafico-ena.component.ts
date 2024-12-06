@@ -3,8 +3,7 @@ import { Component } from '@angular/core';
 import { NgxEchartsDirective, provideEcharts, NgxEchartsModule } from 'ngx-echarts';
 import { CommonModule } from '@angular/common';
 import { EChartsOption } from 'echarts';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
+import { MaterialModule } from '../../../modules/material.module';
 
 @Component({
   selector: 'app-grafico-ena',
@@ -13,8 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
     CommonModule, 
     NgxEchartsDirective,
     NgxEchartsModule,
-    MatIconModule,
-    MatButtonModule
+    MaterialModule
   ],
   templateUrl: './grafico-ena.component.html',
   styleUrl: './grafico-ena.component.css',
@@ -22,6 +20,7 @@ import { MatButtonModule } from '@angular/material/button';
     provideEcharts()
   ]
 })
+
 export class GraficoEnaComponent {
   chartOptions: EChartsOption = {
     tooltip: {

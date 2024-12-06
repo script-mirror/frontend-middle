@@ -1,13 +1,11 @@
 <div class="filtersBox">
-  
+
       <app-nested-select [options]="groupedMapas"></app-nested-select>
 
       <mat-form-field class="full-width custom-theme" appearance="outline">
         <mat-label>Previsões do dia</mat-label>
         <ngx-multiple-dates [matDatepicker]="pickerSimple" 
-                            #forValuesOutput="ngxMultipleDates" 
                             (change)="onDatesChange($event)" 
-                            (remove)="dateRemoved($event)"
                             [ngModel]="datasEscolhidas" 
                             class="scrollable-dates"
                             readonly
@@ -17,7 +15,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Mapas</mat-label>
+        <mat-label>Resultados</mat-label>
         <mat-select style="color: #ffffff;" multiple>
           <mat-optgroup *ngFor="let group of groupedModelos" [label]="group.groupModelos">
             <mat-option *ngFor="let option of group.options" [value]="option.value">

@@ -1,41 +1,26 @@
 import { Component, NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatIconModule } from '@angular/material/icon';
+import { MaterialModule } from '../../../modules/material.module';
 import { NgxMultipleDatesModule, DateClass, DateRemoveEvent } from 'ngx-multiple-dates';
 import { NestedSelectComponent } from '../nested-select/nested-select.component';
 
-interface Option {
-  value: string;
-  viewValue: string;
-}
 
 @Component({
-  selector: 'app-filters-group-a',
+  selector: 'app-group-selecao-mapas',
   standalone: true,
   imports: [
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatNativeDateModule,
+    MaterialModule,
     CommonModule,
-    MatButtonModule,
-    MatIconModule,
     NgxMultipleDatesModule,
     FormsModule,
     NestedSelectComponent
   ],
-  templateUrl: './filters-group-a.component.html',
-  styleUrl: './filters-group-a.component.css'
+  templateUrl: './group-selecao-mapas.component.html',
+  styleUrl: './group-selecao-mapas.component.css'
 })
-export class FiltersGroupAComponent {
+
+export class GroupSelecaoMapasComponent {
 
   groupedMapas = [
     {
