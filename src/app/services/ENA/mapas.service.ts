@@ -5,10 +5,18 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class AgrupamentoService {
+export class MapasService {
   constructor(private http: HttpClient) {}
 
-  getAgrupamentos(tipo: string): Observable<any> {
-    return this.http.get(`/api/agrupamentos/${tipo}`);
+  getAgrupamentoBacias(): Observable<any> {
+    return this.http.get('/api/agrupamentoBacias');
+  }
+
+  getAgrupamentoSubmercados(): Observable<any> {
+    return this.http.get('/api/agrupamentoSubmercados');
+  }
+
+  getAgrupamentosREE(): Observable<any> {
+    return this.http.get('/api/agrupamentosREE');
   }
 }

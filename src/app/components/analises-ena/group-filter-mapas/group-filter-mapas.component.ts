@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgxMultipleDatesModule} from 'ngx-multiple-dates';
 import { MaterialModule } from '../../../modules/material.module';
+import { MapasService } from '../../../services/ENA/mapas.service';
 
 
 interface Option {
@@ -55,17 +56,7 @@ export class GroupFilterMapasComponent {
     { value: 'ree', viewValue: 'REE' },
   ];
 
-  agrupamentoBacias: Option[] = [
-    // Requisição de bacias
-  ];
-
-  agrupamentoSubmercados: Option[] = [
-    // Requisição de submercados
-  ];
-
-  agrupamentosREE: Option[] = [
-    // Requisição de reservatórios equivalentes
-  ];
+  agrupamentosDisponiveis: Option[] = [];
   
   modelosAcomph: Option[] = [
     { value: 'd0', viewValue: 'D-0' },
@@ -75,13 +66,29 @@ export class GroupFilterMapasComponent {
 
   datasAnaliseAcomph: Date[] = [];
 
-  constructor() { }
+  constructor(private mapasService: MapasService) { }
 
   ngOnInit(): void {
   }
 
   onDatesChange(event: any): void {
     this.datasAnaliseAcomph = event.value;
+  }
+
+  onAgrupamentoChange(value: string): void {
+    if (value === 'bacias') {
+      this.mapasService.getAgrupamentoBacias().subscribe(data => {
+        this.agrupamentosDisponiveis = data;
+      });
+    } else if (value === 'submercados') {
+      this.mapasService.getAgrupamentoSubmercados().subscribe(data => {
+        this.agrupamentosDisponiveis = data;
+      });
+    } else if (value === 'ree') {
+      this.mapasService.getAgrupamentosREE().subscribe(data => {
+        this.agrupamentosDisponiveis = data;
+      });
+    }
   }
 
   selecaoValores() {
