@@ -3,26 +3,32 @@
       <mat-icon>menu</mat-icon>
     </button>
     <img class="logoImg" src="assets/logoRaizen.png">
+<button mat-icon-button class="btnLogout" (click)="logout()" style="margin-left: auto;">
+  <mat-icon>logout</mat-icon>
+</button>
+<ng-content *ngIf="!isAuthenticated">
+  <button mat-button class="btnLogout" (click)="login()" style="margin-top: 200px">Login</button>
+</ng-content>
 </mat-toolbar>
-  
-  <mat-sidenav-container class="sidenav-container">
+
+  <mat-sidenav-container class="sidenav-container" *ngIf="isAuthenticated">
     <mat-sidenav #sidenav mode="side" class="sidenav">
       <mat-nav-list>
         <div class="boxBtnNav">
           <mat-icon class="iconNav">home</mat-icon>
-          <a mat-list-item (click)="navigateTo('/')">Home</a>  
+          <a mat-list-item (click)="navigateTo('/')">Home</a>
         </div>
         <div class="boxBtnNav">
           <mat-icon class="iconNav">energy_savings_leaf</mat-icon>
-          <a mat-list-item (click)="navigateTo('/analises-ena')">Análise ENA</a>  
+          <a mat-list-item (click)="navigateTo('/analises-ena')">Análise ENA</a>
         </div>
         <div class="boxBtnNav">
           <mat-icon class="iconNav">calculate</mat-icon>
-          <a mat-list-item (click)="navigateTo('/calculadora-pld')">Calculadora PLD</a>  
+          <a mat-list-item (click)="navigateTo('/calculadora-pld')">Calculadora PLD</a>
         </div>
         <div class="boxBtnNav">
           <mat-icon class="iconNav">water_drop</mat-icon>
-          <a mat-list-item (click)="navigateTo('/')">Gerar Chuva</a>  
+          <a mat-list-item (click)="navigateTo('/')">Gerar Chuva</a>
         </div>
       </mat-nav-list>
     </mat-sidenav>

@@ -1,14 +1,14 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { ViewChild } from '@angular/core';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatSidenav } from '@angular/material/sidenav';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatListModule } from '@angular/material/list';
-import { Router } from '@angular/router';
-
+import {Component, OnInit, ViewChild} from '@angular/core';
+import {Router, RouterOutlet} from '@angular/router';
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {MatIconModule} from '@angular/material/icon';
+import {MatButtonModule} from '@angular/material/button';
+import {MatSidenav, MatSidenavModule} from '@angular/material/sidenav';
+import {MatListModule} from '@angular/material/list';
+import {EventTypes, OidcSecurityService, PublicEventsService} from 'angular-auth-oidc-client';
+import {HttpClientModule} from '@angular/common/http';
+import {NgIf} from '@angular/common';
+import {filter} from 'rxjs';
 
 
 @Component({
@@ -21,15 +21,19 @@ import { Router } from '@angular/router';
     MatIconModule,
     MatButtonModule,
     MatSidenavModule,
-    MatListModule
+    MatListModule,
+    HttpClientModule,
+    NgIf,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   title = 'raizen-power-trading-front-angular-middle';
+  isAuthenticated = false;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private oidcSecurityService: OidcSecurityService, private eventService: PublicEventsService) {
+  }
 
   @ViewChild('sidenav')
   sidenav!: MatSidenav;
@@ -41,4 +45,45 @@ export class AppComponent {
   navigateTo(path: string) {
     this.router.navigate([path]);
   }
+
+  ngOnInit(): void {
+    this.oidcSecurityService
+      .checkAuth()
+      .subscribe(({ isAuthenticated, accessToken }) => {
+        console.log('app authenticated', isAuthenticated);
+        console.log(`Current access token is '${accessToken}'`);
+      });
+
+    this.eventService
+      .registerForEvents()
+      .pipe(
+        filter(
+          (notification) =>
+            notification.type === EventTypes.CheckSessionReceived
+        )
+      )
+      .subscribe((value) =>
+        console.log('CheckSessionReceived with value from app', value)
+      );
+
+    this.oidcSecurityService.isAuthenticated$.subscribe(
+      ({isAuthenticated, allConfigsAuthenticated}) => {
+        this.isAuthenticated = isAuthenticated;
+        console.warn('authenticated: ', isAuthenticated);
+      }
+
+  )
+    ;
+  }
+
+  login() {
+    this.oidcSecurityService.authorize();
+  }
+
+  logout() {
+    this.oidcSecurityService
+      .logoff()
+      .subscribe((result) => console.log(result));
+  }
+
 }

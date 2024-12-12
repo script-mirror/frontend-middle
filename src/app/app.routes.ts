@@ -3,11 +3,13 @@ import { AnalisesEnaComponent } from './pages/ENA/analises-ena/analises-ena.comp
 import { HomeComponent } from './pages/home/home.component';
 import { CalculadoraPldComponent } from './pages/PLD/calculadora-pld/calculadora-pld.component';
 
+import {autoLoginPartialRoutesGuard} from 'angular-auth-oidc-client';
+
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
-  { path: 'analises-ena', component: AnalisesEnaComponent },
-  { path: 'calculadora-pld', component: CalculadoraPldComponent }
+  { path: 'analises-ena', component: AnalisesEnaComponent, canActivate: [autoLoginPartialRoutesGuard] },
+  { path: 'calculadora-pld', component: CalculadoraPldComponent}
 ];
 
 
