@@ -1,10 +1,16 @@
 import { Component, NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from '../../../modules/material.module';
 import { NgxMultipleDatesModule, DateClass, DateRemoveEvent } from 'ngx-multiple-dates';
 import { NestedSelectComponent } from '../nested-select/nested-select.component';
+import { MapasService } from '../../../services/ENA/mapas.service';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 
+interface MapGroup {
+  date: string;
+  options: { value: string; viewValue: string }[];
+}
 
 @Component({
   selector: 'app-group-selecao-mapas',
@@ -14,67 +20,57 @@ import { NestedSelectComponent } from '../nested-select/nested-select.component'
     CommonModule,
     NgxMultipleDatesModule,
     FormsModule,
-    NestedSelectComponent
+    ReactiveFormsModule, // Adicione esta linha
+    NestedSelectComponent,
+    HttpClientModule
   ],
   templateUrl: './group-selecao-mapas.component.html',
-  styleUrl: './group-selecao-mapas.component.css'
+  styleUrl: './group-selecao-mapas.component.css',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
 export class GroupSelecaoMapasComponent {
 
-  groupedMapas = [
-    {
-      value: 'group1',
-      viewValue: 'CFS',
-      children: [
-        { value: 'cfs00', viewValue: '00' },
-        { value: 'cfs01', viewValue: '01' }
-      ]
-    },
-    {
-      value: 'group2',
-      viewValue: 'EC',
-      children: [
-        { value: 'ec00', viewValue: '00' },
-        { value: 'ec01', viewValue: '01' }
-      ]
-    },
-    {
-      value: 'group2',
-      viewValue: 'ETA',
-    }
-  ];
+  datasEscolhidas: string[] = [];
+  modelosDisponiveis: any[] = [];
+  membrosDisponiveis: any[] = [];
+  mapasDisponiveisFiltrados: any[] = [];
+  mapasControl = new FormControl();
 
-  datasEscolhidas: Date[] = [];
-
-  groupedModelos = [
-    {
-      groupModelos: 'Data X',
-      options: [
-        { value: 'option1', viewValue: 'GFS_RZ_01' },
-        { value: 'option2', viewValue: 'EC_ONS_06' }
-      ]
-    },
-    {
-      groupModelos: 'Data Y',
-      options: [
-        { value: 'option3', viewValue: 'ETA_RZ' },
-        { value: 'option4', viewValue: 'GEFS_ONS_02' }
-      ]
-    }
-    // Fazer requisição de acordo com os dias e parâmetros selecionados
-  ];
-
-
-  
-
-  constructor() {}
+  constructor(private mapasService: MapasService) {}
 
   onDatesChange(event: any): void {
-    this.datasEscolhidas = event.value;
+    this.datasEscolhidas = event;
+    
+    if (!event || event.length === 0) {
+      this.modelosDisponiveis = [];
+      this.mapasControl.reset(); 
+      return;
+    }
+
+    const formattedDates = this.datasEscolhidas.map(date => 
+      new Date(date).toISOString().split('T')[0]
+    );
+    
+    this.mapasService.findModelsByDataRodada(formattedDates).subscribe(response => {
+      this.modelosDisponiveis = this.fillSelect(response);
+      console.log('Modelos Disponíveis atualizados: ', this.modelosDisponiveis);
+    });
   }
 
-  public dateRemoved(date: DateRemoveEvent<Date>): void {
-    console.log('removed', date);
+  fillSelect(response: any[]) {
+    const groupedByDate = response.reduce((acc, item) => {
+      const date = item.dataRodada.split('T')[0];
+      if (!acc[date]) {
+        acc[date] = {
+          dataRodada: date,
+          modelosDisponiveis: []
+        };
+      }
+      acc[date].modelosDisponiveis.push(item.modelo);
+      return acc;
+    }, {});
+
+    return Object.values(groupedByDate);
   }
 }

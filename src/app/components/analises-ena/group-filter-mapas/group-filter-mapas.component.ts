@@ -28,7 +28,7 @@ interface Option {
 
 export class GroupFilterMapasComponent {
 
-  @Output() valoresSelecionados = new EventEmitter<any>();
+  @Output() filtrosSelecionados = new EventEmitter<any>();
 
   fontes: Option[] = [
     { value: 'ena', viewValue: 'Ambas' },
@@ -75,7 +75,8 @@ export class GroupFilterMapasComponent {
     this.datasAnaliseAcomph = event.value;
   }
 
-  onAgrupamentoChange(value: string): void {
+  onAgrupamentosChange(event: any): void {
+    const value = event.value;
     if (value === 'bacias') {
       this.mapasService.getAgrupamentoBacias().subscribe(data => {
         this.agrupamentosDisponiveis = data;
@@ -92,7 +93,7 @@ export class GroupFilterMapasComponent {
   }
 
   selecaoValores() {
-    const valoresSelecionados = {
+    const filtrosSelecionados = {
       fontes: this.fontes,
       medidas: this.medidas,
       decks: this.decks,
@@ -101,7 +102,7 @@ export class GroupFilterMapasComponent {
       modelosAcomph: this.modelosAcomph,
       datasAnaliseAcomph: this.datasAnaliseAcomph
     };
-    this.valoresSelecionados.emit(valoresSelecionados);
+    this.filtrosSelecionados.emit(filtrosSelecionados);
   }
 
 }

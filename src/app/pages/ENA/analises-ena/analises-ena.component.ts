@@ -6,9 +6,7 @@ import { GroupFilterMapasComponent } from '../../../components/analises-ena/grou
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
-
-
-
+import { MapasService } from '../../../services/ENA/mapas.service';
 
 @Component({
   selector: 'app-analises-ena',
@@ -20,15 +18,23 @@ import { MatFormFieldModule } from '@angular/material/form-field';
     MatIconModule,
     MatButtonModule,
     MatFormFieldModule,
-    CommonModule
+    CommonModule,
   ],
   templateUrl: './analises-ena.component.html',
   styleUrl: './analises-ena.component.css'
 })
+
 export class AnalisesEnaComponent {
+  constructor(private mapasService: MapasService) {
+
+  }
+
   showParameters: boolean = true;
 
   toggleParameters() {
     this.showParameters = !this.showParameters;
+  }
+
+  fetchModelosDisponiveis(event: any) {
   }
 }

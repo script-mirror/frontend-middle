@@ -21,7 +21,7 @@ import { Router } from '@angular/router';
     MatIconModule,
     MatButtonModule,
     MatSidenavModule,
-    MatListModule
+    MatListModule,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'

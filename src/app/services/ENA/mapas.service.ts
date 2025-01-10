@@ -1,22 +1,39 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
+import { Service } from '../service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class MapasService {
-  constructor(private http: HttpClient) {}
+export class MapasService extends Service {
 
   getAgrupamentoBacias(): Observable<any> {
-    return this.http.get('/api/agrupamentoBacias');
+    return this.get(`agrupamentosBacias`);
   }
 
   getAgrupamentoSubmercados(): Observable<any> {
-    return this.http.get('/api/agrupamentoSubmercados');
+    return this.get(`agrupamentosSubmercados`);
   }
 
   getAgrupamentosREE(): Observable<any> {
-    return this.http.get('/api/agrupamentosREE');
+    return this.get(`agrupamentosREE`);
+  }
+
+  findModelsByDataRodada(datasEscolhidas: string[]): Observable<any> {
+    const queryString = datasEscolhidas
+      .map(data => `datas=${encodeURIComponent(data)}`)
+      .join('&'); 
+      
+    return this.get(`model?${queryString}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  private handleError(error: any): Observable<never> {
+    console.error('Erro ocorrido:', error);
+    return throwError('Algo não saiu como o esperado.');
   }
 }

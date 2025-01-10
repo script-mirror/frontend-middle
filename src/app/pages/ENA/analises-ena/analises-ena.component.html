@@ -25,7 +25,7 @@
             </div>
             <div *ngIf="showParameters" class="parameters-b">
                 <div class="boxParametersb">
-                    <app-group-filter-mapas (valoresSelecionados)>="fetchModelosDisponiveis($event)"</app-group-filter-mapas>    
+                    <app-group-filter-mapas (valoresSelecionados)="fetchModelosDisponiveis($event)"></app-group-filter-mapas>    
                 </div>    
             </div>           
         </div>
