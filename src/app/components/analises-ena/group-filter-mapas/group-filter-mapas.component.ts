@@ -40,7 +40,7 @@ export class GroupFilterMapasComponent {
     { value: 'mlt', viewValue: '%MLT' },
     { value: 'mwmed', viewValue: 'MWmed' }
   ];
-  
+
   decks: Option[] = [
 
   ];
@@ -49,7 +49,7 @@ export class GroupFilterMapasComponent {
     { value: 'ena', viewValue: 'Semanal' },
     { value: 'mensal', viewValue: 'Mensal'}
   ];
-    
+
   agrupamentos: Option[] = [
     { value: 'bacias', viewValue: 'Bacias' },
     { value: 'submercados', viewValue: 'Submercados' },
@@ -57,7 +57,7 @@ export class GroupFilterMapasComponent {
   ];
 
   agrupamentosDisponiveis: Option[] = [];
-  
+
   modelosAcomph: Option[] = [
     { value: 'd0', viewValue: 'D-0' },
     { value: 'd1', viewValue: 'D-1' },

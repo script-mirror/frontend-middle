@@ -20,7 +20,7 @@ interface MapGroup {
     CommonModule,
     NgxMultipleDatesModule,
     FormsModule,
-    ReactiveFormsModule, // Adicione esta linha
+    ReactiveFormsModule,
     NestedSelectComponent,
     HttpClientModule
   ],
@@ -28,9 +28,7 @@ interface MapGroup {
   styleUrl: './group-selecao-mapas.component.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-
 export class GroupSelecaoMapasComponent {
-
   datasEscolhidas: string[] = [];
   modelosDisponiveis: any[] = [];
   membrosDisponiveis: any[] = [];
@@ -40,37 +38,28 @@ export class GroupSelecaoMapasComponent {
   constructor(private mapasService: MapasService) {}
 
   onDatesChange(event: any): void {
-    this.datasEscolhidas = event;
-    
-    if (!event || event.length === 0) {
-      this.modelosDisponiveis = [];
-      this.mapasControl.reset(); 
-      return;
-    }
-
-    const formattedDates = this.datasEscolhidas.map(date => 
-      new Date(date).toISOString().split('T')[0]
-    );
-    
+    this.datasEscolhidas = event; 
+  }
+  
+  onDatePickerClosed() {
+    const formattedDates = this.datasEscolhidas.map(date => new Date(date).toISOString().split('T')[0]);
+    console.log('Datas Escolhidas: ', formattedDates);
     this.mapasService.findModelsByDataRodada(formattedDates).subscribe(response => {
-      this.modelosDisponiveis = this.fillSelect(response);
-      console.log('Modelos Disponíveis atualizados: ', this.modelosDisponiveis);
+      this.fillSelect(response);
     });
   }
+  
 
-  fillSelect(response: any[]) {
-    const groupedByDate = response.reduce((acc, item) => {
-      const date = item.dataRodada.split('T')[0];
-      if (!acc[date]) {
-        acc[date] = {
-          dataRodada: date,
-          modelosDisponiveis: []
-        };
+  fillSelect(response: any) {
+    const groupedModelos = response.reduce((acc: any, curr: any) => {
+      const dataRodada = curr.dataRodada.split('T')[0]; // Extrair apenas a data
+      if (!acc[dataRodada]) {
+        acc[dataRodada] = { dataRodada, modelosDisponiveis: [] };
       }
-      acc[date].modelosDisponiveis.push(item.modelo);
+      acc[dataRodada].modelosDisponiveis.push(curr.modelo);
       return acc;
     }, {});
-
-    return Object.values(groupedByDate);
+  
+    this.modelosDisponiveis = Object.values(groupedModelos);
   }
 }
