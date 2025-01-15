@@ -23,13 +23,17 @@ export class MapasService extends Service {
   }
 
   findModelsByDataRodada(datasEscolhidas: string[]): Observable<any> {
-    const queryString = datasEscolhidas
+    const params = datasEscolhidas
       .map(data => `datas=${encodeURIComponent(data)}`)
       .join('&'); 
       
-    return this.get(`model?${queryString}`).pipe(
+    return this.get(`model?${params}`).pipe(
       catchError(this.handleError)
     );
+  }
+
+  getSelectedMapValues(id: string){
+    return this.get(`map/${id}`);
   }
 
   private handleError(error: any): Observable<never> {

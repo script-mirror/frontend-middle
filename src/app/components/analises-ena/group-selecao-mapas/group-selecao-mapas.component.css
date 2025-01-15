@@ -16,11 +16,15 @@
     border-radius: 8px;
 }
 
+.mat-mdc-select {
+    color: #ffffff;
+}
+
 mat-form-field{
     margin-top: 10px;
     width: 2000px;
     height: 80px;
-    text-align: center;
+    cursor: pointer;
 }
 
 mat-label{
@@ -35,15 +39,15 @@ mat-label{
 }
 
 .scrollable-dates::-webkit-scrollbar {
-    width: 10px;
-    background-color: #80387c;
+    width: 8px;
+    background-color: #747474;
   }
 
 .scrollable-dates::-webkit-scrollbar-thumb {
     background-color: #ffffff;
 }
 
-  .scrollable-dates::placeholder {
+.scrollable-dates::placeholder {
     color: transparent;
-  }
+}
 
