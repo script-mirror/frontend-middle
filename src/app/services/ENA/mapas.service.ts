@@ -6,10 +6,9 @@ import { environment } from '../../../environments/environment';
 import { Service } from '../service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MapasService extends Service {
-
   private mapValuesSubject = new BehaviorSubject<any[]>([]);
   mapValues$ = this.mapValuesSubject.asObservable();
 
@@ -31,16 +30,14 @@ export class MapasService extends Service {
 
   findModelsByDataRodada(datasEscolhidas: string[]): Observable<any> {
     const params = datasEscolhidas
-      .map(data => `datas=${encodeURIComponent(data)}`)
-      .join('&'); 
-      
-    return this.get(`model?${params}`).pipe(
-      catchError(this.handleError)
-    );
+      .map((data) => `datas=${encodeURIComponent(data)}`)
+      .join('&');
+
+    return this.get(`model?${params}`).pipe(catchError(this.handleError));
   }
 
   getSelectedMapValues(id: string): Observable<Record<string, any>> {
-    return this.get<Record<string, any>>(`map/${id}`);
+    return this.get(`map/${id}`) as Observable<Record<string, any>>;
   }
 
   private handleError(error: any): Observable<never> {
