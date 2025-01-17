@@ -37,4 +37,10 @@ export class AnalisesEnaComponent {
 
   fetchModelosDisponiveis(event: any) {
   }
+
+  dadosGraficoAtual: any[] = [];
+
+  atualizarGrafico(dados: any[]) {
+    this.dadosGraficoAtual = dados;
+  }
 }

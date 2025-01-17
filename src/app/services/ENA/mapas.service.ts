@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, BehaviorSubject } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Service } from '../service';
@@ -9,6 +9,13 @@ import { Service } from '../service';
   providedIn: 'root'
 })
 export class MapasService extends Service {
+
+  private mapValuesSubject = new BehaviorSubject<any[]>([]);
+  mapValues$ = this.mapValuesSubject.asObservable();
+
+  updateMapValues(values: any[]) {
+    this.mapValuesSubject.next(values);
+  }
 
   getAgrupamentoBacias(): Observable<any> {
     return this.get(`agrupamentosBacias`);
@@ -32,8 +39,8 @@ export class MapasService extends Service {
     );
   }
 
-  getSelectedMapValues(id: string){
-    return this.get(`map/${id}`);
+  getSelectedMapValues(id: string): Observable<Record<string, any>> {
+    return this.get<Record<string, any>>(`map/${id}`);
   }
 
   private handleError(error: any): Observable<never> {
