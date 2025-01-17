@@ -6,7 +6,7 @@ export const environment = {
       'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_5jRBLDhSd',
     redirectUrl: window.location.origin,
     postLogoutRedirectUri: window.location.origin,
-    clientId: '2nkthcj1nb468kt0fevjt8bj79',
+    clientId: 'kbb78l8066bvahc1lkhuhlmeh',
     scope: 'default/token email openid phone profile', // 'openid profile ' + your scopes
     responseType: 'code',
     silentRenew: true,
