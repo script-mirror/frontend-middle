@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://tradingenergiarz.com/backend',
+  apiUrl: 'https://tradingenergiarz.com/backend/api',
   auth: {
     authority:
       'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_G5oe7d8xo',
