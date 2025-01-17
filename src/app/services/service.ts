@@ -18,8 +18,15 @@ export class Service {
     return this.apiUrl;
   }
 
-  get<T>(path: string): Observable<T> {
-      return this.http.get<T>(`${this.apiUrl}/${path}`);
+  // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+  get(url: string, params?: any, options?: any): Observable<unknown> {
+    return this.http.get(`${this.apiUrl}/${url}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      params,
+    });
   }
 
   post(url: string, body: object): Observable<unknown> {
@@ -45,6 +52,4 @@ export class Service {
       },
     });
   }
-
-  
 }
