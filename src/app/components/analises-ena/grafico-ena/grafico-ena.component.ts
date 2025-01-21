@@ -58,15 +58,21 @@ export class GraficoEnaComponent implements OnChanges {
 
     this.chartOptions = {
       title: {
-        text: 'Análise ENA',
-        left: 'center'
+        text: 'ABA1',
+        left: 'center',
+        textStyle: {
+          color: '#FFFFFF'
+        }
       },
       tooltip: {
         trigger: 'axis'
       },
       legend: {
         data: this.dadosGrafico.map(serie => serie.nome),
-        top: '30px'
+        top: '30px',
+        textStyle: {
+          color: '#FFFFFF'
+        }
       },
       grid: {
         left: '3%',
@@ -78,12 +84,34 @@ export class GraficoEnaComponent implements OnChanges {
         type: 'category',
         data: datas,
         axisLabel: {
-          rotate: 45
+          rotate: 45,
+          color: '#FFFFFF'
+        },
+        axisLine: {
+          lineStyle: {
+            color: '#FFFFFF'
+          }
         }
       },
       yAxis: {
         type: 'value',
         name: 'MWmed',
+        nameTextStyle: {
+          color: '#FFFFFF'
+        },
+        axisLabel: {
+          color: '#FFFFFF'
+        },
+        axisLine: {
+          lineStyle: {
+            color: '#FFFFFF'
+          }
+        },
+        splitLine: {
+          lineStyle: {
+            color: 'rgba(255, 255, 255, 0.1)'
+          }
+        }
       },
       dataZoom: [
         {

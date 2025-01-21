@@ -25,14 +25,25 @@ mat-form-field{
     width: 2000px;
     height: 80px;
     cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+
+.scenes-mat{
+    width: 1000px;
+}
+
+.dates-mat{
+    width: 2800px;
+    height: 90px;
 }
 
 mat-label{
-    color: #ffffff88;
-}
+    color: #ffffff9f;
+}   
 
 .scrollable-dates {
-    max-height: 30px; 
+    max-height: 45px; 
     overflow-y: auto;
     overflow-x: hidden;
     color: transparent;
@@ -49,5 +60,9 @@ mat-label{
 
 .scrollable-dates::placeholder {
     color: transparent;
+}
+
+.mat-mdc-form-field:hover .mdc-notched-outline > * {
+    border-color: white !important;
 }
 

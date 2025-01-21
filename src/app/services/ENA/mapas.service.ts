@@ -12,6 +12,10 @@ export class MapasService extends Service {
   private mapValuesSubject = new BehaviorSubject<any[]>([]);
   mapValues$ = this.mapValuesSubject.asObservable();
 
+  constructor(http: HttpClient) {
+    super(http);
+  }
+
   updateMapValues(values: any[]) {
     this.mapValuesSubject.next(values);
   }

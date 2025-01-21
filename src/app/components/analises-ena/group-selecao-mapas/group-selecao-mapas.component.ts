@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from '../../../modules/material.module';
 import { NgxMultipleDatesModule, DateClass, DateRemoveEvent } from 'ngx-multiple-dates';
-import { NestedSelectComponent } from '../nested-select/nested-select.component';
 import { MapasService } from '../../../services/ENA/mapas.service';
 import { GroupFilterMapasComponent } from '../group-filter-mapas/group-filter-mapas.component';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
@@ -34,7 +33,6 @@ interface MapaResultadoGroup {
     NgxMultipleDatesModule,
     FormsModule,
     ReactiveFormsModule,
-    NestedSelectComponent,
     GroupFilterMapasComponent
   ],
   templateUrl: './group-selecao-mapas.component.html',

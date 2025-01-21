@@ -86,4 +86,8 @@ export class AppComponent implements OnInit {
       .subscribe((result) => console.log(result));
   }
 
+  isCurrentRoute(route: string): boolean {
+    return this.router.url === route;
+  }
+
 }

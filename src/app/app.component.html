@@ -14,21 +14,21 @@
   <mat-sidenav-container class="sidenav-container" *ngIf="isAuthenticated">
     <mat-sidenav #sidenav mode="side" class="sidenav">
       <mat-nav-list>
-        <div class="boxBtnNav">
+        <div class="boxBtnNav" [class.active]="isCurrentRoute('/')">
           <mat-icon class="iconNav">home</mat-icon>
-          <a mat-list-item (click)="navigateTo('/')">Home</a>
+          <a mat-list-item (click)="navigateTo('/')"><p style="color: white;">Home</p></a>
         </div>
-        <div class="boxBtnNav">
+        <div class="boxBtnNav" [class.active]="isCurrentRoute('/analises-ena')">
           <mat-icon class="iconNav">energy_savings_leaf</mat-icon>
-          <a mat-list-item (click)="navigateTo('/analises-ena')">Análise ENA</a>
+          <a mat-list-item (click)="navigateTo('/analises-ena')"><p style="color: white;">Análise ENA</p></a>
         </div>
-        <div class="boxBtnNav">
+        <div class="boxBtnNav" [class.active]="isCurrentRoute('/calculadora-pld')">
           <mat-icon class="iconNav">calculate</mat-icon>
-          <a mat-list-item (click)="navigateTo('/calculadora-pld')">Calculadora PLD</a>
+          <a mat-list-item (click)="navigateTo('/calculadora-pld')"><p style="color: white;">Calculadora PLD</p></a>
         </div>
-        <div class="boxBtnNav">
+        <div class="boxBtnNav" [class.active]="isCurrentRoute('/gerar-chuva')">
           <mat-icon class="iconNav">water_drop</mat-icon>
-          <a mat-list-item (click)="navigateTo('/')">Gerar Chuva</a>
+          <a mat-list-item (click)="navigateTo('/')"><p style="color: white;">Gerar Chuva</p></a>
         </div>
       </mat-nav-list>
     </mat-sidenav>

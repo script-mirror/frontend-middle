@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:3000',
+  apiUrl: 'http://localhost:3000/api',
   auth: {
     authority:
       'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_G5oe7d8xo',
