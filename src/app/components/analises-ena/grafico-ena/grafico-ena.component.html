@@ -1,3 +1,6 @@
 <div class="grafico-container">
-  <div echarts [options]="chartOptions" class="grafico"></div>
+    <div *ngIf="!dadosGrafico || dadosGrafico.length === 0" class="no-data-message">
+        <h3>Nenhum resultado foi selecionado</h3>
+    </div>
+    <div *ngIf="dadosGrafico && dadosGrafico.length > 0" echarts [options]="chartOptions" class="grafico"></div>
 </div>

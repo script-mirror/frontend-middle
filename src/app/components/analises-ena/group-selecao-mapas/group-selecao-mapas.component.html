@@ -1,7 +1,7 @@
 <div class="filtersBox">
 
-  <mat-form-field class="full-width custom-theme" appearance="outline">
-    <mat-label>Previsões do dia</mat-label>
+  <mat-form-field class="dates-mat" appearance="outline">
+    <mat-label class="dates-label">Previsões do dia</mat-label>
     <ngx-multiple-dates [matDatepicker]="pickerSimple" 
       (ngModelChange)="onDatesChange($event)" 
       [ngModel]="selectedDates" 
@@ -45,7 +45,7 @@
     </mat-select>
 </mat-form-field>
 
-<mat-form-field appearance="outline">
+<mat-form-field class="scenes-mat" appearance="outline">
   <mat-label>Cenários</mat-label>
   <mat-select style="color: #ffffff;" multiple (selectionChange)="onMembersChange($event)" disableRipple>
     <mat-option *ngFor="let membro of membrosDisponiveis" [value]="membro">
