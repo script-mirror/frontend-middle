@@ -45,7 +45,10 @@
   <div class="parametersGroups">
       <mat-form-field appearance="outline">
           <mat-label>Agrupar por</mat-label>
-          <mat-select style="color: #ffffff;" (selectionChange)="onAgrupamentosChange($event)" >
+          <mat-select 
+            style="color: #ffffff;" 
+            [(ngModel)]="selectedAgrupamento"
+            (selectionChange)="onAgrupamentosChange($event)">
             <mat-option *ngFor="let option of agrupamentos" [value]="option.value">
               {{ option.viewValue }}
             </mat-option>

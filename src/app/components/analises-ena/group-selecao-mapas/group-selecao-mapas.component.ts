@@ -79,7 +79,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       this.mapasResultadosGrouped = [];
       return;
     }
-
+ 
     this.mapasService.findModelsByDataRodada(formattedDates).subscribe(response => {
       this.fillSelectModelos(response);
       this.fillOtherSelects(this.modelosDisponiveis.flatMap(group => group.modelosDisponiveis));
@@ -89,6 +89,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   fillSelectModelos(response: any) {
     this.modelosDisponiveis = [];
+
+    console.log('response da função fillSelectModelos: ', response);
 
     const groupedModelos = response.reduce((acc: any, curr: any) => {
       const dataRodada = curr.dataRodada.split('T')[0];
@@ -101,7 +103,11 @@ export class GroupSelecaoMapasComponent implements OnInit {
       return acc;
     }, {});
 
+    console.log('groupedModelos: ', groupedModelos);
+
     this.modelosDisponiveis = Object.values(groupedModelos);
+
+    console.log('this.modelosDisponiveis: ', this.modelosDisponiveis);
   }
 
   onModelsChange(event: any) {
@@ -129,7 +135,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
             if (!this.gruposDisponiveis.includes(mapa.grupo)) {
               this.gruposDisponiveis.push(mapa.grupo);
             }
-            const viezLabel = mapa.viez ? 'Com remoção de viés (Original)' : 'Sem remoção de viés (Sem viés)';
+            const viezLabel = mapa.viez ? 'Com remoção de viés (Original)' : 'Sem remoção de viés (Com viés)';
             if (!this.viesesDisponiveis.includes(viezLabel)) {
               this.viesesDisponiveis.push(viezLabel);
             }
