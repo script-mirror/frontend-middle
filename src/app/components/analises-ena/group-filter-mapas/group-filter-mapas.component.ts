@@ -1,11 +1,10 @@
-import { Component, Output, EventEmitter, NgModule, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, Output, EventEmitter, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgxMultipleDatesModule} from 'ngx-multiple-dates';
+import { NgxMultipleDatesModule } from 'ngx-multiple-dates';
 import { MaterialModule } from '../../../modules/material.module';
 import { MapasService } from '../../../services/ENA/mapas.service';
 import { MatButtonModule } from '@angular/material/button';
-
 
 interface Option {
   value: string;
@@ -23,7 +22,6 @@ interface DadoAgregado {
   count: number;
 }
 
-
 @Component({
   selector: 'app-group-filter-mapas',
   standalone: true,
@@ -38,8 +36,6 @@ interface DadoAgregado {
   templateUrl: './group-filter-mapas.component.html',
   styleUrls: ['./group-filter-mapas.component.css'],
 })
-
-
 export class GroupFilterMapasComponent implements OnInit {
 
   @Output() filtrosSelecionados = new EventEmitter<any>();
@@ -49,16 +45,14 @@ export class GroupFilterMapasComponent implements OnInit {
     { value: 'ena', viewValue: 'Ambas' },
     { value: 'VNA', viewValue: 'VNA' },
     { value: 'sager-ena', viewValue: 'PREVS' },
-  ]
+  ];
 
   medidas: Option[] = [
     { value: 'mlt', viewValue: '%MLT' },
     { value: 'mwmed', viewValue: 'MWmed' }
   ];
 
-  decks: Option[] = [
-
-  ];
+  decks: Option[] = [];
 
   bases: Option[] = [
     { value: 'diario', viewValue: 'Diário' },
@@ -249,7 +243,4 @@ export class GroupFilterMapasComponent implements OnInit {
     console.log('Dados processados:', dadosProcessados);
     this.dadosGrafico.emit(dadosProcessados);
   }
-
-
 }
-

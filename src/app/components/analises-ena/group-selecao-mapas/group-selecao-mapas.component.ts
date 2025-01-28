@@ -38,11 +38,9 @@ interface MapaResultadoGroup {
     GroupFilterMapasComponent
   ],
   templateUrl: './group-selecao-mapas.component.html',
-  styleUrl: './group-selecao-mapas.component.css',
+  styleUrls: ['./group-selecao-mapas.component.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-
-
 export class GroupSelecaoMapasComponent implements OnInit {
   selectedDates: string[] = [];
   selectedModels: any[] = [];
@@ -64,8 +62,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   constructor(private mapasService: MapasService) {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   onDatesChange(event: any): void {
     this.selectedDates = event;
@@ -81,11 +78,14 @@ export class GroupSelecaoMapasComponent implements OnInit {
       this.gruposDisponiveis = [];
       this.viesesDisponiveis = [];
       this.membrosDisponiveis = [];
+      this.mapasResultadosGrouped = [];
       return;
     }
  
     this.mapasService.findModelsByDataRodada(formattedDates).subscribe(response => {
       this.fillSelectModelos(response);
+      this.fillOtherSelects(this.modelosDisponiveis.flatMap(group => group.modelosDisponiveis));
+      this.filterMapasDisponiveis();
     });
   }
 
@@ -114,8 +114,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   onModelsChange(event: any) {
     this.selectedModels = event.value;
-    console.log('Modelos Escolhidos: ', this.selectedModels);
     this.fillOtherSelects(this.selectedModels);
+    this.filterMapasDisponiveis(); 
   }
 
   fillOtherSelects(selectedModels: any[]) {
@@ -150,145 +150,62 @@ export class GroupSelecaoMapasComponent implements OnInit {
     });
   }
 
+  filterMapasDisponiveis(): void {
+    const filteredMapas = this.modelosDisponiveis.reduce((acc: any[], group: any) => {
+      group.mapasDisponiveis.forEach((mapa: any) => {
+        const matchesModel = this.selectedModels.includes(`${mapa.modelo}-${group.dataRodada.replace(/-/g, '').substring(2)}`) || this.selectedModels.length === 0;
+        const matchesRodada = this.selectedCategorias.includes(mapa.rodada) || this.selectedCategorias.length === 0;
+        const matchesGrupo = this.selectedCategorias.includes(mapa.grupo) || this.selectedCategorias.length === 0;
+        const matchesViez = this.selectedCategorias.includes(mapa.viez ? 'Com remoção de viés (Original)' : 'Sem remoção de viés (Sem viés)') || this.selectedCategorias.length === 0;
+        const matchesMembro = this.selectedMembers.includes(mapa.membro) || this.selectedMembers.length === 0;
+  
+        if (matchesModel && matchesRodada && matchesGrupo && matchesViez && matchesMembro) {
+          acc.push(mapa);
+        }
+      });
+      return acc;
+    }, []);
+  
+    this.mapasResultadosGrouped = this.groupMapasByDate(filteredMapas);
+  }
+
+  groupMapasByDate(mapas: any[]): any[] {
+    const grouped = mapas.reduce((acc: any, mapa: any) => {
+      const date = mapa.dataRodada.split('T')[0];
+      if (!acc[date]) {
+        acc[date] = { dataRodada: date, mapas: [] };
+      }
+      acc[date].mapas.push(mapa);
+      return acc;
+    }, {});
+
+    return Object.values(grouped);
+  }
+
   onCategoriasChange(event: any) {
     this.selectedCategorias = event.value;
-
-    const rodadasSelecionadas: any[] = [];
-    const gruposSelecionados: any[] = [];
-    const opcoesViesSelecionadas: any[] = [];
-
-    this.selectedCategorias.forEach((item: any) => {
-      if (this.rodadasDisponiveis.includes(item)) {
-        rodadasSelecionadas.push(item);
-      } else if (this.gruposDisponiveis.includes(item)) {
-        gruposSelecionados.push(item);
-      } else if (this.viesesDisponiveis.includes(item)) {
-        if (item === 'Com remoção de viés (Original)') {
-          opcoesViesSelecionadas.push('comvies');
-        } else {
-          opcoesViesSelecionadas.push('semvies');
-        }
-      }
-    });
-
-    this.groupParams(rodadasSelecionadas, gruposSelecionados, opcoesViesSelecionadas);
+    this.filterMapasDisponiveis();
   }
 
   onMembersChange(event: any): void {
     this.selectedMembers = event.value;
-    console.log('Membros Escolhidos: ', this.selectedMembers);
-  }
-
-  groupParams(rodadasSelecionadas: any[], gruposSelecionados: any[], opcoesViesSelecionadas: any[]): void {
-    const paramsModels = [
-      {
-        rodadas: rodadasSelecionadas,
-        grupos: gruposSelecionados,
-        opcoesVies: opcoesViesSelecionadas,
-        membros: this.selectedMembers
-      }
-    ];
-
-    console.log(paramsModels);
-
-    this.fillSelectResults(this.selectedModels, paramsModels);
-  }
-
-  fillSelectResults(selectedModels: any[], paramsModels: any[]) {
-    this.mapasResultados = [];
-    const mapaProcessados = new Set<string>();
-
-    console.log('Modelos selecionados:', selectedModels);
-    console.log('Parâmetros:', paramsModels);
-
-    selectedModels.forEach(selectedModel => {
-      const [model, date] = selectedModel.split('-');
-      const selectedData = this.modelosDisponiveis.find(group => 
-        group.dataRodada.replace(/-/g, '').substring(2) === date
-      );
-
-      if (selectedData && selectedData.mapasDisponiveis) {
-        selectedData.mapasDisponiveis.forEach((mapa: any) => {
-          const mapaKey = `${mapa.dataRodada}_${mapa.modelo}_${mapa.rodada}_${mapa.grupo}_${mapa.viez}_${mapa.membro || ''}_${mapa.mapName}`;
-          
-          // Log para cada mapa sendo processado
-          console.log('Processando mapa:', {
-            key: mapaKey,
-            jaProcessado: mapaProcessados.has(mapaKey),
-            modelo: mapa.modelo,
-            modelComparado: model,
-            matchModelo: mapa.modelo === model
-          });
-
-          if (mapa.modelo === model && !mapaProcessados.has(mapaKey)) {
-            const matchesRodada = paramsModels[0].rodadas.length === 0 || 
-                                 paramsModels[0].rodadas.includes(mapa.rodada);
-            const matchesGrupo = paramsModels[0].grupos.length === 0 || 
-                                paramsModels[0].grupos.includes(mapa.grupo);
-            const matchesViez = paramsModels[0].opcoesVies.length === 0 || 
-                               paramsModels[0].opcoesVies.includes(mapa.viez ? 'comvies' : 'semvies');
-            const matchesMembro = paramsModels[0].membros.length === 0 || 
-                                 paramsModels[0].membros.includes(mapa.membro);
-
-            // Log dos matches
-            console.log('Matches:', {
-              mapaKey,
-              matchesRodada,
-              matchesGrupo,
-              matchesViez,
-              matchesMembro
-            });
-
-            if (matchesRodada && matchesGrupo && matchesViez && matchesMembro) {
-              mapaProcessados.add(mapaKey);
-              this.mapasResultados.push(mapa);
-            }
-          }
-        });
-      }
-    });
-
-    console.log('Mapas processados:', Array.from(mapaProcessados));
-    console.log('Resultados antes do agrupamento:', this.mapasResultados);
-
-    const grouped = this.mapasResultados.reduce((acc: { [key: string]: MapaResultadoGroup }, curr: MapaResultado) => {
-      const dataRodada = curr.dataRodada.split('T')[0];
-      if (!acc[dataRodada]) {
-        acc[dataRodada] = { dataRodada, mapas: [] };
-      }
-      acc[dataRodada].mapas.push(curr);
-      return acc;
-    }, {});
-
-    this.mapasResultadosGrouped = Object.values(grouped);
-    console.log('Resultados agrupados:', this.mapasResultadosGrouped);
+    this.filterMapasDisponiveis();
   }
 
   onMapsResultsChange(event: any): void {
     const novosMapsIDs = event.value;
     
-    // Remover do mapasSolicitados os IDs que não estão mais selecionados
-    this.selectedMapsIDS.forEach(id => {
-      if (!novosMapsIDs.includes(id)) {
-        this.mapasSolicitados.delete(id);
-      }
-    });
-    
-    // Atualizar lista de IDs selecionados
+    if (novosMapsIDs.length < this.selectedMapsIDS.length) {
+      this.selectedMapValues = this.selectedMapValues.filter(valor => 
+        novosMapsIDs.includes(valor.id)
+      );
+      this.mapasService.updateMapValues(this.selectedMapValues);
+    }
+
     this.selectedMapsIDS = novosMapsIDs;
-    
-    // Atualizar selectedMapValues mantendo apenas os mapas atualmente selecionados
-    this.selectedMapValues = this.selectedMapValues.filter(valor => 
-      this.selectedMapsIDS.includes(valor.id)
-    );
-    
-    // Atualizar o BehaviorSubject com os valores filtrados
-    this.mapasService.updateMapValues(this.selectedMapValues);
-    
-    // Buscar apenas mapas que ainda não foram solicitados
+
     const novosMapas = this.selectedMapsIDS.filter(id => !this.mapasSolicitados.has(id));
     
-    // Se houver novos mapas para buscar
     if (novosMapas.length > 0) {
       novosMapas.forEach(id => {
         this.mapasSolicitados.add(id);
@@ -301,18 +218,14 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.mapasService.getSelectedMapValues(id).subscribe((response: Record<string, any>) => {
       const responseComId = { ...response, id };
       
-      // Verificar se já existe um valor com este ID
       const index = this.selectedMapValues.findIndex(valor => valor.id === id);
       
       if (index === -1) {
-        // Se não existe, adiciona
         this.selectedMapValues.push(responseComId);
       } else {
-        // Se existe, atualiza
         this.selectedMapValues[index] = responseComId;
       }
       
-      // Atualizar o BehaviorSubject com os novos valores
       this.mapasService.updateMapValues(this.selectedMapValues);
     });
   }
