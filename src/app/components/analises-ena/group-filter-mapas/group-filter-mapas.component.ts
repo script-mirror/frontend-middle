@@ -198,17 +198,13 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   plotGraph() {
+    console.log('mapValues:', this.mapValues);
     if (!this.mapValues || this.mapValues.length === 0) {
       alert('Preencha os filtros e selecione os mapas');
       return;
     }
 
     this.inicializarFiltros();
-
-    console.log('Agrupamento selecionado:', this.selectedAgrupamentoDisponivel);
-    console.log('Base selecionada:', this.selectedBase);
-    console.log('Fonte selecionada:', this.selectedFonte);
-    console.log('Medida selecionada:', this.selectedMedida);
     
     const dadosProcessados = this.mapValues.map(mapa => {
       console.log('Processando mapa:', mapa.mapName);

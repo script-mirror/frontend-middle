@@ -59,7 +59,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   mapasSolicitados = new Set<string>();
   mapasResultados: any[] = [];
-  mapasControl = new FormControl();
   mapasResultadosGrouped: MapaResultadoGroup[] = [];
 
   constructor(private mapasService: MapasService) {}
@@ -129,6 +128,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
       const [model, date] = selectedModel.split('-');
       const selectedData = this.modelosDisponiveis.find(group => group.dataRodada.replace(/-/g, '').substring(2) === date);
 
+      console.log('selectedData: ', selectedData);
+
       if (selectedData && selectedData.mapasDisponiveis) {
         selectedData.mapasDisponiveis.forEach((mapa: any) => {
           if (mapa.modelo === model) {
@@ -151,16 +152,46 @@ export class GroupSelecaoMapasComponent implements OnInit {
     });
   }
 
+  onCategoriasChange(event: any): void {
+    this.selectedCategorias = {
+      rodadasSelecionadas: [],
+      gruposSelecionados: [],
+      viesesSelecionados: []
+    };
+  
+    event.value.forEach((item: any) => {
+      switch (item.type) {
+        case 'rodada':
+          this.selectedCategorias.rodadasSelecionadas.push(item.value);
+          break;
+        case 'grupo':
+          this.selectedCategorias.gruposSelecionados.push(item.value);
+          break;
+        case 'vies':
+          this.selectedCategorias.viesesSelecionados.push(item.value);
+          break;
+      }
+    });
+  
+    console.log('selectedCategorias: ', this.selectedCategorias);
+    this.fillMapasDisponiveis();
+  }
+
+  onMembersChange(event: any): void {
+    this.selectedMembers = event.value || [];
+    this.fillMapasDisponiveis();
+  }
+
   fillMapasDisponiveis(): void {
     const filteredMapas = this.modelosDisponiveis.reduce((acc: any[], group: any) => {
       group.mapasDisponiveis.forEach((mapa: any) => {
-        const matchesModel = this.selectedModels.includes(`${mapa.modelo}-${group.dataRodada.replace(/-/g, '').substring(2)}`) || this.selectedModels.length === 0;
-        const matchesRodada = this.selectedCategorias.rodadasSelecionadas && (this.selectedCategorias.rodadasSelecionadas.includes(mapa.rodada) || this.selectedCategorias.rodadasSelecionadas.length === 0);
-        const matchesGrupo = this.selectedCategorias.gruposSelecionados && (this.selectedCategorias.gruposSelecionados.includes(mapa.grupo) || this.selectedCategorias.gruposSelecionados.length === 0);
-        const matchesViez = this.selectedCategorias.viesesSelecionados && (this.selectedCategorias.viesesSelecionados.includes(mapa.viez ? 'Com remoção de viés (Original)' : 'Sem remoção de viés (Com viés)') || this.selectedCategorias.viesesSelecionados.length === 0);
-        const matchesMembro = this.selectedMembers.includes(mapa.membro) || this.selectedMembers.length === 0;
+        const verificacaoModel = this.selectedModels.includes(`${mapa.modelo}-${group.dataRodada.replace(/-/g, '').substring(2)}`) || this.selectedModels.length === 0;
+        const verificacaoRodada = this.selectedCategorias.rodadasSelecionadas.includes(mapa.rodada) || this.selectedCategorias.rodadasSelecionadas.length === 0;
+        const verificacaoGrupo = this.selectedCategorias.gruposSelecionados.includes(mapa.grupo) || this.selectedCategorias.gruposSelecionados.length === 0;
+        const verificacaoViez = this.selectedCategorias.viesesSelecionados.includes(mapa.viez ? 'Com remoção de viés (Original)' : 'Sem remoção de viés (Com viés)') || this.selectedCategorias.viesesSelecionados.length === 0;
+        const verificacaoMembro = this.selectedMembers.includes(mapa.membro) || this.selectedMembers.length === 0;
   
-        if (matchesModel && matchesRodada && matchesGrupo && matchesViez && matchesMembro) {
+        if (verificacaoModel && verificacaoRodada && verificacaoGrupo && verificacaoViez && verificacaoMembro) {
           acc.push(mapa);
         }
       });
@@ -183,38 +214,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
     }, {});
 
     return Object.values(grouped);
-  }
-
-  onCategoriasChange(event: any): void {
-    // Reset selectedCategorias
-    this.selectedCategorias = {
-      rodadasSelecionadas: [],
-      gruposSelecionados: [],
-      viesesSelecionados: []
-    };
-  
-    // Process each selected value
-    event.value.forEach((item: any) => {
-      switch (item.type) {
-        case 'rodada':
-          this.selectedCategorias.rodadasSelecionadas.push(item.value);
-          break;
-        case 'grupo':
-          this.selectedCategorias.gruposSelecionados.push(item.value);
-          break;
-        case 'vies':
-          this.selectedCategorias.viesesSelecionados.push(item.value);
-          break;
-      }
-    });
-  
-    console.log('selectedCategorias: ', this.selectedCategorias);
-    this.fillMapasDisponiveis();
-  }
-
-  onMembersChange(event: any): void {
-    this.selectedMembers = event.value || [];
-    this.fillMapasDisponiveis();
   }
 
   onMapsResultsChange(event: any): void {

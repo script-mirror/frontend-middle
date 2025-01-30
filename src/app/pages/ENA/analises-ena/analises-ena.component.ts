@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GroupSelecaoMapasComponent } from '../../../components/analises-ena/group-selecao-mapas/group-selecao-mapas.component';
 import { GraficoEnaComponent } from '../../../components/analises-ena/grafico-ena/grafico-ena.component';
@@ -21,22 +21,28 @@ import { MapasService } from '../../../services/ENA/mapas.service';
     CommonModule,
   ],
   templateUrl: './analises-ena.component.html',
-  styleUrl: './analises-ena.component.css'
+  styleUrls: ['./analises-ena.component.css']
 })
-
 export class AnalisesEnaComponent {
-  constructor(private mapasService: MapasService) {
+  @ViewChild('parametersBox') parametersBox!: ElementRef;
+  @ViewChild('graphicContent') graphicContent!: ElementRef;
 
-  }
+  constructor(private mapasService: MapasService) {}
 
   showParameters: boolean = true;
 
   toggleParameters() {
     this.showParameters = !this.showParameters;
+    if (this.showParameters) {
+      this.parametersBox.nativeElement.classList.remove('hidden');
+      this.graphicContent.nativeElement.classList.remove('expanded');
+    } else {
+      this.parametersBox.nativeElement.classList.add('hidden');
+      this.graphicContent.nativeElement.classList.add('expanded');
+    }
   }
 
-  fetchModelosDisponiveis(event: any) {
-  }
+  fetchModelosDisponiveis(event: any) {}
 
   dadosGraficoAtual: any[] = [];
 
