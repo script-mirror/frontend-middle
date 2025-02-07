@@ -57,7 +57,7 @@ export class MapasService extends Service {
     const params = datasEscolhidas
       .map((data) => `datas=${encodeURIComponent(data)}`)
       .join('&');
-
+    console.log('Parâmetros:', params);
     return this.get(`model?${params}`).pipe(catchError(this.handleError));
   }
 

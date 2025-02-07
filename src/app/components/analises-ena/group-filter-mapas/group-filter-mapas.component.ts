@@ -198,45 +198,47 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   plotGraph() {
-    console.log('mapValues:', this.mapValues);
-    if (!this.mapValues || this.mapValues.length === 0) {
-      alert('Preencha os filtros e selecione os mapas');
-      return;
-    }
+    setTimeout(() => {
+      console.log('mapValues:', this.mapValues);
+      if (!this.mapValues || this.mapValues.length === 0) {
+        alert('Preencha os filtros e selecione os mapas');
+        return;
+      }
 
-    this.inicializarFiltros();
-    
-    const dadosProcessados = this.mapValues.map(mapa => {
-      console.log('Processando mapa:', mapa.mapName);
+      this.inicializarFiltros();
       
-      const dadosFiltrados = mapa.data.filter((item: any) => {
-        const match = !this.selectedAgrupamentoDisponivel || 
-                     item.agrupamento?.valorAgrupamento === this.selectedAgrupamentoDisponivel;
-        console.log('Item agrupamento:', item.agrupamento, 'Match:', match);
-        return match;
-      });
+      const dadosProcessados = this.mapValues.map(mapa => {
+        console.log('Processando mapa:', mapa.mapName);
+        
+        const dadosFiltrados = mapa.data.filter((item: any) => {
+          const match = !this.selectedAgrupamentoDisponivel || 
+                      item.agrupamento?.valorAgrupamento === this.selectedAgrupamentoDisponivel;
+          console.log('Item agrupamento:', item.agrupamento, 'Match:', match);
+          return match;
+        });
 
-      const dadosDiarios = dadosFiltrados[0]?.valoresMapa.map((item: any, index: number) => {
-        const somaValores = dadosFiltrados.reduce((sum: number, dataItem: any) => {
-          return sum + dataItem.valoresMapa[index].valor;
-        }, 0);
-        const mediaValor = somaValores / dadosFiltrados.length;
+        const dadosDiarios = dadosFiltrados[0]?.valoresMapa.map((item: any, index: number) => {
+          const somaValores = dadosFiltrados.reduce((sum: number, dataItem: any) => {
+            return sum + dataItem.valoresMapa[index].valor;
+          }, 0);
+          const mediaValor = somaValores / dadosFiltrados.length;
+
+          return {
+            dataReferente: item.dataReferente,
+            valor: mediaValor
+          };
+        }) || [];
+
+        const dadosAgrupados = this.agruparDadosPorPeriodo(dadosDiarios, this.selectedBase);
 
         return {
-          dataReferente: item.dataReferente,
-          valor: mediaValor
+          nome: mapa.mapName,
+          dados: dadosAgrupados
         };
-      }) || [];
+      });
 
-      const dadosAgrupados = this.agruparDadosPorPeriodo(dadosDiarios, this.selectedBase);
-
-      return {
-        nome: mapa.mapName,
-        dados: dadosAgrupados
-      };
-    });
-
-    console.log('Dados processados:', dadosProcessados);
-    this.dadosGrafico.emit(dadosProcessados);
+      console.log('Dados processados:', dadosProcessados);
+      this.dadosGrafico.emit(dadosProcessados);
+    }, 100); 
   }
 }

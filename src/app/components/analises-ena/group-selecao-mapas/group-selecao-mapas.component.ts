@@ -1,4 +1,4 @@
-import { Component, NgModule, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, NgModule, CUSTOM_ELEMENTS_SCHEMA, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from '../../../modules/material.module';
@@ -40,6 +40,8 @@ interface MapaResultadoGroup {
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class GroupSelecaoMapasComponent implements OnInit {
+  @Output() dadosGrafico = new EventEmitter<any[]>();
+
   selectedDates: string[] = [];
   selectedModels: any[] = [];
   selectedCategorias: any = {
@@ -71,7 +73,11 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   onDatePickerClosed() {
-    const formattedDates = this.selectedDates.map(date => new Date(date).toISOString().split('T')[0]);
+    const formattedDates = this.selectedDates.map(date => {
+      const d = new Date(date);
+      d.setUTCHours(0, 0, 0, 0);
+      return d.toISOString();
+    });
 
     if (formattedDates.length === 0) {
       this.modelosDisponiveis = [];
@@ -82,7 +88,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       this.mapasResultadosGrouped = [];
       return;
     }
- 
+    console.log('formattedDates: ', formattedDates);
     this.mapasService.findModelsByDataRodada(formattedDates).subscribe(response => {
       this.fillSelectModelos(response);
       this.fillOtherSelects(this.modelosDisponiveis.flatMap(group => group.modelosDisponiveis));
@@ -235,6 +241,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
         this.mapasSolicitados.add(id);
         this.getSelectedMapValues(id);
       });
+    } else {
+      this.atualizarGrafico();
     }
   }
 
@@ -251,7 +259,19 @@ export class GroupSelecaoMapasComponent implements OnInit {
       }
       
       this.mapasService.updateMapValues(this.selectedMapValues);
+      this.atualizarGrafico();
     });
+  }
+
+  atualizarGrafico() {
+    const dadosGrafico = this.selectedMapValues.map(valor => {
+      return {
+        nome: valor.mapName,
+        dados: valor.dados
+      };
+    });
+
+    this.dadosGrafico.emit(dadosGrafico);
   }
 
   clearSelections() {
