@@ -145,7 +145,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
             if (!this.gruposDisponiveis.includes(mapa.grupo)) {
               this.gruposDisponiveis.push(mapa.grupo);
             }
-            const viezLabel = mapa.viez ? 'Com remoção de viés (Original)' : 'Sem remoção de viés (Com viés)';
+            const viezLabel = mapa.viez ? 'Com remoção de viés (Sem viés)' : 'Sem remoção de viés (Original)';
             if (!this.viesesDisponiveis.includes(viezLabel)) {
               this.viesesDisponiveis.push(viezLabel);
             }
