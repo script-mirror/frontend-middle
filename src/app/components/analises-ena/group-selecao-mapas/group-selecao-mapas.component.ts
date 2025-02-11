@@ -194,7 +194,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
         const verificacaoModel = this.selectedModels.includes(`${mapa.modelo}-${group.dataRodada.replace(/-/g, '').substring(2)}`) || this.selectedModels.length === 0;
         const verificacaoRodada = this.selectedCategorias.rodadasSelecionadas.includes(mapa.rodada) || this.selectedCategorias.rodadasSelecionadas.length === 0;
         const verificacaoGrupo = this.selectedCategorias.gruposSelecionados.includes(mapa.grupo) || this.selectedCategorias.gruposSelecionados.length === 0;
-        const verificacaoViez = this.selectedCategorias.viesesSelecionados.includes(mapa.viez ? 'Com remoção de viés (Original)' : 'Sem remoção de viés (Com viés)') || this.selectedCategorias.viesesSelecionados.length === 0;
+        const verificacaoViez = this.selectedCategorias.viesesSelecionados.includes(mapa.viez ? 'Com remoção de viés (Sem viés)' : 'Sem remoção de viés (Original)') || this.selectedCategorias.viesesSelecionados.length === 0;
         const verificacaoMembro = this.selectedMembers.includes(mapa.membro) || this.selectedMembers.length === 0;
   
         if (verificacaoModel && verificacaoRodada && verificacaoGrupo && verificacaoViez && verificacaoMembro) {
