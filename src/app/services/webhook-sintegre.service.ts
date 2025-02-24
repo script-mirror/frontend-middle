@@ -49,6 +49,27 @@ export interface FilterOptions {
   periodicidadesFinais: string[];
 }
 
+export interface TimelineResponse {
+  groups: Array<{
+    nome: string;
+    events: Array<{
+      id: string;
+      nome: string;
+      processo: string;
+      dataProduto: string;
+      macroProcesso: string;
+      periodicidade: string;
+      periodicidadeFinal: string;
+      url: string;
+      downloadStatus: 'SUCCESS' | 'FAILED' | 'PENDING';
+      s3Key?: string;
+      errorMessage?: string;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+  }>;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -127,5 +148,58 @@ export class WebhookSintegreService {
 
   clearFilterOptionsCache(): void {
     this.filterOptions = null;
+  }
+
+  getTimeline(filters?: {
+    startDate?: string | Date;
+    endDate?: string | Date;
+    status?: string;
+    nome?: string;
+    processo?: string;
+    macroProcesso?: string;
+  }): Observable<TimelineResponse> {
+    let params = new HttpParams();
+    if (filters) {
+      if (filters.startDate) {
+        const startDate = new Date(filters.startDate);
+        params = params.set('startDate', startDate.toISOString());
+      }
+      if (filters.endDate) {
+        const endDate = new Date(filters.endDate);
+        params = params.set('endDate', endDate.toISOString());
+      }
+      if (filters.status) params = params.set('status', filters.status);
+      if (filters.nome) params = params.set('nome', filters.nome);
+      if (filters.processo) params = params.set('processo', filters.processo);
+      if (filters.macroProcesso)
+        params = params.set('macroProcesso', filters.macroProcesso);
+    }
+
+    return this.http
+      .get<TimelineResponse>(`${this.apiUrl}/timeline`, { params })
+      .pipe(
+        map((response) => {
+          // Filter groups based on date range if provided
+          if (filters?.startDate || filters?.endDate) {
+            const startDate = filters.startDate
+              ? new Date(filters.startDate).getTime()
+              : 0;
+            const endDate = filters.endDate
+              ? new Date(filters.endDate).getTime()
+              : Infinity;
+
+            response.groups = response.groups
+              .map((group) => ({
+                ...group,
+                events: group.events.filter((event) => {
+                  const eventDate = new Date(event.createdAt).getTime();
+                  return eventDate >= startDate && eventDate <= endDate;
+                }),
+              }))
+              .filter((group) => group.events.length > 0);
+          }
+          return response;
+        })
+      );
   }
 }

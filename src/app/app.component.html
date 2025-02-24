@@ -62,6 +62,15 @@
           ><p style="color: white">Webhook Sintegre</p></a
         >
       </div>
+      <div
+        class="boxBtnNav"
+        [class.active]="isCurrentRoute('/webhook-timeline')"
+      >
+        <mat-icon class="iconNav">timeline</mat-icon>
+        <a mat-list-item (click)="navigateTo('/webhook-timeline')"
+          ><p style="color: white">Webhook Timeline</p></a
+        >
+      </div>
     </mat-nav-list>
   </mat-sidenav>
   <mat-sidenav-content>

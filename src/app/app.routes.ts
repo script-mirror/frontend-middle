@@ -20,4 +20,11 @@ export const routes: Routes = [
         (m) => m.WebhookSintegreModule
       ),
   },
+  {
+    path: 'webhook-timeline',
+    loadChildren: () =>
+      import('./pages/webhook-timeline/webhook-timeline.module').then(
+        (m) => m.WebhookTimelineModule
+      ),
+  },
 ];

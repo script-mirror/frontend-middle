@@ -1,0 +1,35 @@
+<div
+  class="timeline-event"
+  [matTooltip]="event.errorMessage || ''"
+  [matTooltipDisabled]="!event.errorMessage"
+>
+  <div
+    class="event-dot"
+    [style.background-color]="getStatusColor(event.downloadStatus)"
+  >
+    <mat-icon>{{ getStatusIcon(event.downloadStatus) }}</mat-icon>
+  </div>
+  <div class="event-content">
+    <div class="event-header">
+      <h4>{{ event.nome }}</h4>
+      <span class="event-date">{{ formatDate(event.periodicidade) }}</span>
+    </div>
+    <div class="event-details">
+      <p class="event-info">
+        <span class="label">Processo:</span> {{ event.processo }}
+      </p>
+      <p class="event-info">
+        <span class="label">Data Produto:</span> {{ event.dataProduto }}
+      </p>
+      <p class="event-info">
+        <span class="label">Macro Processo:</span> {{ event.macroProcesso }}
+      </p>
+      <p class="event-info">
+        <span class="label">Created:</span> {{ formatDate(event.createdAt) }}
+      </p>
+      <p class="event-info" *ngIf="event.updatedAt">
+        <span class="label">Updated:</span> {{ formatDate(event.updatedAt) }}
+      </p>
+    </div>
+  </div>
+</div>

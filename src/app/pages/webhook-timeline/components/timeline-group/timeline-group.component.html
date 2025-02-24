@@ -1,0 +1,18 @@
+<div class="timeline-group">
+  <div class="group-content">
+    <div class="group-name">{{ group.nome }}</div>
+    <div class="events-container">
+      <div
+        class="event-marker"
+        *ngFor="let event of sortedEvents"
+        [style.left.%]="getEventPosition(event)"
+        [matTooltip]="getEventTooltip(event)"
+        [style.background-color]="getStatusColor(event.downloadStatus)"
+      >
+        <mat-icon class="event-icon">{{
+          getStatusIcon(event.downloadStatus)
+        }}</mat-icon>
+      </div>
+    </div>
+  </div>
+</div>
