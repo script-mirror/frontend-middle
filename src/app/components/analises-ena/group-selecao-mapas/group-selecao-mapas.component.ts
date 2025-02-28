@@ -99,24 +99,16 @@ export class GroupSelecaoMapasComponent implements OnInit {
   fillSelectModelos(response: any) {
     this.modelosDisponiveis = [];
 
-    console.log('response da função fillSelectModelos: ', response);
+    const uniqueModels = new Set(response.map((item: any) => item.modelo));
 
-    const groupedModelos = response.reduce((acc: any, curr: any) => {
-      const dataRodada = curr.dataRodada.split('T')[0];
-      if (!acc[dataRodada]) {
-        acc[dataRodada] = { dataRodada, modelosDisponiveis: [], mapasDisponiveis: [] };
-      }
-      acc[dataRodada].modelosDisponiveis.push(`${curr.modelo}-${dataRodada.replace(/-/g, '').substring(2)}`);
-      acc[dataRodada].mapasDisponiveis.push(...curr.mapasDisponiveis);
+    const groupedModelos = {
+      modelosDisponiveis: Array.from(uniqueModels).map(modelo => modelo),
+      mapasDisponiveis: response.flatMap((item: { mapasDisponiveis: any; }) => item.mapasDisponiveis)
+    };
 
-      return acc;
-    }, {});
+    console.log(groupedModelos);
 
-    console.log('groupedModelos: ', groupedModelos);
-
-    this.modelosDisponiveis = Object.values(groupedModelos);
-
-    console.log('this.modelosDisponiveis: ', this.modelosDisponiveis);
+    this.modelosDisponiveis = [groupedModelos];
   }
 
   onModelsChange(event: any) {
@@ -132,12 +124,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     selectedModels.forEach(selectedModel => {
       const [model, date] = selectedModel.split('-');
-      const selectedData = this.modelosDisponiveis.find(group => group.dataRodada.replace(/-/g, '').substring(2) === date);
 
-      console.log('selectedData: ', selectedData);
-
-      if (selectedData && selectedData.mapasDisponiveis) {
-        selectedData.mapasDisponiveis.forEach((mapa: any) => {
+        this.modelosDisponiveis[0].mapasDisponiveis.forEach((mapa: any) => {
           if (mapa.modelo === model) {
             if (!this.rodadasDisponiveis.includes(mapa.rodada)) {
               this.rodadasDisponiveis.push(mapa.rodada);
@@ -155,7 +143,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
           }
         });
       }
-    });
+    );
   }
 
   onCategoriasChange(event: any): void {
@@ -191,7 +179,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
   fillMapasDisponiveis(): void {
     const filteredMapas = this.modelosDisponiveis.reduce((acc: any[], group: any) => {
       group.mapasDisponiveis.forEach((mapa: any) => {
-        const verificacaoModel = this.selectedModels.includes(`${mapa.modelo}-${group.dataRodada.replace(/-/g, '').substring(2)}`) || this.selectedModels.length === 0;
+        const verificacaoModel = this.selectedModels.includes(mapa.modelo) || this.selectedModels.length === 0;
         const verificacaoRodada = this.selectedCategorias.rodadasSelecionadas.includes(mapa.rodada) || this.selectedCategorias.rodadasSelecionadas.length === 0;
         const verificacaoGrupo = this.selectedCategorias.gruposSelecionados.includes(mapa.grupo) || this.selectedCategorias.gruposSelecionados.length === 0;
         const verificacaoViez = this.selectedCategorias.viesesSelecionados.includes(mapa.viez ? 'Com remoção de viés (Sem viés)' : 'Sem remoção de viés (Original)') || this.selectedCategorias.viesesSelecionados.length === 0;
