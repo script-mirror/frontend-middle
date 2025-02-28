@@ -27,7 +27,6 @@ export class MapasService extends Service {
   updateMapValues(values: any[]) {
     this.mapValuesSubject.next(values);
     
-    // Adicionar logs para debug
     console.log('Valores recebidos:', values);
     
     const agrupamentosUnicos = values.reduce((acc: Agrupamento[], mapa) => {
@@ -58,7 +57,7 @@ export class MapasService extends Service {
     const params = datasEscolhidas
       .map((data) => `datas=${encodeURIComponent(data)}`)
       .join('&');
-
+    console.log('Parâmetros:', params);
     return this.get(`model?${params}`).pipe(catchError(this.handleError));
   }
 

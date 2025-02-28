@@ -14,56 +14,54 @@
 
   <mat-form-field appearance="outline">
     <mat-label>Modelos</mat-label>
-    <mat-select [formControl]="mapasControl" multiple (selectionChange)="onModelsChange($event)" disableRipple>
+    <mat-select multiple (selectionChange)="onModelsChange($event)" disableRipple>
       <mat-option *ngIf="!modelosDisponiveis.length">-- None --</mat-option>
-      <mat-optgroup *ngFor="let group of modelosDisponiveis" [label]="group.dataRodada">
-        <mat-option *ngFor="let option of group.modelosDisponiveis" [value]="option">
-          {{ option }}
-        </mat-option>
-      </mat-optgroup>
+      <mat-option *ngFor="let modelo of modelosDisponiveis[0]?.modelosDisponiveis" [value]="modelo">
+        {{ modelo }}
+      </mat-option>
     </mat-select>
   </mat-form-field>
 
   <mat-form-field appearance="outline">
     <mat-label>Categorias</mat-label>
     <mat-select style="color: #ffffff;" multiple (selectionChange)="onCategoriasChange($event)" disableRipple>
-       <mat-optgroup label="Rodada">
-        <mat-option *ngFor="let rodada of rodadasDisponiveis" [value]="rodada">
+      <mat-optgroup label="Rodada">
+        <mat-option *ngFor="let rodada of rodadasDisponiveis" [value]="{ type: 'rodada', value: rodada }">
           {{ rodada }}
         </mat-option>
       </mat-optgroup>
       <mat-optgroup label="Grupo">
-        <mat-option *ngFor="let grupo of gruposDisponiveis" [value]="grupo">
+        <mat-option *ngFor="let grupo of gruposDisponiveis" [value]="{ type: 'grupo', value: grupo }">
           {{ grupo }}
         </mat-option>
       </mat-optgroup>
       <mat-optgroup label="Remoção de Vies">
-        <mat-option *ngFor="let viez of viesesDisponiveis" [value]="viez">
+        <mat-option *ngFor="let viez of viesesDisponiveis" [value]="{ type: 'vies', value: viez }">
           {{ viez }}
         </mat-option>
       </mat-optgroup>
     </mat-select>
-</mat-form-field>
+  </mat-form-field>
 
-<mat-form-field class="scenes-mat" appearance="outline">
-  <mat-label>Cenários</mat-label>
-  <mat-select style="color: #ffffff;" multiple (selectionChange)="onMembersChange($event)" disableRipple>
-    <mat-option *ngFor="let membro of membrosDisponiveis" [value]="membro">
-      {{ membro }}
-    </mat-option>
-  </mat-select>
-</mat-form-field>
-
-<mat-form-field appearance="outline">
-  <mat-label>Resultados</mat-label>
-  <mat-select style="color: #ffffff;" multiple (selectionChange)="onMapsResultsChange($event)" disableRipple>
-    <mat-optgroup *ngFor="let group of mapasResultadosGrouped" [label]="group.dataRodada">
-      <mat-option *ngFor="let mapa of group.mapas" [value]="mapa._id" [disabled]="selectedMapsIDS.length >= 3 && !selectedMapsIDS.includes(mapa._id)">
-        {{ mapa.mapName }}
+  <mat-form-field class="scenes-mat" appearance="outline">
+    <mat-label>Cenários</mat-label>
+    <mat-select style="color: #ffffff;" multiple (selectionChange)="onMembersChange($event)" disableRipple>
+      <mat-option *ngFor="let membro of membrosDisponiveis" [value]="membro">
+        {{ membro }}
       </mat-option>
-    </mat-optgroup>
-  </mat-select>
-</mat-form-field>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Resultados</mat-label>
+    <mat-select style="color: #ffffff;" multiple (selectionChange)="onMapsResultsChange($event)" disableRipple>
+      <mat-optgroup *ngFor="let group of mapasResultadosGrouped" [label]="group.dataRodada">
+        <mat-option *ngFor="let mapa of group.mapas" [value]="mapa._id" [disabled]="selectedMapsIDS.length >= 3 && !selectedMapsIDS.includes(mapa._id)">
+          {{ mapa.mapName }}
+        </mat-option>
+      </mat-optgroup>
+    </mat-select>
+  </mat-form-field>
 
   <button mat-raised-button color="primary" (click)="clearSelections()">LIMPAR</button>
 </div>
