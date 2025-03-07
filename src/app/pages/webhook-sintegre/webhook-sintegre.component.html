@@ -330,6 +330,20 @@
             </button>
             <button
               mat-icon-button
+              color="warn"
+              (click)="retryDownload(element.id)"
+              [disabled]="
+                element.downloadStatus !== 'FAILED' ||
+                retryingDownloadIds.has(element.id)
+              "
+              matTooltip="Retry Download"
+            >
+              <mat-icon>
+                {{ retryingDownloadIds.has(element.id) ? "sync" : "replay" }}
+              </mat-icon>
+            </button>
+            <button
+              mat-icon-button
               color="accent"
               (click)="reprocessWebhook(element.id)"
               [disabled]="

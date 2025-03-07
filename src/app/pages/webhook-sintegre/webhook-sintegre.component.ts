@@ -54,6 +54,7 @@ export class WebhookSintegreComponent implements OnInit {
 
   downloadingIds = new Set<string>();
   reprocessingIds = new Set<string>();
+  retryingDownloadIds = new Set<string>();
 
   constructor(
     private webhookService: WebhookSintegreService,
@@ -211,6 +212,52 @@ export class WebhookSintegreComponent implements OnInit {
 
           this.snackBar.open('Download started!', 'Close', { duration: 3000 });
         }
+      });
+  }
+
+  retryDownload(id: string | undefined): void {
+    if (!id) {
+      this.snackBar.open(
+        'Error: Invalid webhook ID. Please try again or contact support.',
+        'Close',
+        { duration: 5000 }
+      );
+      return;
+    }
+
+    if (this.retryingDownloadIds.has(id)) {
+      return; // Prevent multiple simultaneous retry requests
+    }
+
+    console.log('Retrying download for webhook with ID:', id);
+    this.retryingDownloadIds.add(id);
+    this.webhookService
+      .retryDownload(id)
+      .pipe(
+        catchError((error) => {
+          console.error('Error retrying download:', error);
+          this.snackBar.open(
+            'Error retrying download. Please try again later.',
+            'Close',
+            { duration: 5000 }
+          );
+          return of(null);
+        }),
+        finalize(() => {
+          this.retryingDownloadIds.delete(id);
+        })
+      )
+      .subscribe(() => {
+        this.snackBar.open(
+          'Download retry request sent successfully!',
+          'Close',
+          {
+            duration: 3000,
+          }
+        );
+        // Reload the data to reflect the new status
+        this.loadData();
+        this.loadMetrics();
       });
   }
 

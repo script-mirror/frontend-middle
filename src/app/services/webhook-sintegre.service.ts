@@ -100,6 +100,10 @@ export class WebhookSintegreService {
     return this.http.get<{ url: string }>(`${this.apiUrl}/${id}/download`);
   }
 
+  retryDownload(id: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/${id}/retry-download`, {});
+  }
+
   reprocessWebhook(id: string): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/${id}/reprocess`, {});
   }
