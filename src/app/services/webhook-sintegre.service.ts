@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 export interface WebhookSintegre {
-  _id: string; // Required for actions
+  id: string; // Required for actions
   nome?: string; // Optional backend field
   processo?: string; // Optional backend field
   dataProduto?: string; // Optional backend field
@@ -98,6 +98,10 @@ export class WebhookSintegreService {
 
   getDownloadUrl(id: string): Observable<{ url: string }> {
     return this.http.get<{ url: string }>(`${this.apiUrl}/${id}/download`);
+  }
+
+  reprocessWebhook(id: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/${id}/reprocess`, {});
   }
 
   getMetrics(startDate?: string, endDate?: string): Observable<WebhookMetrics> {

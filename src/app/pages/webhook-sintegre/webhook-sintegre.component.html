@@ -316,7 +316,8 @@
               color="primary"
               (click)="downloadFile(element.id)"
               [disabled]="
-                element.downloadStatus !== 'SUCCESS' ||
+                (element.downloadStatus !== 'SUCCESS' &&
+                  element.downloadStatus !== 'PROCESSED') ||
                 downloadingIds.has(element.id)
               "
               matTooltip="Download File"
@@ -325,6 +326,20 @@
                 {{
                   downloadingIds.has(element.id) ? "downloading" : "download"
                 }}
+              </mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="accent"
+              (click)="reprocessWebhook(element.id)"
+              [disabled]="
+                element.downloadStatus === 'PENDING' ||
+                reprocessingIds.has(element.id)
+              "
+              matTooltip="Reprocess Webhook"
+            >
+              <mat-icon>
+                {{ reprocessingIds.has(element.id) ? "sync" : "refresh" }}
               </mat-icon>
             </button>
           </td>

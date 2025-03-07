@@ -53,6 +53,7 @@ export class WebhookSintegreComponent implements OnInit {
   @ViewChild(MatSort) sort!: MatSort;
 
   downloadingIds = new Set<string>();
+  reprocessingIds = new Set<string>();
 
   constructor(
     private webhookService: WebhookSintegreService,
@@ -148,7 +149,7 @@ export class WebhookSintegreComponent implements OnInit {
       .subscribe((data) => {
         // Ensure each webhook has a valid ID
         this.dataSource.data = data.map((webhook) => {
-          if (!webhook._id) {
+          if (!webhook.id) {
             console.warn('Webhook missing ID:', webhook);
           }
           return webhook;
@@ -210,6 +211,48 @@ export class WebhookSintegreComponent implements OnInit {
 
           this.snackBar.open('Download started!', 'Close', { duration: 3000 });
         }
+      });
+  }
+
+  reprocessWebhook(id: string | undefined): void {
+    if (!id) {
+      this.snackBar.open(
+        'Error: Invalid webhook ID. Please try again or contact support.',
+        'Close',
+        { duration: 5000 }
+      );
+      return;
+    }
+
+    if (this.reprocessingIds.has(id)) {
+      return; // Prevent multiple simultaneous reprocess requests
+    }
+
+    console.log('Reprocessing webhook with ID:', id);
+    this.reprocessingIds.add(id);
+    this.webhookService
+      .reprocessWebhook(id)
+      .pipe(
+        catchError((error) => {
+          console.error('Error reprocessing webhook:', error);
+          this.snackBar.open(
+            'Error reprocessing webhook. Please try again later.',
+            'Close',
+            { duration: 5000 }
+          );
+          return of(null);
+        }),
+        finalize(() => {
+          this.reprocessingIds.delete(id);
+        })
+      )
+      .subscribe(() => {
+        this.snackBar.open('Reprocess request sent successfully!', 'Close', {
+          duration: 3000,
+        });
+        // Reload the data to reflect the new status
+        this.loadData();
+        this.loadMetrics();
       });
   }
 
