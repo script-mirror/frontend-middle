@@ -7,6 +7,15 @@
   background: #333333;
   border-radius: 8px;
   position: relative;
+  transition: background-color 0.2s ease;
+}
+
+.timeline-event.clickable {
+  cursor: pointer;
+}
+
+.timeline-event.clickable:hover {
+  background: #444444;
 }
 
 .event-dot {

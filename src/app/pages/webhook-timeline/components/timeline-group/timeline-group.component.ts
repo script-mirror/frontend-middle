@@ -1,5 +1,9 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { TimelineGroup, TimelineEvent } from '../../webhook-timeline.types';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { WebhookSintegreService } from '../../../../services/webhook-sintegre.service';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-timeline-group',
@@ -9,6 +13,12 @@ import { TimelineGroup, TimelineEvent } from '../../webhook-timeline.types';
 export class TimelineGroupComponent implements OnInit {
   @Input() group!: TimelineGroup;
   hourMarkers: string[] = [];
+
+  constructor(
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar,
+    private webhookService: WebhookSintegreService
+  ) {}
 
   ngOnInit() {
     this.generateHourMarkers();
@@ -20,6 +30,87 @@ export class TimelineGroupComponent implements OnInit {
       { length: 24 },
       (_, i) => `${i.toString().padStart(2, '0')}:00`
     );
+  }
+
+  onEventClick(event: TimelineEvent): void {
+    if (event.downloadStatus === 'FAILED') {
+      this.confirmAction(
+        'Retry Download',
+        'Are you sure you want to retry the download?',
+        () => this.retryDownload(event)
+      );
+    } else if (
+      event.downloadStatus === 'SUCCESS' ||
+      event.downloadStatus === 'PROCESSED'
+    ) {
+      this.confirmAction(
+        'Reprocess Webhook',
+        'Are you sure you want to reprocess this webhook?',
+        () => this.reprocessWebhook(event)
+      );
+    }
+  }
+
+  private confirmAction(
+    title: string,
+    message: string,
+    action: () => void
+  ): void {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '300px',
+      data: {
+        title,
+        message,
+        confirmButton: 'Yes',
+        cancelButton: 'No',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        action();
+      }
+    });
+  }
+
+  private retryDownload(event: TimelineEvent): void {
+    this.webhookService.retryDownload(event.id).subscribe({
+      next: () => {
+        this.snackBar.open(
+          'Download retry request sent successfully!',
+          'Close',
+          {
+            duration: 3000,
+          }
+        );
+      },
+      error: (error) => {
+        console.error('Error retrying download:', error);
+        this.snackBar.open(
+          'Error retrying download. Please try again later.',
+          'Close',
+          { duration: 5000 }
+        );
+      },
+    });
+  }
+
+  private reprocessWebhook(event: TimelineEvent): void {
+    this.webhookService.reprocessWebhook(event.id).subscribe({
+      next: () => {
+        this.snackBar.open('Reprocess request sent successfully!', 'Close', {
+          duration: 3000,
+        });
+      },
+      error: (error) => {
+        console.error('Error reprocessing webhook:', error);
+        this.snackBar.open(
+          'Error reprocessing webhook. Please try again later.',
+          'Close',
+          { duration: 5000 }
+        );
+      },
+    });
   }
 
   // Sort events by periodicidade
@@ -53,6 +144,7 @@ Created: ${date.toLocaleString()}`;
   getStatusColor(status: string): string {
     switch (status) {
       case 'SUCCESS':
+      case 'PROCESSED':
         return '#4caf50';
       case 'FAILED':
         return '#f44336';
@@ -65,6 +157,7 @@ Created: ${date.toLocaleString()}`;
   getStatusIcon(status: string): string {
     switch (status) {
       case 'SUCCESS':
+      case 'PROCESSED':
         return 'check_circle';
       case 'FAILED':
         return 'error';

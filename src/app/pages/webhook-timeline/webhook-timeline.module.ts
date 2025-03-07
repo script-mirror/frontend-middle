@@ -18,11 +18,13 @@ import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialogModule } from '@angular/material/dialog';
 
 // Component Import
 import { WebhookTimelineComponent } from './webhook-timeline.component';
 import { TimelineGroupComponent } from './components/timeline-group/timeline-group.component';
 import { TimelineEventComponent } from './components/timeline-event/timeline-event.component';
+import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 
 const routes: Routes = [
   {
@@ -36,6 +38,7 @@ const routes: Routes = [
     WebhookTimelineComponent,
     TimelineGroupComponent,
     TimelineEventComponent,
+    ConfirmDialogComponent,
   ],
   imports: [
     CommonModule,
@@ -56,6 +59,7 @@ const routes: Routes = [
     MatSelectModule,
     MatChipsModule,
     MatTooltipModule,
+    MatDialogModule,
   ],
   providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

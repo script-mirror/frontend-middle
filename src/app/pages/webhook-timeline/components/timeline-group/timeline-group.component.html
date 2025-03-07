@@ -8,6 +8,12 @@
         [style.left.%]="getEventPosition(event)"
         [matTooltip]="getEventTooltip(event)"
         [style.background-color]="getStatusColor(event.downloadStatus)"
+        (click)="onEventClick(event)"
+        [class.clickable]="
+          event.downloadStatus === 'FAILED' ||
+          event.downloadStatus === 'SUCCESS' ||
+          event.downloadStatus === 'PROCESSED'
+        "
       >
         <mat-icon class="event-icon">{{
           getStatusIcon(event.downloadStatus)

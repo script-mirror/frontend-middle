@@ -2,6 +2,12 @@
   class="timeline-event"
   [matTooltip]="event.errorMessage || ''"
   [matTooltipDisabled]="!event.errorMessage"
+  (click)="onEventClick()"
+  [class.clickable]="
+    event.downloadStatus === 'FAILED' ||
+    event.downloadStatus === 'SUCCESS' ||
+    event.downloadStatus === 'PROCESSED'
+  "
 >
   <div
     class="event-dot"

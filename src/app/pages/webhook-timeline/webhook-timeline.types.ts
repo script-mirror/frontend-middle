@@ -7,7 +7,7 @@ export interface TimelineEvent {
   periodicidade: string;
   periodicidadeFinal: string;
   url: string;
-  downloadStatus: 'SUCCESS' | 'FAILED' | 'PENDING';
+  downloadStatus: 'SUCCESS' | 'FAILED' | 'PENDING' | 'PROCESSED';
   s3Key?: string;
   errorMessage?: string;
   createdAt: string;
