@@ -1,9 +1,30 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';  // Add map operator here
 import { environment } from '../../../environments/environment';
 import { Service } from '../service';
+
+// New interfaces
+export interface Map {
+  _id: string;
+  dataRodada: string;
+  dataFinal: string;
+  mapName: string;
+  mapType: string;
+  idType: string;
+  modelo: string;
+  priority: string;
+  grupo: string;
+  rodada: string;
+  viez: boolean;
+  membro: string;
+  color: string;
+  measuringUnit: string;
+  propagationBase: string | null;
+  generationProcess: string | null;
+  data: MapaContent[];
+}
 
 interface Agrupamento {
   valorAgrupamento: string;
@@ -21,10 +42,18 @@ export interface MapaContent {
   agrupamento: string;
 }
 
-export interface SelectedMapResponse {
-  color: string;
-  measuringUnit: string;
-  data: MapaContent[];
+export interface ModelMetadata {
+  modelosDisponiveis: string[];
+  rodadasDisponiveis: string[];
+  gruposDisponiveis: string[];
+  tiposViesDisponiveis: string[];
+  membrosDisponiveis: string[];
+  unidadesDisponiveis: string[];
+  prioridadesDisponiveis: string[];
+  tiposMapasDisponiveis: string[];
+  geracoesDisponiveis: string[];
+  agrupamentosDisponiveis: string[];
+  mapasDisponiveis: { mapName: string; mapId: string; }[];
 }
 
 @Injectable({
@@ -41,7 +70,7 @@ export class MapasService extends Service {
     super(http);
   }
 
-  updateMapValues(values: any[]) {
+  processAndUpdateMapAggregation(values: any[]) {
     this.mapValuesSubject.next(values);
     
     console.log('Valores recebidos:', values);
@@ -78,16 +107,19 @@ export class MapasService extends Service {
     this.agrupamentosSubject.next(agrupamentosUnicos);
   }
 
-  findAllMetaDataByDataRodada(datasEscolhidas: string[]): Observable<any> {
+  findAllMetaDataByDataRodada(datasEscolhidas: string[]): Observable<ModelMetadata> {
     const params = datasEscolhidas
       .map((data) => `datas=${encodeURIComponent(data)}`)
       .join('&');
       
-    return this.get(`model?${params}`).pipe(catchError(this.handleError));
+    return this.get(`model?${params}`).pipe(
+      map((response: any) => response as ModelMetadata),
+      catchError(this.handleError)
+    );
   }
 
-  getSelectedMapValues(id: string): Observable<SelectedMapResponse> {
-    return this.get(`map/${id}`) as Observable<SelectedMapResponse>;
+  getSelectedMapValues(id: string): Observable<Map> {
+    return this.get(`map/${id}`) as Observable<Map>;
   }
 
   getAllMapValuesByDates(dates: string[], selectedMapIds?: string[]): Observable<any[]> {

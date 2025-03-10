@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from '../../../modules/material.module';
 import { NgxMultipleDatesModule, DateClass, DateRemoveEvent } from 'ngx-multiple-dates';
-import { MapasService } from '../../../services/ENA/mapas.service';
+import { MapasService, Map } from '../../../services/ENA/mapas.service';
 import { GroupFilterMapasComponent } from '../group-filter-mapas/group-filter-mapas.component';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { group } from '@angular/animations';
+import { Observable } from 'rxjs';
 
 interface MapaResultado {
   dataRodada: string;
@@ -260,7 +261,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       this.selectedMapValues = this.selectedMapValues.filter(valor => 
         novosMapsIDs.includes(valor.id)
       );
-      this.mapasService.updateMapValues(this.selectedMapValues);
+      this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
     }
   
     this.selectedMapsIDS = novosMapsIDs;
@@ -278,7 +279,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   getSelectedMapValues(id: string) {
-    this.mapasService.getSelectedMapValues(id).subscribe((response: Record<string, any>) => {
+    this.mapasService.getSelectedMapValues(id).subscribe((response: Map) => {
       // Adiciona ID ao response para identificação única
       const responseComId = { ...response, id };
       
@@ -292,7 +293,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       }
       
       // Atualiza o service com novos valores
-      this.mapasService.updateMapValues(this.selectedMapValues);
+      this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
       this.atualizarGrafico();
     });
   }
@@ -312,7 +313,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.selectedMapsIDS = [];
     this.selectedMapValues = [];
     this.mapasSolicitados.clear();
-    this.mapasService.updateMapValues([]); // Limpa os valores no serviço
+    this.mapasService.processAndUpdateMapAggregation([]); // Limpa os valores no serviço
     this.atualizarGrafico(); // Atualiza o gráfico para refletir que não há mapas selecionados
   }
 

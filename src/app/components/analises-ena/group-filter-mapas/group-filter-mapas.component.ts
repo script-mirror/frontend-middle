@@ -22,6 +22,17 @@ interface DadoAgregado {
   count: number;
 }
 
+interface DadoProcessado {
+  data: string;
+  valor: number;
+}
+
+export interface SerieProcessada {
+  nome: string;
+  dados: DadoProcessado[];
+  measuringUnit: string;
+}
+
 @Component({
   selector: 'app-group-filter-mapas',
   standalone: true,
@@ -164,7 +175,7 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   private processAndEmitData() {
-    const dadosProcessados = this.mapValues.map(mapa => {
+    const dadosProcessados: SerieProcessada[] = this.mapValues.map(mapa => {
       const dadosFiltrados = mapa.data.filter((item: any) => 
         item.agrupamento.toLowerCase() === this.selectedAgrupamento.toLowerCase()
       );
@@ -186,7 +197,7 @@ export class GroupFilterMapasComponent implements OnInit {
       return {
         nome: mapa.mapName,
         dados: dadosAgrupados,
-        unidade: mapa.measuringUnit // Incluindo a unidade de medida
+        measuringUnit: mapa.measuringUnit // Incluindo a unidade de medida
       };
     }).filter(serie => serie.dados.length > 0);
   

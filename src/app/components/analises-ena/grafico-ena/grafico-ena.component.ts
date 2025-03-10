@@ -4,6 +4,7 @@ import { NgxEchartsDirective, provideEcharts, NgxEchartsModule } from 'ngx-echar
 import { CommonModule } from '@angular/common';
 import { EChartsOption, LineSeriesOption } from 'echarts';
 import { MaterialModule } from '../../../modules/material.module';
+import { SerieProcessada } from '../group-filter-mapas/group-filter-mapas.component';
 
 @Component({
   selector: 'app-grafico-ena',
@@ -21,9 +22,9 @@ import { MaterialModule } from '../../../modules/material.module';
   ]
 })
 export class GraficoEnaComponent implements OnChanges {
-  @Input() dadosGrafico: any[] = [];
-  
+  @Input() dadosGrafico: SerieProcessada[] = [];
   chartOptions: EChartsOption = {};
+  private readonly colors = ['#5470C6', '#91CC75', '#EE6666', '#73C0DE', '#3BA272', '#FC8452', '#9A60B4', '#EA7CCC'];
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['dadosGrafico']) {
@@ -33,45 +34,85 @@ export class GraficoEnaComponent implements OnChanges {
 
   private atualizarGrafico() {
     if (!this.dadosGrafico || this.dadosGrafico.length === 0) {
-        this.chartOptions = {}; // Limpa as opções do gráfico
-        return;
+      this.chartOptions = {};
+      return;
     }
 
-    // Obtém todas as datas únicas de todos os mapas
+    // Get unique dates
     const todasDatas = new Set<string>();
     this.dadosGrafico.forEach(serie => {
-        if (serie.dados) {
-            serie.dados.forEach((ponto: any) => {
-                todasDatas.add(ponto.data);
-            });
-        }
+      serie.dados.forEach((ponto: any) => {
+        todasDatas.add(ponto.data);
+      });
     });
-
-    // Converte para array e ordena as datas
     const datas = Array.from(todasDatas).sort();
 
-    // Cria as séries de dados
-    const series: LineSeriesOption[] = this.dadosGrafico.map(serie => ({
-        name: serie.nome,
-        type: 'line',
-        data: datas.map(data => {
-            const ponto = serie.dados.find((p: any) => p.data === data);
-            return ponto ? ponto.valor : null;
-        }),
-        smooth: true
-    }));
+    // Get unique measuring units and create Y axes configuration
+    const unidadesUnicas = new Set(this.dadosGrafico.map(serie => serie.measuringUnit));
+    const yAxes: any[] = [];
+    const unidadeToIndex = new Map<string, number>();
 
-    // Atualiza as opções do gráfico
-    this.chartOptions = {
-      title: {
-        text: 'ABA1',
-        left: 'center',
-        textStyle: {
+    Array.from(unidadesUnicas).forEach((unidade, index) => {
+      unidadeToIndex.set(unidade, index);
+      
+      const position = index % 2 === 0 ? 'right' : 'left';
+      const offset = position === 'right' ? index * 40 : 0;
+
+      yAxes.push({
+        type: 'value',
+        name: unidade,
+        position: position,
+        offset: offset,
+        alignTicks: true,
+        axisLine: {
+          show: true,
+          lineStyle: {
+            color: this.colors[index % this.colors.length]
+          }
+        },
+        axisLabel: {
+          formatter: `{value} ${unidade}`,
+          color: '#FFFFFF'
+        },
+        nameTextStyle: {
           color: '#FFFFFF'
         }
-      },
+      });
+    });
+
+    // Create series with corresponding yAxisIndex
+    const series = this.dadosGrafico.map((serie, index) => ({
+      name: serie.nome,
+      type: 'line' as const,
+      yAxisIndex: unidadeToIndex.get(serie.measuringUnit),
+      data: datas.map(data => {
+        const ponto = serie.dados.find((p: any) => p.data === data);
+        return ponto ? Number(ponto.valor) : null;
+      }),
+      smooth: true
+    }));
+
+    this.chartOptions = {
+      color: this.colors,
       tooltip: {
-        trigger: 'axis'
+        trigger: 'axis',
+        axisPointer: {
+          type: 'cross'
+        }
+      },
+      grid: {
+        right: '20%',
+        left: '10%'
+      },
+      toolbox: {
+        feature: {
+          dataView: { show: true, readOnly: false },
+          restore: { show: true },
+          saveAsImage: { show: true }
+        },
+        iconStyle: {
+          borderColor: '#FFFFFF'
+        }
       },
       legend: {
         data: this.dadosGrafico.map(serie => serie.nome),
@@ -79,12 +120,6 @@ export class GraficoEnaComponent implements OnChanges {
         textStyle: {
           color: '#FFFFFF'
         }
-      },
-      grid: {
-        left: '3%',
-        right: '4%',
-        bottom: '10%',
-        containLabel: true
       },
       xAxis: {
         type: 'category',
@@ -97,28 +132,12 @@ export class GraficoEnaComponent implements OnChanges {
           lineStyle: {
             color: '#FFFFFF'
           }
+        },
+        axisTick: {
+          alignWithLabel: true
         }
       },
-      yAxis: {
-        type: 'value',
-        name: 'MWmed',
-        nameTextStyle: {
-          color: '#FFFFFF'
-        },
-        axisLabel: {
-          color: '#FFFFFF'
-        },
-        axisLine: {
-          lineStyle: {
-            color: '#FFFFFF'
-          }
-        },
-        splitLine: {
-          lineStyle: {
-            color: 'rgba(255, 255, 255, 0.1)'
-          }
-        }
-      },
+      yAxis: yAxes,
       dataZoom: [
         {
           type: 'slider',
