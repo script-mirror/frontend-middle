@@ -1,0 +1,77 @@
+.timeline-group {
+  padding: 4px 0;
+  margin-bottom: 16px;
+}
+
+.group-content {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.group-name {
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: right;
+  padding-right: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline-track {
+  background: #2a2a2a;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.events-container {
+  position: relative;
+  height: 40px;
+  background: #333333;
+  border-radius: 4px;
+  width: 100%;
+}
+
+.event-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.event-marker.clickable {
+  cursor: pointer;
+}
+
+.event-marker.clickable:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+}
+
+.event-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #ffffff;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .group-content {
+    grid-template-columns: 80px 1fr;
+    gap: 8px;
+  }
+
+  .group-name {
+    font-size: 0.875rem;
+  }
+}

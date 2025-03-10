@@ -1,0 +1,125 @@
+<div class="container">
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <form [formGroup]="filterForm">
+        <div class="filter-container">
+          <div class="filter-row">
+            <mat-form-field>
+              <mat-label>Start Date</mat-label>
+              <input
+                matInput
+                [matDatepicker]="startPicker"
+                formControlName="startDate"
+              />
+              <mat-datepicker-toggle
+                matSuffix
+                [for]="startPicker"
+              ></mat-datepicker-toggle>
+              <mat-datepicker #startPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>End Date</mat-label>
+              <input
+                matInput
+                [matDatepicker]="endPicker"
+                formControlName="endDate"
+              />
+              <mat-datepicker-toggle
+                matSuffix
+                [for]="endPicker"
+              ></mat-datepicker-toggle>
+              <mat-datepicker #endPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Status</mat-label>
+              <mat-select formControlName="status">
+                <mat-option [value]="''">All</mat-option>
+                <mat-option value="SUCCESS">Success</mat-option>
+                <mat-option value="FAILED">Failed</mat-option>
+                <mat-option value="PENDING">Pending</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="filter-row">
+            <mat-form-field>
+              <mat-label>Nome</mat-label>
+              <input matInput formControlName="nome" />
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Processo</mat-label>
+              <input matInput formControlName="processo" />
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Macro Processo</mat-label>
+              <input matInput formControlName="macroProcesso" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Filter Actions -->
+        <div class="filter-actions">
+          <button mat-raised-button color="primary" (click)="clearFilters()">
+            <mat-icon>clear_all</mat-icon>
+            Clear All Filters
+          </button>
+          <button mat-raised-button color="accent" (click)="setToday()">
+            <mat-icon>today</mat-icon>
+            Today
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Timeline Content -->
+  <div class="timeline-content">
+    <!-- Global Hour Markers -->
+    <div class="global-timeline-hours">
+      <div class="spacer"></div>
+      <div class="hour-markers">
+        <div class="hour-marker" *ngFor="let hour of hourMarkers">
+          {{ hour }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <mat-spinner></mat-spinner>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="error-container">
+      <mat-icon color="warn">error</mat-icon>
+      <p>{{ error }}</p>
+    </div>
+
+    <!-- Timeline Groups -->
+    <div *ngIf="!loading && !error && timelineData" class="timeline-groups">
+      <app-timeline-group
+        *ngFor="let group of timelineData.groups"
+        [group]="group"
+      >
+      </app-timeline-group>
+    </div>
+
+    <!-- No Data State -->
+    <div
+      *ngIf="
+        !loading &&
+        !error &&
+        (!timelineData || timelineData.groups.length === 0)
+      "
+      class="no-data-container"
+    >
+      <mat-icon>info</mat-icon>
+      <p>No timeline data available for the selected filters.</p>
+    </div>
+  </div>
+</div>
