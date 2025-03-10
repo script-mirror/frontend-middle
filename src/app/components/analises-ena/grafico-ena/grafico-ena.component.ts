@@ -26,20 +26,25 @@ export class GraficoEnaComponent implements OnChanges {
   chartOptions: EChartsOption = {};
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['dadosGrafico'] && this.dadosGrafico) {
+    if (changes['dadosGrafico']) {
       this.atualizarGrafico();
     }
   }
 
   private atualizarGrafico() {
-    if (!this.dadosGrafico || this.dadosGrafico.length === 0) return;
+    if (!this.dadosGrafico || this.dadosGrafico.length === 0) {
+        this.chartOptions = {}; // Limpa as opções do gráfico
+        return;
+    }
 
     // Obtém todas as datas únicas de todos os mapas
     const todasDatas = new Set<string>();
     this.dadosGrafico.forEach(serie => {
-      serie.dados.forEach((ponto: any) => {
-        todasDatas.add(ponto.data);
-      });
+        if (serie.dados) {
+            serie.dados.forEach((ponto: any) => {
+                todasDatas.add(ponto.data);
+            });
+        }
     });
 
     // Converte para array e ordena as datas
@@ -47,15 +52,16 @@ export class GraficoEnaComponent implements OnChanges {
 
     // Cria as séries de dados
     const series: LineSeriesOption[] = this.dadosGrafico.map(serie => ({
-      name: serie.nome,
-      type: 'line',
-      data: datas.map(data => {
-        const ponto = serie.dados.find((p: any) => p.data === data);
-        return ponto ? ponto.valor : null;
-      }),
-      smooth: true
+        name: serie.nome,
+        type: 'line',
+        data: datas.map(data => {
+            const ponto = serie.dados.find((p: any) => p.data === data);
+            return ponto ? ponto.valor : null;
+        }),
+        smooth: true
     }));
 
+    // Atualiza as opções do gráfico
     this.chartOptions = {
       title: {
         text: 'ABA1',

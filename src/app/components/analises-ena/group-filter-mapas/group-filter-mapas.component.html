@@ -4,27 +4,8 @@
       <input style="color: #ffffff;"  matInput>
   </mat-form-field>
 
-  <div class="parametersGroups">
-      <mat-form-field appearance="outline">
-          <mat-label>Base de informação</mat-label>
-          <mat-select style="color: #ffffff;" [(ngModel)]="selectedFonte">
-            <mat-option *ngFor="let option of fontes" [value]="option.value">
-              {{ option.viewValue }}
-            </mat-option>
-          </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-          <mat-label>Deck do PREVS</mat-label>
-          <mat-select style="color: #ffffff;" >
-            <mat-option *ngFor="let option of decks" [value]="option.value">
-              {{ option.viewValue }}
-            </mat-option>
-          </mat-select>
-      </mat-form-field>
-  </div>
-
-  <div class="parametersGroups">
-    <mat-form-field appearance="outline">
+  <div class="parametersGroups" *ngIf="bases.length > 0">
+    <mat-form-field style="width: 100%;" appearance="outline">
       <mat-label>Base de Cálculo</mat-label>
       <mat-select style="color: #ffffff;" [(ngModel)]="selectedBase">
         <mat-option *ngFor="let option of bases" [value]="option.value">
@@ -32,36 +13,32 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline">
-        <mat-label>Medidas</mat-label>
-        <mat-select style="color: #ffffff;" [(ngModel)]="selectedMedida">
-          <mat-option *ngFor="let option of medidas" [value]="option.value">
-            {{ option.viewValue }}
-          </mat-option>
-        </mat-select>
-    </mat-form-field>
   </div>
 
-  <div class="parametersGroups">
-      <mat-form-field appearance="outline">
-          <mat-label>Agrupar por</mat-label>
-          <mat-select 
-            style="color: #ffffff;" 
-            [(ngModel)]="selectedAgrupamento"
-            (selectionChange)="onAgrupamentosChange($event)">
-            <mat-option *ngFor="let option of agrupamentos" [value]="option.value">
-              {{ option.viewValue }}
-            </mat-option>
-          </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-          <mat-label>Agrupamentos</mat-label>
-          <mat-select style ="color: #ffffff" [(ngModel)]="selectedAgrupamentoDisponivel">
-            <mat-option *ngFor="let option of agrupamentosDisponiveis" [value]="option.value">
-              {{ option.viewValue }}
-            </mat-option>
-          </mat-select>
-      </mat-form-field>
+  <div class="parametersGroups" *ngIf="agrupamentos.length > 0">
+    <mat-form-field appearance="outline">
+      <mat-label>Agrupar por</mat-label>
+      <mat-select 
+        style="color: #ffffff;" 
+        [(ngModel)]="selectedAgrupamento"
+        (selectionChange)="onAgrupamentosChange($event)">
+        <mat-option *ngFor="let option of agrupamentos" [value]="option.value">
+          {{ option.viewValue }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    
+    <mat-form-field appearance="outline">
+      <mat-label>Agrupamentos</mat-label>
+      <mat-select 
+        style="color: #ffffff;" 
+        [(ngModel)]="selectedAgrupamentoDisponivel"
+        [disabled]="!agrupamentosDisponiveis.length">
+        <mat-option *ngFor="let option of agrupamentosDisponiveis" [value]="option.value">
+          {{ option.viewValue }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
   <mat-form-field class="full-width custom-theme" appearance="outline">
     <mat-label>Análise Temporal</mat-label>
@@ -76,14 +53,13 @@
     <mat-datepicker #pickerSimple></mat-datepicker>
   </mat-form-field>
   <div class="boxBtns">
-      <button 
-        mat-raised-button 
-        color="primary" 
-        class="btnPlotar" 
-        (click)="plotGraph()"
-        type="button">
-        PLOTAR
-      </button>
-      <button mat-raised-button color="primary" class="btnPlotar">PLOTAR EM NOVA ABA</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      class="btnPlotar" 
+      (click)="plotGraph()"
+      type="button">
+      PLOTAR
+    </button>
   </div>
 </div>

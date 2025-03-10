@@ -32,20 +32,28 @@ export class MapasService extends Service {
     const agrupamentosUnicos = values.reduce((acc: Agrupamento[], mapa) => {
       console.log('Processando mapa:', mapa.mapName);
       
-      mapa.data.forEach((item: any) => {
-        console.log('Agrupamento do item:', item.agrupamento);
+      mapa.data.forEach((dataItem: any) => {
+        const tipo = dataItem.agrupamento; // Get the grouping type directly
         
-        if (item.agrupamento && 
-            !acc.some(a => 
-              a.valorAgrupamento === item.agrupamento.valorAgrupamento && 
-              a.tipo === item.agrupamento.tipo.toLowerCase() // Normalizar o tipo para lowercase
+        dataItem.valoresMapa.forEach((valorMapa: any) => {
+          const valorAgrupamento = valorMapa.valorAgrupamento;
+          
+          if (valorAgrupamento && tipo) {
+            const normalizedTipo = tipo.toLowerCase();
+            
+            if (!acc.some(a => 
+              a.valorAgrupamento === valorAgrupamento && 
+              a.tipo === normalizedTipo
             )) {
-          acc.push({
-            valorAgrupamento: item.agrupamento.valorAgrupamento,
-            tipo: item.agrupamento.tipo.toLowerCase() // Normalizar o tipo para lowercase
-          });
-        }
+              acc.push({
+                valorAgrupamento: valorAgrupamento,
+                tipo: normalizedTipo
+              });
+            }
+          }
+        });
       });
+      
       return acc;
     }, []);
     
@@ -53,16 +61,34 @@ export class MapasService extends Service {
     this.agrupamentosSubject.next(agrupamentosUnicos);
   }
 
-  findModelsByDataRodada(datasEscolhidas: string[]): Observable<any> {
+  findAllMetaDataByDataRodada(datasEscolhidas: string[]): Observable<any> {
     const params = datasEscolhidas
       .map((data) => `datas=${encodeURIComponent(data)}`)
       .join('&');
-    console.log('Parâmetros:', params);
+      
     return this.get(`model?${params}`).pipe(catchError(this.handleError));
   }
 
   getSelectedMapValues(id: string): Observable<Record<string, any>> {
     return this.get(`map/${id}`) as Observable<Record<string, any>>;
+  }
+
+  getAllMapValuesByDates(dates: string[], selectedMapIds?: string[]): Observable<any[]> {
+    let params = new HttpParams();
+    
+    // Sempre adiciona as datas como parâmetro obrigatório
+    dates.forEach(date => {
+      params = params.append('datas', date);
+    });
+  
+    // Se há IDs selecionados, adiciona como parâmetro opcional
+    if (selectedMapIds && selectedMapIds.length > 0) {
+      selectedMapIds.forEach(id => {
+        params = params.append('mapIds', id);
+      });
+    }
+  
+    return this.get('map/all_values', { params }) as Observable<any[]>;
   }
 
   private handleError(error: any): Observable<never> {

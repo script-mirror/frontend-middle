@@ -47,6 +47,8 @@ export class AnalisesEnaComponent {
   dadosGraficoAtual: any[] = [];
 
   atualizarGrafico(dados: any[]) {
-    this.dadosGraficoAtual = dados;
-  }
+    if (dados && Array.isArray(dados)) {
+        this.dadosGraficoAtual = [...dados]; 
+    }
+}
 }

@@ -28,15 +28,8 @@ mat-form-field{
     transition: all 0.3s ease;
 }
 
-
-.scenes-mat{
-    width: 1000px;
-}
-
-.dates-mat{
-    width: 2800px;
-    height: 90px;
-    transition: all 0.3s ease;
+.models-mat{
+    width: 1300px;
 }
 
 
@@ -52,6 +45,10 @@ mat-form-field{
 mat-label{
     color: #ffffff9f;
 }   
+
+.results-mat{
+    width: 3000px;
+}
 
 .scrollable-dates {
     max-height: 45px; 
