@@ -1,6 +1,7 @@
 export const environment = {
   production: true,
   apiUrl: 'https://tradingenergiarz.com/backend/api',
+  apiWebhookSintegre: 'https://tradingenergiarz.com/new-webhook/api',
   auth: {
     authority:
       'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_5jRBLDhSd',
@@ -12,6 +13,6 @@ export const environment = {
     silentRenew: true,
     silentRenewUrl: window.location.origin + '/silent-renew.html',
     renewTimeBeforeTokenExpiresInSeconds: 10,
-    secureRoutes: ['https://tradingenergiarz.com/backend'],
+    secureRoutes: ['https://tradingenergiarz.com'],
   },
 };

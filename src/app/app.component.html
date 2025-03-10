@@ -2,37 +2,80 @@
   <button mat-icon-button (click)="sidenav.toggle()" class="menu-btn">
     <mat-icon>menu</mat-icon>
   </button>
-  <img class="logoImg" src="assets/logoRaizen.png">
-<button mat-icon-button class="btnLogout" (click)="logout()" style="margin-left: auto;">
-<mat-icon>logout</mat-icon>
-</button>
-<ng-content *ngIf="!isAuthenticated">
-<button mat-button class="btnLogout" (click)="login()" style="margin-top: 200px">Login</button>
-</ng-content>
+  <img class="logoImg" src="assets/logoRaizen.png" />
+  <button
+    mat-icon-button
+    class="btnLogout"
+    (click)="logout()"
+    style="margin-left: auto"
+  >
+    <mat-icon>logout</mat-icon>
+  </button>
+  <ng-content *ngIf="!isAuthenticated">
+    <button
+      mat-button
+      class="btnLogout"
+      (click)="login()"
+      style="margin-top: 200px"
+    >
+      Login
+    </button>
+  </ng-content>
 </mat-toolbar>
 
-  <mat-sidenav-container class="sidenav-container" *ngIf="isAuthenticated">
-    <mat-sidenav #sidenav mode="side" class="sidenav">
-      <mat-nav-list>
-        <div class="boxBtnNav" [class.active]="isCurrentRoute('/')">
-          <mat-icon class="iconNav">home</mat-icon>
-          <a mat-list-item (click)="navigateTo('/')"><p style="color: white;">Home</p></a>
-        </div>
-        <div class="boxBtnNav" [class.active]="isCurrentRoute('/analises-ena')">
-          <mat-icon class="iconNav">energy_savings_leaf</mat-icon>
-          <a mat-list-item (click)="navigateTo('/analises-ena')"><p style="color: white;">Análise ENA</p></a>
-        </div>
-        <div class="boxBtnNav" [class.active]="isCurrentRoute('/calculadora-pld')">
-          <mat-icon class="iconNav">calculate</mat-icon>
-          <a mat-list-item (click)="navigateTo('/calculadora-pld')"><p style="color: white;">Calculadora PLD</p></a>
-        </div>
-        <div class="boxBtnNav" [class.active]="isCurrentRoute('/gerar-chuva')">
-          <mat-icon class="iconNav">water_drop</mat-icon>
-          <a mat-list-item (click)="navigateTo('/')"><p style="color: white;">Gerar Chuva</p></a>
-        </div>
-      </mat-nav-list>
-    </mat-sidenav>
-    <mat-sidenav-content>
-        <router-outlet></router-outlet>
-    </mat-sidenav-content>
-  </mat-sidenav-container>
+<mat-sidenav-container class="sidenav-container" *ngIf="isAuthenticated">
+  <mat-sidenav #sidenav mode="side" class="sidenav">
+    <mat-nav-list>
+      <div class="boxBtnNav" [class.active]="isCurrentRoute('/')">
+        <mat-icon class="iconNav">home</mat-icon>
+        <a mat-list-item (click)="navigateTo('/')"
+          ><p style="color: white">Home</p></a
+        >
+      </div>
+      <div class="boxBtnNav" [class.active]="isCurrentRoute('/analises-ena')">
+        <mat-icon class="iconNav">energy_savings_leaf</mat-icon>
+        <a mat-list-item (click)="navigateTo('/analises-ena')"
+          ><p style="color: white">Análise ENA</p></a
+        >
+      </div>
+      <div
+        class="boxBtnNav"
+        [class.active]="isCurrentRoute('/calculadora-pld')"
+      >
+        <mat-icon class="iconNav">calculate</mat-icon>
+        <a mat-list-item (click)="navigateTo('/calculadora-pld')"
+          ><p style="color: white">Calculadora PLD</p></a
+        >
+      </div>
+      <div class="boxBtnNav" [class.active]="isCurrentRoute('/gerar-chuva')">
+        <mat-icon class="iconNav">water_drop</mat-icon>
+        <a mat-list-item (click)="navigateTo('/')"
+          ><p style="color: white">Gerar Chuva</p></a
+        >
+      </div>
+      <div
+        class="boxBtnNav"
+        [class.active]="isCurrentRoute('/webhook-sintegre')"
+      >
+        <mat-icon class="iconNav">webhook</mat-icon>
+        <a mat-list-item (click)="navigateTo('/webhook-sintegre')"
+          ><p style="color: white">Webhook Sintegre</p></a
+        >
+      </div>
+      <div
+        class="boxBtnNav"
+        [class.active]="isCurrentRoute('/webhook-timeline')"
+      >
+        <mat-icon class="iconNav">timeline</mat-icon>
+        <a mat-list-item (click)="navigateTo('/webhook-timeline')"
+          ><p style="color: white">Webhook Timeline</p></a
+        >
+      </div>
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <div class="main-content">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
