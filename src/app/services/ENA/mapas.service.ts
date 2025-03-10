@@ -10,6 +10,23 @@ interface Agrupamento {
   tipo: string;
 }
 
+export interface ValorMapa {
+  valor: number;
+  dataReferente: Date;
+  valorAgrupamento: string;
+}
+
+export interface MapaContent {
+  valoresMapa: ValorMapa[];
+  agrupamento: string;
+}
+
+export interface SelectedMapResponse {
+  color: string;
+  measuringUnit: string;
+  data: MapaContent[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -69,8 +86,8 @@ export class MapasService extends Service {
     return this.get(`model?${params}`).pipe(catchError(this.handleError));
   }
 
-  getSelectedMapValues(id: string): Observable<Record<string, any>> {
-    return this.get(`map/${id}`) as Observable<Record<string, any>>;
+  getSelectedMapValues(id: string): Observable<SelectedMapResponse> {
+    return this.get(`map/${id}`) as Observable<SelectedMapResponse>;
   }
 
   getAllMapValuesByDates(dates: string[], selectedMapIds?: string[]): Observable<any[]> {
