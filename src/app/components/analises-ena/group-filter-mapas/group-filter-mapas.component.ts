@@ -11,11 +11,6 @@ interface Option {
   viewValue: string;
 }
 
-interface Agrupamento {
-  valorAgrupamento: string;
-  tipo: string;
-}
-
 interface DadoAgregado {
   data: string;
   valor: number;
@@ -31,6 +26,7 @@ export interface SerieProcessada {
   nome: string;
   dados: DadoProcessado[];
   measuringUnit: string;
+  mapType: string;
 }
 
 @Component({
@@ -197,7 +193,8 @@ export class GroupFilterMapasComponent implements OnInit {
       return {
         nome: mapa.mapName,
         dados: dadosAgrupados,
-        measuringUnit: mapa.measuringUnit // Incluindo a unidade de medida
+        measuringUnit: mapa.measuringUnit,
+        mapType: mapa.mapType
       };
     }).filter(serie => serie.dados.length > 0);
   

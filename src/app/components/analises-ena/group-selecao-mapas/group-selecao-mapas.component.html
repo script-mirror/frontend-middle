@@ -72,7 +72,7 @@
     <mat-label>Resultados</mat-label>
     <mat-select style="color: #ffffff;" multiple (selectionChange)="onMapsResultsChange($event)" disableRipple>
       <mat-optgroup *ngFor="let group of mapasResultadosGrouped" [label]="group.dataRodada">
-        <mat-option *ngFor="let mapa of group.mapas" [value]="mapa._id" [disabled]="selectedMapsIDS.length >= 3 && !selectedMapsIDS.includes(mapa._id)">
+        <mat-option *ngFor="let mapa of group.mapas" [value]="mapa._id">
           {{ mapa.mapName }}
         </mat-option>
       </mat-optgroup>

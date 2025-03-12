@@ -1,4 +1,3 @@
-// grafico-ena.component.ts
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { NgxEchartsDirective, provideEcharts, NgxEchartsModule } from 'ngx-echarts';
 import { CommonModule } from '@angular/common';
@@ -26,6 +25,12 @@ export class GraficoEnaComponent implements OnChanges {
   chartOptions: EChartsOption = {};
   private readonly colors = ['#5470C6', '#91CC75', '#EE6666', '#73C0DE', '#3BA272', '#FC8452', '#9A60B4', '#EA7CCC'];
 
+  private readonly defaultTypeByMapType = new Map<string, 'line' | 'bar'>([
+    ['chuva', 'bar'],
+    ['vazao', 'line'],
+    ['ena', 'line']
+  ]);
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['dadosGrafico']) {
       this.atualizarGrafico();
@@ -47,7 +52,6 @@ export class GraficoEnaComponent implements OnChanges {
     });
     const datas = Array.from(todasDatas).sort();
 
-    // Get unique measuring units and create Y axes configuration
     const unidadesUnicas = new Set(this.dadosGrafico.map(serie => serie.measuringUnit));
     const yAxes: any[] = [];
     const unidadeToIndex = new Map<string, number>();
@@ -80,17 +84,34 @@ export class GraficoEnaComponent implements OnChanges {
       });
     });
 
-    // Create series with corresponding yAxisIndex
+    // Get indices of 'chuva' type series
+    const seriesIndicesChuva = this.dadosGrafico
+      .map((serie, index) => serie.mapType?.toLowerCase() === 'chuva' ? index : -1)
+      .filter(index => index !== -1);
+
+    // Create series with corresponding yAxisIndex and type based on mapType
     const series = this.dadosGrafico.map((serie, index) => ({
       name: serie.nome,
-      type: 'line' as const,
+      type: this.defaultTypeByMapType.get(serie.mapType?.toLowerCase() || '') || 'line',
       yAxisIndex: unidadeToIndex.get(serie.measuringUnit),
       data: datas.map(data => {
         const ponto = serie.dados.find((p: any) => p.data === data);
         return ponto ? Number(ponto.valor) : null;
       }),
-      smooth: true
     }));
+
+    const magicTypeConfig = {
+      show: seriesIndicesChuva.length > 0,
+      type: ['line', 'bar'] as const,
+      seriesIndex: {
+        line: seriesIndicesChuva,
+        bar: seriesIndicesChuva
+      },
+      title: {
+        line: 'Precipitação em linhas',
+        bar: 'Precipitação em barras'
+      }
+    };
 
     this.chartOptions = {
       color: this.colors,
@@ -102,24 +123,41 @@ export class GraficoEnaComponent implements OnChanges {
       },
       grid: {
         right: '20%',
-        left: '10%'
+        left: '10%',
+        top: '100px' // Increased to give more space for the legend
       },
       toolbox: {
         feature: {
           dataView: { show: true, readOnly: false },
           restore: { show: true },
-          saveAsImage: { show: true }
+          saveAsImage: { show: true },
+          magicType: magicTypeConfig as any
         },
         iconStyle: {
           borderColor: '#FFFFFF'
         }
       },
       legend: {
+        type: 'scroll',
         data: this.dadosGrafico.map(serie => serie.nome),
         top: '30px',
         textStyle: {
           color: '#FFFFFF'
-        }
+        },
+        pageButtonItemGap: 5,
+        pageButtonGap: 5,
+        pageButtonPosition: 'end',
+        pageFormatter: '{current}/{total}',
+        pageIconColor: '#fff',
+        pageIconInactiveColor: '#aaa',
+        pageIconSize: 15,
+        pageTextStyle: {
+          color: '#fff'
+        },
+        orient: 'horizontal',
+        width: '80%',
+        left: 'center',
+        backgroundColor: 'transparent'
       },
       xAxis: {
         type: 'category',
