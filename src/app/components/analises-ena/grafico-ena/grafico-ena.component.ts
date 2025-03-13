@@ -137,9 +137,10 @@ export class GraficoEnaComponent implements OnChanges {
         }
       },
       grid: {
-        right: '20%',
-        left: '10%',
-        top: '100px' // Increased to give more space for the legend
+        right: '5%',
+        left: '5%',
+        top: '80px',
+        bottom: '100px'
       },
       toolbox: {
         feature: {
