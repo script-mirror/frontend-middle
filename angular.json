@@ -59,6 +59,29 @@
               ],
               "outputHashing": "all"
             },
+            "production-debug": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "2kB",
+                  "maximumError": "4kB"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
@@ -72,6 +95,9 @@
           "configurations": {
             "production": {
               "buildTarget": "raizen-power-trading-front-angular-middle:build:production"
+            },
+            "production-debug": {
+              "buildTarget": "raizen-power-trading-front-angular-middle:build:production-debug"
             },
             "development": {
               "buildTarget": "raizen-power-trading-front-angular-middle:build:development"
