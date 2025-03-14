@@ -1,20 +1,27 @@
 <div class="filtersBox">
-
   <mat-form-field class="dates-mat" appearance="outline">
     <mat-label class="dates-label">Previsões do dia</mat-label>
-    <ngx-multiple-dates [matDatepicker]="pickerSimple" 
-      (ngModelChange)="onDatesChange($event)" 
-      [ngModel]="selectedDates" 
+    <ngx-multiple-dates
+      [matDatepicker]="pickerSimple"
+      (ngModelChange)="onDatesChange($event)"
+      [ngModel]="selectedDates"
       class="scrollable-dates"
       readonly
     >
     </ngx-multiple-dates>
-    <mat-datepicker #pickerSimple (closed)="onDatePickerClosed()"></mat-datepicker>
+    <mat-datepicker
+      #pickerSimple
+      (closed)="onDatePickerClosed()"
+    ></mat-datepicker>
   </mat-form-field>
 
   <mat-form-field class="models-mat" appearance="outline">
     <mat-label>Modelos</mat-label>
-    <mat-select multiple (selectionChange)="onModelsChange($event)" disableRipple>
+    <mat-select
+      multiple
+      (selectionChange)="onModelsChange($event)"
+      disableRipple
+    >
       <mat-option *ngIf="!modelosDisponiveis.length">-- None --</mat-option>
       <mat-option *ngFor="let modelo of modelosDisponiveis" [value]="modelo">
         {{ modelo }}
@@ -24,34 +31,58 @@
 
   <mat-form-field appearance="outline">
     <mat-label>Categorias</mat-label>
-    <mat-select style="color: #ffffff;" multiple (selectionChange)="onCategoriasChange($event)" disableRipple>
+    <mat-select
+      style="color: #ffffff"
+      multiple
+      (selectionChange)="onCategoriasChange($event)"
+      disableRipple
+    >
       <mat-optgroup label="Tipos de Mapas">
-        <mat-option *ngIf="!tiposMapasDisponiveis.length">-- None --</mat-option>
-        <mat-option *ngFor="let tipo of tiposMapasDisponiveis" [value]="{ type: 'tipoMapa', value: tipo }">
+        <mat-option *ngIf="!tiposMapasDisponiveis.length"
+          >-- None --</mat-option
+        >
+        <mat-option
+          *ngFor="let tipo of tiposMapasDisponiveis"
+          [value]="{ type: 'tipoMapa', value: tipo }"
+        >
           {{ tipo | titlecase }}
         </mat-option>
       </mat-optgroup>
       <mat-optgroup label="Rodada">
         <mat-option *ngIf="!rodadasDisponiveis.length">-- None --</mat-option>
-        <mat-option *ngFor="let rodada of rodadasDisponiveis" [value]="{ type: 'rodada', value: rodada }">
+        <mat-option
+          *ngFor="let rodada of rodadasDisponiveis"
+          [value]="{ type: 'rodada', value: rodada }"
+        >
           {{ rodada | titlecase }}
         </mat-option>
       </mat-optgroup>
       <mat-optgroup label="Prioridade">
-        <mat-option *ngIf="!prioridadesDisponiveis.length">-- None --</mat-option>
-        <mat-option *ngFor="let prioridade of prioridadesDisponiveis" [value]="{ type: 'prioridade', value: prioridade }">
+        <mat-option *ngIf="!prioridadesDisponiveis.length"
+          >-- None --</mat-option
+        >
+        <mat-option
+          *ngFor="let prioridade of prioridadesDisponiveis"
+          [value]="{ type: 'prioridade', value: prioridade }"
+        >
           {{ prioridade | titlecase }}
         </mat-option>
       </mat-optgroup>
       <mat-optgroup label="Grupo">
         <mat-option *ngIf="!gruposDisponiveis.length">-- None --</mat-option>
-        <mat-option *ngFor="let grupo of gruposDisponiveis" [value]="{ type: 'grupo', value: grupo }">
+        <mat-option
+          *ngFor="let grupo of gruposDisponiveis"
+          [value]="{ type: 'grupo', value: grupo }"
+        >
           {{ grupo }}
         </mat-option>
       </mat-optgroup>
       <mat-optgroup label="Remoção de Viés">
         <mat-option *ngIf="!viesesDisponiveis.length">-- None --</mat-option>
-        <mat-option *ngFor="let viez of viesesDisponiveis" [value]="{ type: 'vies', value: viez }">
+        <mat-option
+          *ngFor="let viez of viesesDisponiveis"
+          [value]="{ type: 'vies', value: viez }"
+        >
           {{ viez }}
         </mat-option>
       </mat-optgroup>
@@ -60,7 +91,12 @@
 
   <mat-form-field class="scenes-mat" appearance="outline">
     <mat-label>Cenários</mat-label>
-    <mat-select style="color: #ffffff;" multiple (selectionChange)="onMembersChange($event)" disableRipple>
+    <mat-select
+      style="color: #ffffff"
+      multiple
+      (selectionChange)="onMembersChange($event)"
+      disableRipple
+    >
       <mat-option *ngIf="!membrosDisponiveis.length">-- None --</mat-option>
       <mat-option *ngFor="let membro of membrosDisponiveis" [value]="membro">
         {{ membro }}
@@ -70,8 +106,16 @@
 
   <mat-form-field class="results-mat" appearance="outline">
     <mat-label>Resultados</mat-label>
-    <mat-select style="color: #ffffff;" multiple (selectionChange)="onMapsResultsChange($event)" disableRipple>
-      <mat-optgroup *ngFor="let group of mapasResultadosGrouped" [label]="group.dataRodada">
+    <mat-select
+      style="color: #ffffff"
+      multiple
+      (selectionChange)="onMapsResultsChange($event)"
+      disableRipple
+    >
+      <mat-optgroup
+        *ngFor="let group of mapasResultadosGrouped"
+        [label]="group.dataRodada"
+      >
         <mat-option *ngFor="let mapa of group.mapas" [value]="mapa._id">
           {{ mapa.mapName }}
         </mat-option>
@@ -79,5 +123,7 @@
     </mat-select>
   </mat-form-field>
 
-  <button mat-raised-button color="primary" (click)="clearSelections()">LIMPAR</button>
+  <button mat-raised-button color="primary" (click)="clearSelections()">
+    LIMPAR
+  </button>
 </div>
