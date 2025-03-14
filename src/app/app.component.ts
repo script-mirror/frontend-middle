@@ -1,15 +1,18 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
-import {Router, RouterOutlet} from '@angular/router';
-import {MatToolbarModule} from '@angular/material/toolbar';
-import {MatIconModule} from '@angular/material/icon';
-import {MatButtonModule} from '@angular/material/button';
-import {MatSidenav, MatSidenavModule} from '@angular/material/sidenav';
-import {MatListModule} from '@angular/material/list';
-import {EventTypes, OidcSecurityService, PublicEventsService} from 'angular-auth-oidc-client';
-import {HttpClientModule} from '@angular/common/http';
-import {NgIf} from '@angular/common';
-import {filter} from 'rxjs';
-
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import {
+  EventTypes,
+  OidcSecurityService,
+  PublicEventsService,
+} from 'angular-auth-oidc-client';
+import { HttpClientModule } from '@angular/common/http';
+import { NgIf } from '@angular/common';
+import { filter, take } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -26,14 +29,17 @@ import {filter} from 'rxjs';
     NgIf,
   ],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  styleUrl: './app.component.css',
 })
 export class AppComponent implements OnInit {
   title = 'raizen-power-trading-front-angular-middle';
   isAuthenticated = false;
 
-  constructor(private router: Router, private oidcSecurityService: OidcSecurityService, private eventService: PublicEventsService) {
-  }
+  constructor(
+    private router: Router,
+    private oidcSecurityService: OidcSecurityService,
+    private eventService: PublicEventsService
+  ) {}
 
   @ViewChild('sidenav')
   sidenav!: MatSidenav;
@@ -52,6 +58,12 @@ export class AppComponent implements OnInit {
       .subscribe(({ isAuthenticated, accessToken }) => {
         console.log('app authenticated', isAuthenticated);
         console.log(`Current access token is '${accessToken}'`);
+
+        // Automatically trigger login if not authenticated
+        if (!isAuthenticated) {
+          console.log('User not authenticated, redirecting to login...');
+          this.login();
+        }
       });
 
     this.eventService
@@ -67,13 +79,11 @@ export class AppComponent implements OnInit {
       );
 
     this.oidcSecurityService.isAuthenticated$.subscribe(
-      ({isAuthenticated, allConfigsAuthenticated}) => {
+      ({ isAuthenticated, allConfigsAuthenticated }) => {
         this.isAuthenticated = isAuthenticated;
         console.warn('authenticated: ', isAuthenticated);
       }
-
-  )
-    ;
+    );
   }
 
   login() {
@@ -89,6 +99,4 @@ export class AppComponent implements OnInit {
   isCurrentRoute(route: string): boolean {
     return this.router.url === route;
   }
-
 }
-
