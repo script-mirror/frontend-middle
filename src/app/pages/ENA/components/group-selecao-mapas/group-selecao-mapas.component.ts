@@ -10,13 +10,13 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MaterialModule } from '../../../modules/material.module';
+import { MaterialModule } from '../../../../modules/material.module';
 import {
   NgxMultipleDatesModule,
   DateClass,
   DateRemoveEvent,
 } from 'ngx-multiple-dates';
-import { MapasService, Map } from '../../../services/ENA/mapas.service';
+import { MapasService, Map } from '../../../../services/ENA/mapas.service';
 import { GroupFilterMapasComponent } from '../group-filter-mapas/group-filter-mapas.component';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { group } from '@angular/animations';
