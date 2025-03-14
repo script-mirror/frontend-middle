@@ -47,11 +47,14 @@ export class GroupFilterMapasComponent implements OnInit {
   @Output() dadosGrafico = new EventEmitter<any>();
 
   fontes: Option[] = [];
-  medidas: Option[] = [];
   bases: Option[] = [
     { value: 'diario', viewValue: 'Diário' },
     { value: 'semanal', viewValue: 'Semanal' },
     { value: 'mensal', viewValue: 'Mensal'}
+  ];
+  medidas: Option[] = [
+    { value: 'default', viewValue: 'Default' },
+    { value: 'MLT', viewValue: 'MLT' },
   ];
   agrupamentos: Option[] = [];
   agrupamentosDisponiveis: Option[] = [];
@@ -60,7 +63,7 @@ export class GroupFilterMapasComponent implements OnInit {
 
   selectedFonte!: string;
   selectedBase: string = 'diario';
-  selectedMedida!: string;
+  selectedMedida: string = 'default';
   selectedAgrupamento!: string;
   selectedAgrupamentoDisponivel!: string;
 

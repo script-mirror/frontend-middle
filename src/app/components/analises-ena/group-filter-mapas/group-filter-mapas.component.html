@@ -13,6 +13,14 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
+    <mat-form-field style="width: 100%;" appearance="outline">
+      <mat-label>Medida Calculada</mat-label>
+      <mat-select style="color: #ffffff;" [(ngModel)]="selectedMedida">
+        <mat-option *ngFor="let option of medidas" [value]="option.value">
+          {{ option.viewValue }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
   <div class="parametersGroups" *ngIf="agrupamentos.length > 0">
