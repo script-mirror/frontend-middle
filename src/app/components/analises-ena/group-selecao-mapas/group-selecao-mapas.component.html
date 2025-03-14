@@ -110,6 +110,8 @@
       style="color: #ffffff"
       multiple
       (selectionChange)="onMapsResultsChange($event)"
+      [ngModel]="selectedMapsIDS"
+      #resultsSelect
       disableRipple
     >
       <mat-optgroup
@@ -123,6 +125,9 @@
     </mat-select>
   </mat-form-field>
 
+  <button mat-raised-button color="primary" (click)="selectAllMaps()">
+    TODOS
+  </button>
   <button mat-raised-button color="primary" (click)="clearSelections()">
     LIMPAR
   </button>

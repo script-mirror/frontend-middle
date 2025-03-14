@@ -5,6 +5,8 @@ import {
   OnInit,
   Output,
   EventEmitter,
+  ViewChild,
+  ElementRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -19,6 +21,7 @@ import { GroupFilterMapasComponent } from '../group-filter-mapas/group-filter-ma
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { group } from '@angular/animations';
 import { Observable } from 'rxjs';
+import { MatSelect } from '@angular/material/select';
 
 interface MapaResultado {
   dataRodada: string;
@@ -69,6 +72,7 @@ interface MapResponse {
 })
 export class GroupSelecaoMapasComponent implements OnInit {
   @Output() dadosGrafico = new EventEmitter<any[]>();
+  @ViewChild('resultsSelect') resultsSelect!: MatSelect;
 
   selectedDates: string[] = [];
   selectedModels: any[] = [];
@@ -455,5 +459,41 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.originalMapas = [];
 
     this.clearMapasDisponiveisSelecionados();
+  }
+
+  /**
+   * Selects all available maps in the results dropdown
+   * This will select all maps that match the current filter criteria
+   */
+  selectAllMaps(): void {
+    // Get all map IDs from the current filtered results
+    const allMapIds: string[] = [];
+
+    this.mapasResultadosGrouped.forEach((group) => {
+      group.mapas.forEach((mapa) => {
+        allMapIds.push(mapa._id);
+      });
+    });
+
+    // If no maps available, do nothing
+    if (allMapIds.length === 0) {
+      return;
+    }
+
+    // Update the selected maps IDs
+    this.selectedMapsIDS = allMapIds;
+
+    // Request data for all selected maps
+    allMapIds.forEach((id) => {
+      if (!this.mapasSolicitados.has(id)) {
+        this.mapasSolicitados.add(id);
+        this.getSelectedMapValues(id);
+      }
+    });
+
+    // If no new maps to fetch, update the chart
+    if (allMapIds.every((id) => this.mapasSolicitados.has(id))) {
+      this.atualizarGrafico();
+    }
   }
 }
