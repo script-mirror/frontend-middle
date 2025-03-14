@@ -1,13 +1,13 @@
 <div class="parametersInputs">
   <mat-form-field appearance="outline">
-      <mat-label>Nome da Aba</mat-label>
-      <input style="color: #ffffff;"  matInput>
+    <mat-label>Nome da Aba</mat-label>
+    <input style="color: #ffffff" matInput aria-label="Nome da Aba" />
   </mat-form-field>
 
   <div class="parametersGroups" *ngIf="bases.length > 0">
-    <mat-form-field style="width: 100%;" appearance="outline">
+    <mat-form-field style="width: 100%" appearance="outline">
       <mat-label>Base de Cálculo</mat-label>
-      <mat-select style="color: #ffffff;" [(ngModel)]="selectedBase">
+      <mat-select style="color: #ffffff" [(ngModel)]="selectedBase">
         <mat-option *ngFor="let option of bases" [value]="option.value">
           {{ option.viewValue }}
         </mat-option>
@@ -26,23 +26,28 @@
   <div class="parametersGroups" *ngIf="agrupamentos.length > 0">
     <mat-form-field appearance="outline">
       <mat-label>Agrupar por</mat-label>
-      <mat-select 
-        style="color: #ffffff;" 
+      <mat-select
+        style="color: #ffffff"
         [(ngModel)]="selectedAgrupamento"
-        (selectionChange)="onAgrupamentosChange($event)">
+        (selectionChange)="onAgrupamentosChange($event)"
+      >
         <mat-option *ngFor="let option of agrupamentos" [value]="option.value">
           {{ option.viewValue }}
         </mat-option>
       </mat-select>
     </mat-form-field>
-    
+
     <mat-form-field appearance="outline">
       <mat-label>Agrupamentos</mat-label>
-      <mat-select 
-        style="color: #ffffff;" 
+      <mat-select
+        style="color: #ffffff"
         [(ngModel)]="selectedAgrupamentoDisponivel"
-        [disabled]="!agrupamentosDisponiveis.length">
-        <mat-option *ngFor="let option of agrupamentosDisponiveis" [value]="option.value">
+        [disabled]="!agrupamentosDisponiveis.length"
+      >
+        <mat-option
+          *ngFor="let option of agrupamentosDisponiveis"
+          [value]="option.value"
+        >
           {{ option.viewValue }}
         </mat-option>
       </mat-select>
@@ -50,23 +55,26 @@
   </div>
   <mat-form-field class="full-width custom-theme" appearance="outline">
     <mat-label>Análise Temporal</mat-label>
-    <ngx-multiple-dates [matDatepicker]="pickerSimple"
-                        #forValuesOutput="ngxMultipleDates"
-                        (change)="onDatesChange($event)"
-                        [ngModel]="datasAnaliseAcomph"
-                        class="scrollable-dates"
-                        readonly
-                        style ="color: #ffffff">
+    <ngx-multiple-dates
+      [matDatepicker]="pickerSimple"
+      #forValuesOutput="ngxMultipleDates"
+      (change)="onDatesChange($event)"
+      [ngModel]="datasAnaliseAcomph"
+      class="scrollable-dates"
+      readonly
+      style="color: #ffffff"
+    >
     </ngx-multiple-dates>
     <mat-datepicker #pickerSimple></mat-datepicker>
   </mat-form-field>
   <div class="boxBtns">
-    <button 
-      mat-raised-button 
-      color="primary" 
-      class="btnPlotar" 
+    <button
+      mat-raised-button
+      color="primary"
+      class="btnPlotar"
       (click)="plotGraph()"
-      type="button">
+      type="button"
+    >
       PLOTAR
     </button>
   </div>

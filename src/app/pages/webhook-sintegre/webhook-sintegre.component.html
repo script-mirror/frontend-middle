@@ -44,6 +44,8 @@
                 matInput
                 [matDatepicker]="startPicker"
                 formControlName="startDate"
+                placeholder="Select start date"
+                title="Start date input field"
               />
               <mat-datepicker-toggle
                 matSuffix
@@ -58,6 +60,8 @@
                 matInput
                 [matDatepicker]="endPicker"
                 formControlName="endDate"
+                placeholder="Select end date"
+                title="End date input field"
               />
               <mat-datepicker-toggle
                 matSuffix
@@ -169,11 +173,21 @@
 
         <!-- Filter Actions -->
         <div class="filter-actions">
-          <button mat-raised-button color="primary" (click)="clearFilters()">
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="clearFilters()"
+            type="button"
+          >
             <mat-icon>clear_all</mat-icon>
             Clear All Filters
           </button>
-          <button mat-raised-button color="accent" (click)="setToday()">
+          <button
+            mat-raised-button
+            color="accent"
+            (click)="setToday()"
+            type="button"
+          >
             <mat-icon>today</mat-icon>
             Today
           </button>

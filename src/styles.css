@@ -1,10 +1,24 @@
-@import 'ngx-multiple-dates/prebuilt-themes/azure-blue.css';/* You can add global styles to this file, and also import other style files */
+@import "ngx-multiple-dates/prebuilt-themes/azure-blue.css"; /* You can add global styles to this file, and also import other style files */
 
+/* Hide scrollbars but maintain functionality */
 * {
-    scrollbar-width: none;  
-    -ms-overflow-style: none;  
+  /* IE and Edge */
+  -ms-overflow-style: none;
+  /* For older Firefox */
+  overflow: -moz-scrollbars-none;
 }
 
+/* Firefox 64+ */
+@supports (scrollbar-width: none) {
+  * {
+    scrollbar-width: none;
+  }
+}
+
+/* WebKit and Chrome */
 *::-webkit-scrollbar {
-    display: none;  
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
 }

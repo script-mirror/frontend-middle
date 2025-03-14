@@ -29,6 +29,27 @@
     },
     {
       "type": "npm",
+      "script": "start:prod:debug",
+      "isBackground": true,
+      "presentation": {
+        "focus": true,
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "typescript",
+        "source": "ts",
+        "applyTo": "closedDocuments",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": "$tsc",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Watching for file changes"
+        }
+      }
+    },
+    {
+      "type": "npm",
       "script": "test",
       "isBackground": true,
       "problemMatcher": {
