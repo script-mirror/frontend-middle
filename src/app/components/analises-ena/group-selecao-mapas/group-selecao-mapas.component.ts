@@ -132,7 +132,9 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   fillSelects(response: MapResponse) {
-    this.modelosDisponiveis = response.modelosDisponiveis || [];
+    this.modelosDisponiveis = response.modelosDisponiveis.map((modelo) =>
+      modelo.toUpperCase()
+    );
     this.rodadasDisponiveis = response.rodadasDisponiveis || [];
     this.prioridadesDisponiveis =
       response.prioridadesDisponiveis?.filter((p) => p !== null) || [];
@@ -303,7 +305,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
     const filteredMapas = this.originalMapas.filter((mapa) => {
       const modelMatch =
         this.selectedModels.length === 0 ||
-        this.selectedModels.includes(mapa.modelo);
+        this.selectedModels.includes(mapa.modelo.toUpperCase());
 
       const rodadaMatch =
         this.selectedCategorias.rodadasSelecionadas.length === 0 ||
