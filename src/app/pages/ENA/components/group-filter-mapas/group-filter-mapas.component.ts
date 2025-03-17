@@ -144,7 +144,7 @@ export class GroupFilterMapasComponent implements OnInit {
           this.selectedAgrupamento.toLowerCase()
         ) {
           item.valoresMapa.forEach((valor: any) => {
-            agrupamentos.add(valor.valorAgrupamento);
+            agrupamentos.add(valor.valorAgrupamento.trim());
           });
         }
       });

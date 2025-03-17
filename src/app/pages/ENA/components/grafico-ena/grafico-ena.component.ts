@@ -146,12 +146,132 @@ export class GraficoEnaComponent implements OnChanges {
       },
     };
 
+    // Define preferred map types order for tooltip
+    const mapTypeOrder = ['chuva', 'vazao', 'ena'];
+
     this.chartOptions = {
       color: this.colors,
       tooltip: {
         trigger: 'axis',
         axisPointer: {
           type: 'cross',
+        },
+        backgroundColor: 'rgba(50, 50, 50, 0.9)',
+        borderColor: '#666',
+        borderWidth: 1,
+        textStyle: {
+          color: '#fff',
+        },
+        formatter: (params: any) => {
+          const paramsList = Array.isArray(params) ? params : [params];
+          if (paramsList.length === 0) return '';
+
+          // Get date from first series
+          const date = paramsList[0].axisValue;
+
+          // Group series by mapType
+          const seriesByMapType = new Map<string, any[]>();
+
+          // First, collect all params
+          paramsList.forEach((param) => {
+            const serie = this.dadosGrafico[param.seriesIndex];
+            const mapType = serie.mapType?.toLowerCase() || 'outros';
+
+            if (!seriesByMapType.has(mapType)) {
+              seriesByMapType.set(mapType, []);
+            }
+            seriesByMapType.get(mapType)?.push(param);
+          });
+
+          // Start building tooltip HTML
+          let tooltipContent = `<div style="margin: 0px 0 0; font-weight: bold;">${date}</div><table style="width: 100%; margin-top: 8px;">`;
+
+          // Add rows ordered by mapType
+          mapTypeOrder.forEach((mapType) => {
+            const mapTypeParams = seriesByMapType.get(mapType) || [];
+
+            // Skip if no series of this mapType
+            if (mapTypeParams.length === 0) return;
+
+            // Add a divider and mapType title if we have data for this type
+            tooltipContent += `<tr><td colspan="3" style="border-top: 1px solid #aaa; padding-top: 5px; font-weight: bold; color: #ddd;">${this.getMapTypeTitle(
+              mapType
+            )}</td></tr>`;
+
+            // Add each series in this mapType
+            mapTypeParams.forEach((param) => {
+              // Only show parameters with valid values
+              if (param.value === null || param.value === undefined) return;
+
+              // Determine if this is the currently hovered point
+              const isHovered =
+                param.componentSubType === 'line'
+                  ? param.dataIndex === param.encode.x &&
+                    param.encode.x === param.encode.x
+                  : param.componentSubType === 'bar' &&
+                    param.componentIndex === param.seriesIndex;
+
+              // Style for the hovered series
+              const highlightStyle = isHovered
+                ? 'background-color: rgba(255, 255, 255, 0.15); font-weight: bold;'
+                : '';
+
+              const marker =
+                param.marker ||
+                `<span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:${param.color};"></span>`;
+
+              // Display the value with appropriate precision
+              const displayValue =
+                typeof param.value === 'number'
+                  ? param.value.toFixed(2)
+                  : param.value;
+
+              const unit = this.dadosGrafico[param.seriesIndex].measuringUnit;
+
+              tooltipContent += `
+                <tr style="${highlightStyle}">
+                  <td style="padding: 3px 5px;">${marker} ${param.seriesName}</td>
+                  <td style="padding: 3px 5px; text-align: right;">${displayValue}</td>
+                  <td style="padding: 3px 5px; text-align: left;">${unit}</td>
+                </tr>`;
+            });
+          });
+
+          // Handle any other series not in predefined categories
+          const otherParams = paramsList.filter((param) => {
+            const serie = this.dadosGrafico[param.seriesIndex];
+            const mapType = serie.mapType?.toLowerCase() || '';
+            return !mapTypeOrder.includes(mapType);
+          });
+
+          if (otherParams.length > 0) {
+            tooltipContent += `<tr><td colspan="3" style="border-top: 1px solid #aaa; padding-top: 5px; font-weight: bold; color: #ddd;">Outros</td></tr>`;
+
+            otherParams.forEach((param) => {
+              if (param.value === null || param.value === undefined) return;
+
+              const marker =
+                param.marker ||
+                `<span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:${param.color};"></span>`;
+
+              const displayValue =
+                typeof param.value === 'number'
+                  ? param.value.toFixed(2)
+                  : param.value;
+
+              const unit = this.dadosGrafico[param.seriesIndex].measuringUnit;
+
+              tooltipContent += `
+                <tr>
+                  <td style="padding: 3px 5px;">${marker} ${param.seriesName}</td>
+                  <td style="padding: 3px 5px; text-align: right;">${displayValue}</td>
+                  <td style="padding: 3px 5px; text-align: left;">${unit}</td>
+                </tr>`;
+            });
+          }
+
+          tooltipContent += '</table>';
+          return tooltipContent;
         },
       },
       grid: {
@@ -291,5 +411,22 @@ export class GraficoEnaComponent implements OnChanges {
       ],
       series: series,
     };
+  }
+
+  /**
+   * Get display title for a map type
+   * @param mapType The map type identifier
+   * @returns A user-friendly title for the map type
+   */
+  private getMapTypeTitle(mapType: string): string {
+    const titles: Record<string, string> = {
+      chuva: 'Precipitação',
+      vazao: 'Vazão',
+      ena: 'ENA',
+    };
+
+    return (
+      titles[mapType] || mapType.charAt(0).toUpperCase() + mapType.slice(1)
+    );
   }
 }
