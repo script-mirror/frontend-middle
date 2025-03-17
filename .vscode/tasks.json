@@ -44,7 +44,9 @@
         "background": {
           "activeOnStart": true,
           "beginsPattern": ".",
-          "endsPattern": "Watching for file changes"
+          "endsPattern": {
+            "regexp": "Watching for file changes|bundle generation complete"
+          }
         }
       }
     },

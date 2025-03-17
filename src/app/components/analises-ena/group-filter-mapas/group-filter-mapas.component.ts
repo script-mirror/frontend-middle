@@ -38,7 +38,7 @@ export interface SerieProcessada {
     NgxMultipleDatesModule,
     FormsModule,
     ReactiveFormsModule,
-    MatButtonModule
+    MatButtonModule,
   ],
   templateUrl: './group-filter-mapas.component.html',
   styleUrls: ['./group-filter-mapas.component.css'],
@@ -51,7 +51,7 @@ export class GroupFilterMapasComponent implements OnInit {
   bases: Option[] = [
     { value: 'diario', viewValue: 'Diário' },
     { value: 'semanal', viewValue: 'Semanal' },
-    { value: 'mensal', viewValue: 'Mensal'}
+    { value: 'mensal', viewValue: 'Mensal' },
   ];
   agrupamentos: Option[] = [];
   agrupamentosDisponiveis: Option[] = [];
@@ -67,7 +67,7 @@ export class GroupFilterMapasComponent implements OnInit {
   constructor(private mapasService: MapasService) {}
 
   ngOnInit(): void {
-    this.mapasService.mapValues$.subscribe(values => {
+    this.mapasService.mapValues$.subscribe((values) => {
       this.mapValues = values;
       if (values.length > 0) {
         this.preencherOpcoesFiltros(values);
@@ -81,7 +81,7 @@ export class GroupFilterMapasComponent implements OnInit {
     const medidasSet = new Set<string>();
     const agrupamentosSet = new Set<string>();
 
-    mapas.forEach(mapa => {
+    mapas.forEach((mapa) => {
       mapa.data?.forEach((item: any) => {
         if (item.unidade) {
           medidasSet.add(item.unidade);
@@ -92,14 +92,14 @@ export class GroupFilterMapasComponent implements OnInit {
       });
     });
 
-    this.medidas = Array.from(medidasSet).map(medida => ({
+    this.medidas = Array.from(medidasSet).map((medida) => ({
       value: medida.toLowerCase(),
-      viewValue: medida === 'MLT' ? '%MLT' : medida
+      viewValue: medida === 'MLT' ? '%MLT' : medida,
     }));
 
-    this.agrupamentos = Array.from(agrupamentosSet).map(ag => ({
+    this.agrupamentos = Array.from(agrupamentosSet).map((ag) => ({
       value: ag.toLowerCase(),
-      viewValue: ag.charAt(0).toUpperCase() + ag.slice(1)
+      viewValue: ag.charAt(0).toUpperCase() + ag.slice(1),
     }));
 
     // Define valores iniciais
@@ -116,7 +116,7 @@ export class GroupFilterMapasComponent implements OnInit {
     this.medidas = [];
     this.agrupamentos = [];
     this.agrupamentosDisponiveis = [];
-    
+
     this.selectedMedida = '';
     this.selectedAgrupamento = '';
     this.selectedAgrupamentoDisponivel = '';
@@ -136,23 +136,27 @@ export class GroupFilterMapasComponent implements OnInit {
 
     const agrupamentos = new Set<string>();
 
-    this.mapValues.forEach(mapa => {
+    this.mapValues.forEach((mapa) => {
       mapa.data.forEach((item: any) => {
-        if (item.agrupamento.toLowerCase() === this.selectedAgrupamento.toLowerCase()) {
+        if (
+          item.agrupamento.toLowerCase() ===
+          this.selectedAgrupamento.toLowerCase()
+        ) {
           item.valoresMapa.forEach((valor: any) => {
-            agrupamentos.add(valor.valorAgrupamento);
+            agrupamentos.add(valor.valorAgrupamento.trim());
           });
         }
       });
     });
 
-    this.agrupamentosDisponiveis = Array.from(agrupamentos).map(valor => ({
+    this.agrupamentosDisponiveis = Array.from(agrupamentos).map((valor) => ({
       value: valor,
-      viewValue: valor
+      viewValue: valor,
     }));
 
     if (this.agrupamentosDisponiveis.length > 0) {
-      this.selectedAgrupamentoDisponivel = this.agrupamentosDisponiveis[0].value;
+      this.selectedAgrupamentoDisponivel =
+        this.agrupamentosDisponiveis[0].value;
     }
   }
 
@@ -171,33 +175,41 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   private processAndEmitData() {
-    const dadosProcessados: SerieProcessada[] = this.mapValues.map(mapa => {
-      const dadosFiltrados = mapa.data.filter((item: any) => 
-        item.agrupamento.toLowerCase() === this.selectedAgrupamento.toLowerCase()
-      );
-  
-      const valoresFiltrados = dadosFiltrados.flatMap((item: any) => 
-        item.valoresMapa.filter((valor: any) => 
-          valor.valorAgrupamento === this.selectedAgrupamentoDisponivel
-        )
-      );
-  
-      const dadosAgrupados = this.agruparDadosPorPeriodo(
-        valoresFiltrados.map((valor: { dataReferente: any; valor: number; }) => ({
-          dataReferente: valor.dataReferente,
-          valor: this.selectedMedida === 'mlt' ? valor.valor * 100 : valor.valor
-        })),
-        this.selectedBase
-      );
-  
-      return {
-        nome: mapa.mapName,
-        dados: dadosAgrupados,
-        measuringUnit: mapa.measuringUnit,
-        mapType: mapa.mapType
-      };
-    }).filter(serie => serie.dados.length > 0);
-  
+    const dadosProcessados: SerieProcessada[] = this.mapValues
+      .map((mapa) => {
+        const dadosFiltrados = mapa.data.filter(
+          (item: any) =>
+            item.agrupamento.toLowerCase() ===
+            this.selectedAgrupamento.toLowerCase()
+        );
+
+        const valoresFiltrados = dadosFiltrados.flatMap((item: any) =>
+          item.valoresMapa.filter(
+            (valor: any) =>
+              valor.valorAgrupamento === this.selectedAgrupamentoDisponivel
+          )
+        );
+
+        const dadosAgrupados = this.agruparDadosPorPeriodo(
+          valoresFiltrados.map(
+            (valor: { dataReferente: any; valor: number }) => ({
+              dataReferente: valor.dataReferente,
+              valor:
+                this.selectedMedida === 'mlt' ? valor.valor * 100 : valor.valor,
+            })
+          ),
+          this.selectedBase
+        );
+
+        return {
+          nome: mapa.mapName,
+          dados: dadosAgrupados,
+          measuringUnit: mapa.measuringUnit,
+          mapType: mapa.mapType,
+        };
+      })
+      .filter((serie) => serie.dados.length > 0);
+
     this.dadosGrafico.emit(dadosProcessados);
   }
 
@@ -206,17 +218,20 @@ export class GroupFilterMapasComponent implements OnInit {
 
     const dadosAgrupados = new Map<string, DadoAgregado>();
 
-    dados.forEach(item => {
+    dados.forEach((item) => {
       const data = new Date(item.dataReferente);
       let chave: string;
 
       switch (base) {
         case 'mensal':
-          chave = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
+          chave = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(
+            2,
+            '0'
+          )}`;
           break;
         case 'semanal':
           const primeiroDiaSemana = new Date(data);
-          primeiroDiaSemana.setDate(data.getDate() - (data.getDay() + 6) % 7);
+          primeiroDiaSemana.setDate(data.getDate() - ((data.getDay() + 6) % 7));
           chave = primeiroDiaSemana.toISOString().split('T')[0];
           break;
         default: // diário
@@ -235,7 +250,7 @@ export class GroupFilterMapasComponent implements OnInit {
     return Array.from(dadosAgrupados.values())
       .map(({ data, valor, count }) => ({
         data,
-        valor: valor / count
+        valor: valor / count,
       }))
       .sort((a, b) => a.data.localeCompare(b.data));
   }
