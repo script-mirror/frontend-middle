@@ -86,7 +86,7 @@ button.mat-mdc-raised-button {
 }
 
 .select-search-field {
-  background-color: white;
+  background-color: rgb(238, 238, 238);
   padding: 4px 8px;
 }
 
@@ -104,7 +104,7 @@ button.mat-mdc-raised-button {
 
 .select-search-field .mat-form-field-appearance-outline .mat-form-field-flex {
   padding: 0 8px;
-  min-height: 40px;
+  min-height: 30px;
 }
 
 /* Reduce the size of the search input */
