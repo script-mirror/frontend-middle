@@ -38,9 +38,7 @@
       disableRipple
     >
       <mat-optgroup label="Tipos de Mapas">
-        <mat-option *ngIf="!tiposMapasDisponiveis.length"
-          >-- None --</mat-option
-        >
+        <mat-option *ngIf="!tiposMapasDisponiveis.length">-- None --</mat-option>
         <mat-option
           *ngFor="let tipo of tiposMapasDisponiveis"
           [value]="{ type: 'tipoMapa', value: tipo }"
@@ -58,9 +56,7 @@
         </mat-option>
       </mat-optgroup>
       <mat-optgroup label="Prioridade">
-        <mat-option *ngIf="!prioridadesDisponiveis.length"
-          >-- None --</mat-option
-        >
+        <mat-option *ngIf="!prioridadesDisponiveis.length">-- None --</mat-option>
         <mat-option
           *ngFor="let prioridade of prioridadesDisponiveis"
           [value]="{ type: 'prioridade', value: prioridade }"
@@ -114,8 +110,34 @@
       #resultsSelect
       disableRipple
     >
+      <mat-select-trigger>
+        {{selectedMapsIDS.length}} item(s) selecionado(s)
+      </mat-select-trigger>
+
+      <div class="select-search-field">
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            type="text"
+            [ngModel]="searchText"
+            (ngModelChange)="filterResults($event)"
+            placeholder="Pesquisar..."
+            #searchInput
+          >
+          <button
+            *ngIf="searchText"
+            matSuffix
+            mat-icon-button
+            aria-label="Clear"
+            (click)="clearSearch()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+
       <mat-optgroup
-        *ngFor="let group of mapasResultadosGrouped"
+        *ngFor="let group of filteredMapasResultados"
         [label]="group.dataRodada"
       >
         <mat-option *ngFor="let mapa of group.mapas" [value]="mapa._id">

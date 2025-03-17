@@ -73,6 +73,10 @@ interface MapResponse {
 export class GroupSelecaoMapasComponent implements OnInit {
   @Output() dadosGrafico = new EventEmitter<any[]>();
   @ViewChild('resultsSelect') resultsSelect!: MatSelect;
+  @ViewChild('searchInput') searchInput!: ElementRef;
+
+  searchText: string = '';
+  filteredMapasResultados: MapaResultadoGroup[] = [];
 
   selectedDates: string[] = [];
   selectedModels: any[] = [];
@@ -103,7 +107,34 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   constructor(private mapasService: MapasService) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.filteredMapasResultados = this.mapasResultadosGrouped;
+  }
+
+  filterResults(text: string) {
+    this.searchText = text;
+    
+    if (!text) {
+      this.filteredMapasResultados = this.mapasResultadosGrouped;
+      return;
+    }
+
+    const searchTerm = text.toLowerCase();
+    
+    this.filteredMapasResultados = this.mapasResultadosGrouped
+      .map(group => ({
+        dataRodada: group.dataRodada,
+        mapas: group.mapas.filter(mapa => 
+          mapa.mapName.toLowerCase().includes(searchTerm)
+        )
+      }))
+      .filter(group => group.mapas.length > 0);
+  }
+
+  clearSearch() {
+    this.searchText = '';
+    this.filterResults('');
+  }
 
   onDatesChange(event: any): void {
     this.selectedDates = event;
@@ -124,6 +155,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       this.viesesDisponiveis = [];
       this.membrosDisponiveis = [];
       this.mapasResultadosGrouped = [];
+      this.filteredMapasResultados = [];
       return;
     }
     console.log('formattedDates: ', formattedDates);
@@ -147,22 +179,15 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.membrosDisponiveis = response.membrosDisponiveis || [];
     this.tiposMapasDisponiveis = response.tiposMapasDisponiveis || [];
 
-    // Store original parsed data
     this.originalMapas = response.mapasDisponiveis.map((mapa) => {
       return this.parseMapName(mapa.mapName, mapa.mapId);
     });
 
     this.mapasResultadosGrouped = this.groupMapasByDate(this.originalMapas);
+    this.filteredMapasResultados = this.mapasResultadosGrouped;
   }
 
-  /**
-   * Parses a map name string into structured data
-   * Handles different formats like:
-   * - "GEFS-comvies-rz-r6-m0-20250313-chuva-smap"
-   * - "PCONJUNTO2-ONS-comvies-ons-r0-m0-20250313-chuva-smap"
-   */
   private parseMapName(mapName: string, mapId: string): any {
-    // Create a default result object with all possible fields
     const result: any = {
       _id: mapId,
       mapName: mapName,
@@ -176,20 +201,15 @@ export class GroupSelecaoMapasComponent implements OnInit {
       prioridade: '',
     };
 
-    // Split the map name into parts
     const parts = mapName.split('-');
-
-    // Find the index of 'comvies' or 'semvies' to determine the structure
     const viesIndex = parts.findIndex(
       (part) => part === 'comvies' || part === 'semvies'
     );
 
     if (viesIndex === -1) {
-      // If no viez indicator found, try a best-effort parsing
       result.modelo = parts[0];
       result.viez = false;
 
-      // Try to find date part (8 digits representing YYYYMMDD)
       const datePartIndex = parts.findIndex((part) => /^\d{8}$/.test(part));
       if (datePartIndex !== -1) {
         const datePart = parts[datePartIndex];
@@ -198,12 +218,10 @@ export class GroupSelecaoMapasComponent implements OnInit {
         const dia = datePart.substring(6, 8);
         result.dataRodada = `${ano}-${mes}-${dia}`;
 
-        // Assume tipo is after date
         if (datePartIndex + 1 < parts.length) {
           result.tipo = parts[datePartIndex + 1];
         }
 
-        // Assume prioridade is after tipo
         if (datePartIndex + 2 < parts.length) {
           result.prioridade = parts[datePartIndex + 2]?.toLowerCase();
         }
@@ -212,28 +230,20 @@ export class GroupSelecaoMapasComponent implements OnInit {
       return result;
     }
 
-    // Extract modelo (everything before viesIndex)
     result.modelo = parts.slice(0, viesIndex).join('-');
-
-    // Set viez based on the value
     result.viez = parts[viesIndex] === 'comvies';
-
-    // Extract grupo (after viesIndex)
     result.grupo = parts[viesIndex + 1] || '';
 
-    // Look for rodada pattern (starts with 'r' followed by numbers)
     const rodadaIndex = parts.findIndex((part) => /^r\d+$/.test(part));
     if (rodadaIndex !== -1) {
       result.rodada = parts[rodadaIndex].substring(1);
     }
 
-    // Look for membro pattern (starts with 'm' followed by numbers)
     const membroIndex = parts.findIndex((part) => /^m\d+$/.test(part));
     if (membroIndex !== -1) {
       result.membro = parts[membroIndex].substring(1);
     }
 
-    // Look for date pattern (8 digits representing YYYYMMDD)
     const datePartIndex = parts.findIndex((part) => /^\d{8}$/.test(part));
     if (datePartIndex !== -1) {
       const datePart = parts[datePartIndex];
@@ -242,12 +252,10 @@ export class GroupSelecaoMapasComponent implements OnInit {
       const dia = datePart.substring(6, 8);
       result.dataRodada = `${ano}-${mes}-${dia}`;
 
-      // Assume tipo is after date
       if (datePartIndex + 1 < parts.length) {
         result.tipo = parts[datePartIndex + 1];
       }
 
-      // Assume prioridade is after tipo
       if (datePartIndex + 2 < parts.length) {
         result.prioridade = parts[datePartIndex + 2]?.toLowerCase();
       }
@@ -299,7 +307,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   onMembersChange(event: any): void {
     this.selectedMembers = event.value || [];
-    this.clearMapasDisponiveisSelecionados(); // Limpa seleções de mapas
+    this.clearMapasDisponiveisSelecionados();
     this.fillMapasDisponiveis();
   }
 
@@ -352,6 +360,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
     });
 
     this.mapasResultadosGrouped = this.groupMapasByDate(filteredMapas);
+    this.filteredMapasResultados = this.mapasResultadosGrouped;
+    this.filterResults(this.searchText);
   }
 
   groupMapasByDate(mapas: any[]): any[] {
@@ -395,10 +405,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   getSelectedMapValues(id: string) {
     this.mapasService.getSelectedMapValues(id).subscribe((response: Map) => {
-      // Adiciona ID ao response para identificação única
       const responseComId = { ...response, id };
 
-      // Atualiza ou adiciona novos dados
       const index = this.selectedMapValues.findIndex(
         (valor) => valor.id === id
       );
@@ -409,7 +417,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
         this.selectedMapValues[index] = responseComId;
       }
 
-      // Atualiza o service com novos valores
       this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
       this.atualizarGrafico();
     });
@@ -430,11 +437,13 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.selectedMapsIDS = [];
     this.selectedMapValues = [];
     this.mapasSolicitados.clear();
-    this.mapasService.processAndUpdateMapAggregation([]); // Limpa os valores no serviço
-    this.atualizarGrafico(); // Atualiza o gráfico para refletir que não há mapas selecionados
+    this.mapasService.processAndUpdateMapAggregation([]);
+    this.atualizarGrafico();
   }
 
   clearSelections() {
+    this.searchText = '';
+    this.filteredMapasResultados = [];
     this.selectedModels = [];
     this.selectedCategorias = {
       rodadasSelecionadas: [],
@@ -461,29 +470,21 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.clearMapasDisponiveisSelecionados();
   }
 
-  /**
-   * Selects all available maps in the results dropdown
-   * This will select all maps that match the current filter criteria
-   */
   selectAllMaps(): void {
-    // Get all map IDs from the current filtered results
     const allMapIds: string[] = [];
 
-    this.mapasResultadosGrouped.forEach((group) => {
+    this.filteredMapasResultados.forEach((group) => {
       group.mapas.forEach((mapa) => {
         allMapIds.push(mapa._id);
       });
     });
 
-    // If no maps available, do nothing
     if (allMapIds.length === 0) {
       return;
     }
 
-    // Update the selected maps IDs
     this.selectedMapsIDS = allMapIds;
 
-    // Request data for all selected maps
     allMapIds.forEach((id) => {
       if (!this.mapasSolicitados.has(id)) {
         this.mapasSolicitados.add(id);
@@ -491,7 +492,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
       }
     });
 
-    // If no new maps to fetch, update the chart
     if (allMapIds.every((id) => this.mapasSolicitados.has(id))) {
       this.atualizarGrafico();
     }
