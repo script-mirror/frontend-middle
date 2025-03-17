@@ -1,14 +1,22 @@
 <body>
     <div class="parameters-a">
-        <app-group-selecao-mapas></app-group-selecao-mapas>
+        <div class="component-container">
+            <div class="component-wrapper" [@componentAnimation]="animationState">
+                <app-group-selecao-mapas *ngIf="showMapComponent"></app-group-selecao-mapas>
+                <app-group-selecao-rain-mapas *ngIf="!showMapComponent"></app-group-selecao-rain-mapas>
+            </div>
+        </div>
     </div>
     <div class="boxGraphic">
         <div class="boxHeader">
             <div class="parametersBtn">
+                <button mat-mini-fab aria-label="Change filter icon button" (click)="toggleComponents()">
+                    <mat-icon>change_circle</mat-icon>
+                </button>
                 <button mat-mini-fab aria-label="Favorite icon button">
                     <mat-icon>favorite</mat-icon>
                 </button>
-                <button mat-mini-fab aria-label="Settings icon button" (click)="toggleParameters()">
+                <button mat-mini-fab aria-label="Settings icon button" (click)="toggleFullScreen()">
                     <mat-icon>fullscreen_exit</mat-icon>
                 </button>
             </div>

@@ -84,3 +84,30 @@ button.mat-mdc-raised-button {
 .filtersBox button {
   margin-top: 10px;
 }
+
+.select-search-field {
+  background-color: white;
+  padding: 4px 8px;
+}
+
+.select-search-field mat-form-field {
+  width: 100%;
+  height: 10%;
+  margin: 0;
+}
+
+/* Reduce the height of the search field */
+.select-search-field .mat-form-field-appearance-outline .mat-form-field-wrapper {
+  margin: 0;
+  padding: 0;
+}
+
+.select-search-field .mat-form-field-appearance-outline .mat-form-field-flex {
+  padding: 0 8px;
+  min-height: 40px;
+}
+
+/* Reduce the size of the search input */
+.select-search-field .mat-form-field-appearance-outline .mat-form-field-infix {
+  padding: 8px 0;
+}

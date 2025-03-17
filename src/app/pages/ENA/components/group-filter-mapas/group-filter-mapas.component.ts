@@ -2,8 +2,8 @@ import { Component, Output, EventEmitter, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxMultipleDatesModule } from 'ngx-multiple-dates';
-import { MaterialModule } from '../../../modules/material.module';
-import { MapasService } from '../../../services/ENA/mapas.service';
+import { MaterialModule } from '../../../../modules/material.module';
+import { MapasService } from '../../../../services/ENA/mapas.service';
 import { MatButtonModule } from '@angular/material/button';
 
 interface Option {
@@ -47,11 +47,14 @@ export class GroupFilterMapasComponent implements OnInit {
   @Output() dadosGrafico = new EventEmitter<any>();
 
   fontes: Option[] = [];
-  medidas: Option[] = [];
   bases: Option[] = [
     { value: 'diario', viewValue: 'Diário' },
     { value: 'semanal', viewValue: 'Semanal' },
     { value: 'mensal', viewValue: 'Mensal' },
+  ];
+  medidas: Option[] = [
+    { value: 'padrao', viewValue: 'Padrão' },
+    { value: 'MLT', viewValue: 'MLT' },
   ];
   agrupamentos: Option[] = [];
   agrupamentosDisponiveis: Option[] = [];
@@ -60,7 +63,7 @@ export class GroupFilterMapasComponent implements OnInit {
 
   selectedFonte!: string;
   selectedBase: string = 'diario';
-  selectedMedida!: string;
+  selectedMedida: string = 'padrao';
   selectedAgrupamento!: string;
   selectedAgrupamentoDisponivel!: string;
 
@@ -113,11 +116,9 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   private limparFiltros(): void {
-    this.medidas = [];
     this.agrupamentos = [];
     this.agrupamentosDisponiveis = [];
 
-    this.selectedMedida = '';
     this.selectedAgrupamento = '';
     this.selectedAgrupamentoDisponivel = '';
   }
@@ -143,7 +144,7 @@ export class GroupFilterMapasComponent implements OnInit {
           this.selectedAgrupamento.toLowerCase()
         ) {
           item.valoresMapa.forEach((valor: any) => {
-            agrupamentos.add(valor.valorAgrupamento.trim());
+            agrupamentos.add(valor.valorAgrupamento);
           });
         }
       });

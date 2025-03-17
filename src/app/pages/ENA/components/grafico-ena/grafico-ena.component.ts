@@ -6,7 +6,7 @@ import {
 } from 'ngx-echarts';
 import { CommonModule } from '@angular/common';
 import { EChartsOption, LineSeriesOption } from 'echarts';
-import { MaterialModule } from '../../../modules/material.module';
+import { MaterialModule } from '../../../../modules/material.module';
 import { SerieProcessada } from '../group-filter-mapas/group-filter-mapas.component';
 
 @Component({
