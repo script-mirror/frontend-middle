@@ -1,9 +1,9 @@
-.mapa-container {
+.maps-container {
   width: 100%;
-  height: 100%;
-  position: relative;
-  background-color: rgb(58, 58, 58);
-  overflow: auto;
+  display: block;
+  padding: 10px;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
 }
 
 .mapa {
@@ -39,6 +39,8 @@
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
   padding: 16px 0;
+  transition: height 0.3s ease;
+  overflow: hidden;
 }
 
 .map-item {
@@ -61,6 +63,7 @@
 .individual-map {
   width: 100%;
   height: 200px;
+  transition: height 0.3s ease;
 }
 
 /* Style for Material accordion - using more specific selectors */
@@ -68,12 +71,12 @@
   background-color: rgb(58, 58, 58) !important;
   color: white !important;
   margin-bottom: 0 !important;
+  transition: all 0.3s ease;
 }
 
 :host ::ng-deep .mat-expansion-panel-header {
   background-color: rgb(64, 64, 64) !important;
-  height: auto !important;
-  padding: 12px 24px !important;
+  height: 48px !important;
 }
 
 :host ::ng-deep .mat-expansion-panel-header-title,
@@ -86,23 +89,32 @@
   color: white !important;
 }
 
+/* Expansion Panel States */
+:host ::ng-deep .mat-expansion-panel:not(.mat-expanded) {
+  min-height: 48px;
+  height: 48px;
+}
+
+:host ::ng-deep .mat-expansion-panel:not(.mat-expanded) .maps-grid {
+  height: 0;
+  padding: 0;
+}
+
+:host ::ng-deep .mat-expansion-panel.mat-expanded {
+  height: auto;
+}
+
+:host ::ng-deep .mat-expansion-panel.mat-expanded .maps-grid {
+  height: auto;
+}
+
 /* Force visibility */
 :host ::ng-deep .mat-accordion {
   display: block !important;
 }
 
 :host ::ng-deep .mat-expansion-panel-content {
-  visibility: visible !important;
-  display: block !important;
-}
-
-/* New container for maps */
-.maps-container {
-  width: 100%;
-  display: block;
-  padding: 10px;
-  box-sizing: border-box;
-  max-height: 100%;
+  transition: height 0.3s ease;
 }
 
 .no-maps-message {
