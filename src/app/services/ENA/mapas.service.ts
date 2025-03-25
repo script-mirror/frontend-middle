@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';  // Add map operator here
+import { catchError, map } from 'rxjs/operators'; // Add map operator here
 import { environment } from '../../../environments/environment';
 import { Service } from '../service';
 
@@ -53,7 +53,7 @@ export interface ModelMetadata {
   tiposMapasDisponiveis: string[];
   geracoesDisponiveis: string[];
   agrupamentosDisponiveis: string[];
-  mapasDisponiveis: { mapName: string; mapId: string; }[];
+  mapasDisponiveis: { mapName: string; mapId: string }[];
 }
 
 @Injectable({
@@ -62,7 +62,7 @@ export interface ModelMetadata {
 export class MapasService extends Service {
   private mapValuesSubject = new BehaviorSubject<any[]>([]);
   mapValues$ = this.mapValuesSubject.asObservable();
-  
+
   private agrupamentosSubject = new BehaviorSubject<Agrupamento[]>([]);
   agrupamentos$ = this.agrupamentosSubject.asObservable();
 
@@ -72,46 +72,51 @@ export class MapasService extends Service {
 
   processAndUpdateMapAggregation(values: any[]) {
     this.mapValuesSubject.next(values);
-    
+
     console.log('Valores recebidos:', values);
-    
+
     const agrupamentosUnicos = values.reduce((acc: Agrupamento[], mapa) => {
       console.log('Processando mapa:', mapa.mapName);
-      
+
       mapa.data.forEach((dataItem: any) => {
         const tipo = dataItem.agrupamento; // Get the grouping type directly
-        
+
         dataItem.valoresMapa.forEach((valorMapa: any) => {
           const valorAgrupamento = valorMapa.valorAgrupamento;
-          
+
           if (valorAgrupamento && tipo) {
             const normalizedTipo = tipo.toLowerCase();
-            
-            if (!acc.some(a => 
-              a.valorAgrupamento === valorAgrupamento && 
-              a.tipo === normalizedTipo
-            )) {
+
+            if (
+              !acc.some(
+                (a) =>
+                  a.valorAgrupamento === valorAgrupamento &&
+                  a.tipo === normalizedTipo
+              )
+            ) {
               acc.push({
                 valorAgrupamento: valorAgrupamento,
-                tipo: normalizedTipo
+                tipo: normalizedTipo,
               });
             }
           }
         });
       });
-      
+
       return acc;
     }, []);
-    
+
     console.log('Agrupamentos únicos encontrados:', agrupamentosUnicos);
     this.agrupamentosSubject.next(agrupamentosUnicos);
   }
 
-  findAllMetaDataByDataRodada(datasEscolhidas: string[]): Observable<ModelMetadata> {
+  findAllMetaDataByDataRodada(
+    datasEscolhidas: string[]
+  ): Observable<ModelMetadata> {
     const params = datasEscolhidas
       .map((data) => `datas=${encodeURIComponent(data)}`)
       .join('&');
-      
+
     return this.get(`model?${params}`).pipe(
       map((response: any) => response as ModelMetadata),
       catchError(this.handleError)
@@ -122,22 +127,33 @@ export class MapasService extends Service {
     return this.get(`map/${id}`) as Observable<Map>;
   }
 
-  getAllMapValuesByDates(dates: string[], selectedMapIds?: string[]): Observable<any[]> {
+  getAllMapValuesByDates(
+    dates: string[],
+    selectedMapIds?: string[]
+  ): Observable<any[]> {
     let params = new HttpParams();
-    
+
     // Sempre adiciona as datas como parâmetro obrigatório
-    dates.forEach(date => {
+    dates.forEach((date) => {
       params = params.append('datas', date);
     });
-  
+
     // Se há IDs selecionados, adiciona como parâmetro opcional
     if (selectedMapIds && selectedMapIds.length > 0) {
-      selectedMapIds.forEach(id => {
+      selectedMapIds.forEach((id) => {
         params = params.append('mapIds', id);
       });
     }
-  
+
     return this.get('map/all_values', { params }) as Observable<any[]>;
+  }
+
+  /**
+   * Gets GeoJSON data for visualization of basins, sub-basins, and submarkets
+   * @returns Observable with GeoJSON data
+   */
+  getGeoJSONData(): Observable<any> {
+    return this.get('geojson/subbacias');
   }
 
   private handleError(error: any): Observable<never> {

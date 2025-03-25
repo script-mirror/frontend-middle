@@ -23,7 +23,9 @@
         "background": {
           "activeOnStart": true,
           "beginsPattern": ".",
-          "endsPattern": "Angular Live Development Server is listening"
+          "endsPattern": {
+            "regexp": "Watching for file changes|bundle generation complete|Angular Live Development Server is listening"
+          }
         }
       }
     },

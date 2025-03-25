@@ -7,8 +7,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MapasService } from '../../../services/ENA/mapas.service';
-import { trigger, transition, style, animate, state } from '@angular/animations';
-import { GroupSelecaoRainMapasComponent } from "../components/group-selecao-rain-mapas/group-selecao-rain-mapas.component";
+import {
+  trigger,
+  transition,
+  style,
+  animate,
+  state,
+} from '@angular/animations';
+import { GroupSelecaoRainMapasComponent } from '../components/group-selecao-rain-mapas/group-selecao-rain-mapas.component';
+import { MapasGeograficosComponent } from '../components/mapas-geograficos/mapas-geograficos.component';
+import { SerieProcessada } from '../components/group-filter-mapas/group-filter-mapas.component';
 
 @Component({
   selector: 'app-analises-ena',
@@ -21,48 +29,67 @@ import { GroupSelecaoRainMapasComponent } from "../components/group-selecao-rain
     MatButtonModule,
     MatFormFieldModule,
     CommonModule,
-    GroupSelecaoRainMapasComponent
-],
+    GroupSelecaoRainMapasComponent,
+    MapasGeograficosComponent,
+  ],
   animations: [
     trigger('fadeInOut', [
       transition(':enter', [
         style({ opacity: 0 }),
-        animate('300ms ease-in', style({ opacity: 1 }))
+        animate('300ms ease-in', style({ opacity: 1 })),
       ]),
-      transition(':leave', [
-        animate('300ms ease-out', style({ opacity: 0 }))
-      ])
+      transition(':leave', [animate('300ms ease-out', style({ opacity: 0 }))]),
     ]),
     trigger('componentAnimation', [
-      state('first', style({
-        opacity: 1,
-        transform: 'translateY(0)'
-      })),
-      state('second', style({
-        opacity: 0,
-        transform: 'translateY(-20px)'
-      })),
-      transition('first => second', [
-        animate('300ms ease-out')
-      ]),
-      transition('second => first', [
-        animate('300ms ease-in')
-      ])
-    ])
+      state(
+        'first',
+        style({
+          opacity: 1,
+          transform: 'translateY(0)',
+        })
+      ),
+      state(
+        'second',
+        style({
+          opacity: 0,
+          transform: 'translateY(-20px)',
+        })
+      ),
+      transition('first => second', [animate('300ms ease-out')]),
+      transition('second => first', [animate('300ms ease-in')]),
+    ]),
   ],
   templateUrl: './analises-ena.component.html',
-  styleUrls: ['./analises-ena.component.css']
+  styleUrls: ['./analises-ena.component.css'],
 })
 export class AnalisesEnaComponent {
   @ViewChild('parametersBox') parametersBox!: ElementRef;
   @ViewChild('graphicContent') graphicContent!: ElementRef;
+  @ViewChild('mapsContent') mapsContent!: ElementRef;
 
-  constructor(private mapasService: MapasService) {}
+  constructor(private mapasService: MapasService) {
+    this.loadGeoJSONData();
+  }
 
   showParameters: boolean = true;
   showMapComponent = true;
   animationState = 'first';
   isAnimating = false;
+  geoJSONData: any = null;
+
+  /**
+   * Loads the GeoJSON data for basins, sub-basins, and submarkets
+   */
+  private loadGeoJSONData(): void {
+    this.mapasService.getGeoJSONData().subscribe({
+      next: (data: any) => {
+        this.geoJSONData = data;
+      },
+      error: (err: Error) => {
+        console.error('Error loading GeoJSON data:', err);
+      },
+    });
+  }
 
   toggleFullScreen() {
     this.showParameters = !this.showParameters;
@@ -77,13 +104,14 @@ export class AnalisesEnaComponent {
 
   toggleComponents() {
     if (this.isAnimating) return;
-    
+
     this.isAnimating = true;
     this.animationState = this.animationState === 'first' ? 'second' : 'first';
-    
+
     setTimeout(() => {
       this.showMapComponent = !this.showMapComponent;
-      this.animationState = this.animationState === 'first' ? 'second' : 'first';
+      this.animationState =
+        this.animationState === 'first' ? 'second' : 'first';
       setTimeout(() => {
         this.isAnimating = false;
       }, 300);
@@ -92,11 +120,16 @@ export class AnalisesEnaComponent {
 
   fetchModelosDisponiveis(event: any) {}
 
-  dadosGraficoAtual: any[] = [];
+  dadosGraficoAtual: SerieProcessada[] = [];
 
-  atualizarGrafico(dados: any[]) {
+  atualizarGrafico(dados: SerieProcessada[]) {
     if (dados && Array.isArray(dados)) {
-        this.dadosGraficoAtual = [...dados]; 
+      this.dadosGraficoAtual = [...dados];
+      console.log(
+        'AnalisesEnaComponent: Updated chart data with',
+        dados.length,
+        'items'
+      );
     }
-}
+  }
 }

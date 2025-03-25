@@ -1,0 +1,39 @@
+<div class="mapa-container">
+  <div
+    *ngIf="!dadosGrafico || dadosGrafico.length === 0"
+    class="no-data-message"
+  >
+    <h3>Nenhum resultado foi selecionado</h3>
+  </div>
+
+  <!-- Use simplified accordion with explicit class names -->
+  <div *ngIf="dadosGrafico && dadosGrafico.length > 0" class="maps-container">
+    <mat-accordion class="maps-accordion" [multi]="false">
+      <mat-expansion-panel [expanded]="true">
+        <mat-expansion-panel-header>
+          <mat-panel-title>Maps</mat-panel-title>
+          <mat-panel-description>
+            Geographic visualization of selected data
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="maps-grid">
+          <!-- Loop through each map type -->
+          <div *ngFor="let mapConfig of mapConfigurations" class="map-item">
+            <h4>{{ mapConfig.title }}</h4>
+            <div
+              echarts
+              [options]="mapConfig.options"
+              class="individual-map"
+              [loading]="isLoading"
+            ></div>
+          </div>
+          <!-- Add empty div when no maps to maintain padding -->
+          <div *ngIf="mapConfigurations.length === 0" class="no-maps-message">
+            <p>No map configurations available</p>
+          </div>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>
