@@ -1,5 +1,12 @@
 <body>
-    <div class="parameters">
-        <h1>Home</h1>
-    </div>
+  <div class="parameters">
+    <h1>Home</h1>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="copyAccessTokenToClipboard()"
+    >
+      Copy Access Token to Clipboard
+    </button>
+  </div>
 </body>
