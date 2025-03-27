@@ -187,7 +187,7 @@ export class GroupFilterMapasComponent implements OnInit {
         const valoresFiltrados = dadosFiltrados.flatMap((item: any) =>
           item.valoresMapa.filter(
             (valor: any) =>
-              valor.valorAgrupamento === this.selectedAgrupamentoDisponivel
+              valor.valorAgrupamento.trim() === this.selectedAgrupamentoDisponivel
           )
         );
 
