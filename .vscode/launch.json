@@ -26,6 +26,23 @@
       "timeout": 30000
     },
     {
+      "name": "Debug Angular Edge Development",
+      "type": "msedge",
+      "request": "launch",
+      "preLaunchTask": "npm: start",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}",
+      "sourceMapPathOverrides": {
+        "webpack:/*": "${webRoot}/*",
+        "/./*": "${webRoot}/*",
+        "/src/*": "${webRoot}/src/*",
+        "/*": "*",
+        "/./~/*": "${webRoot}/node_modules/*"
+      },
+      "sourceMaps": true,
+      "trace": true
+    },
+    {
       "name": "Debug Angular Chrome Development",
       "type": "chrome",
       "request": "launch",

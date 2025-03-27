@@ -1,35 +1,73 @@
 <body>
-    <div class="parameters-a">
-        <div class="component-container">
-            <div class="component-wrapper" [@componentAnimation]="animationState">
-                <app-group-selecao-mapas *ngIf="showMapComponent"></app-group-selecao-mapas>
-                <app-group-selecao-rain-mapas *ngIf="!showMapComponent"></app-group-selecao-rain-mapas>
-            </div>
-        </div>
+  <div class="parameters-a">
+    <div class="component-container">
+      <div class="component-wrapper" [@componentAnimation]="animationState">
+        <app-group-selecao-mapas
+          *ngIf="showMapComponent"
+        ></app-group-selecao-mapas>
+        <app-group-selecao-rain-mapas
+          *ngIf="!showMapComponent"
+        ></app-group-selecao-rain-mapas>
+      </div>
     </div>
-    <div class="boxGraphic">
-        <div class="boxHeader">
-            <div class="parametersBtn">
-                <button mat-mini-fab aria-label="Change filter icon button" (click)="toggleComponents()">
-                    <mat-icon>change_circle</mat-icon>
-                </button>
-                <button mat-mini-fab aria-label="Favorite icon button">
-                    <mat-icon>favorite</mat-icon>
-                </button>
-                <button mat-mini-fab aria-label="Settings icon button" (click)="toggleFullScreen()">
-                    <mat-icon>fullscreen_exit</mat-icon>
-                </button>
-            </div>
-        </div>
-        <div class="boxContent">
-            <div #graphicContent class="boxGraphicContent" [class.expanded]="!showParameters">
-                <app-grafico-ena [dadosGrafico]="dadosGraficoAtual"></app-grafico-ena>
-            </div>
-            <div #parametersBox class="parameters-b" [class.hidden]="!showParameters">
-                <div class="boxParametersb">
-                    <app-group-filter-mapas (dadosGrafico)="atualizarGrafico($event)"></app-group-filter-mapas>
-                </div>
-            </div>
-        </div>
+  </div>
+  <div class="boxGraphic">
+    <div class="boxHeader">
+      <div class="parametersBtn">
+        <button
+          mat-mini-fab
+          aria-label="Change filter icon button"
+          (click)="toggleComponents()"
+        >
+          <mat-icon>change_circle</mat-icon>
+        </button>
+        <button mat-mini-fab aria-label="Favorite icon button">
+          <mat-icon>favorite</mat-icon>
+        </button>
+        <button
+          mat-mini-fab
+          aria-label="Settings icon button"
+          (click)="toggleFullScreen()"
+        >
+          <mat-icon>fullscreen_exit</mat-icon>
+        </button>
+      </div>
     </div>
+    <div class="boxContent">
+      <div class="maps-container">
+        <div
+          #mapsContent
+          class="boxMapContent"
+          [class.expanded]="!showParameters"
+          style="overflow: auto;"
+        >
+          <app-mapas-geograficos
+            [dadosGrafico]="dadosGraficoAtual"
+            [geoJSON]="geoJSONData"
+          ></app-mapas-geograficos>
+        </div>
+      </div>
+
+      <div class="graphs-container">
+        <div
+          #graphicContent
+          class="boxGraphicContent"
+          [class.expanded]="!showParameters"
+        >
+          <app-grafico-ena [dadosGrafico]="dadosGraficoAtual"></app-grafico-ena>
+        </div>
+        <div
+          #parametersBox
+          class="parameters-b"
+          [class.hidden]="!showParameters"
+        >
+          <div class="boxParametersb">
+            <app-group-filter-mapas
+              (dadosGrafico)="atualizarGrafico($event)"
+            ></app-group-filter-mapas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
