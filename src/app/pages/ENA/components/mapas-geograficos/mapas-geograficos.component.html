@@ -1,0 +1,23 @@
+<div class="mapa-container">
+  <div
+    *ngIf="!dadosGrafico || dadosGrafico.length === 0"
+    class="no-data-message"
+  >
+    <h3>Nenhum resultado foi selecionado</h3>
+  </div>
+
+  <mat-accordion class="maps-accordion">
+    <mat-expansion-panel *ngIf="hasRainfallData" [expanded]="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Mapas 2D Chuva</mat-panel-title>
+      </mat-expansion-panel-header>
+      
+      <div class="rainfall-maps-grid">
+        <div *ngFor="let config of rainfallMapConfigs" class="rainfall-map-container">
+          <h4 class="map-title">{{ config.name }}</h4>
+          <div [id]="'leaflet-map-' + config.id" class="leaflet-map"></div>
+        </div>
+      </div>
+    </mat-expansion-panel>
+  </mat-accordion>
+</div>

@@ -173,11 +173,17 @@ export class GroupSelecaoMapasComponent implements OnInit {
     );
     this.rodadasDisponiveis = response.rodadasDisponiveis || [];
     this.prioridadesDisponiveis =
-      response.prioridadesDisponiveis?.filter((p) => p !== null) || [];
-    this.gruposDisponiveis = response.gruposDisponiveis || [];
+      response.prioridadesDisponiveis?.filter((p) => p !== null).map((prioridade) => 
+        prioridade.toUpperCase()
+      ) || [];
+    this.gruposDisponiveis = response.gruposDisponiveis.map((grupo) => 
+      grupo.toUpperCase()
+    ) || [];
     this.viesesDisponiveis = response.tiposViesDisponiveis || [];
     this.membrosDisponiveis = response.membrosDisponiveis || [];
-    this.tiposMapasDisponiveis = response.tiposMapasDisponiveis || [];
+    this.tiposMapasDisponiveis = response.tiposMapasDisponiveis.map((tipo =>
+      tipo.toUpperCase()
+    )) || [];
 
     this.originalMapas = response.mapasDisponiveis.map((mapa) => {
       return this.parseMapName(mapa.mapName, mapa.mapId);
@@ -331,7 +337,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
       const grupoMatch =
         this.selectedCategorias.gruposSelecionados.length === 0 ||
-        this.selectedCategorias.gruposSelecionados.includes(mapa.grupo);
+        this.selectedCategorias.gruposSelecionados.includes(mapa.grupo.toUpperCase());
 
       const viesLabel = mapa.viez
         ? 'Com remoção de viés (Sem viés)'

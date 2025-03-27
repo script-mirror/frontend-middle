@@ -1,115 +1,145 @@
 body {
-    padding-top: 20px;
-    background-color: rgb(36, 36, 36);
-    height: 100vh;
-    margin: 0;
+  padding-top: 20px;
+  background-color: rgb(36, 36, 36);
+  height: 120vh;
+  margin: 0;
 }
 
 .boxGraphic {
-    background-color: rgb(52, 52, 52);
-    border-radius: 8px;
-    width: 100%;
-    height: 85%;
-    display: flex;
-    margin-top: 10px;
-    flex-direction: column;
+  background-color: rgb(52, 52, 52);
+  border-radius: 8px;
+  width: 99%;
+  height: 85%;
+  display: flex;
+  margin-top: 10px;
+  flex-direction: column;
 }
 
 .boxGraphicContent {
-    width: 80%;
-    height: 96%;
-    padding: 0 30px;
-    transition: width 0.3s ease;
-    margin-bottom: 32px;
+  width: 75%;
+  height: 96%;
+  padding: 0 50px;
+  transition: width 0.3s ease;
+  margin-bottom: 32px;
 }
 
 .boxGraphicContent.expanded {
-    width: 100%;
-    padding: 0;
+  width: 100%;
+  padding: 0;
 }
 
 .boxContent {
-    display: flex;
-    flex-direction: row;
-    height: 100%;
-    justify-content: center;
-    align-items: center;
-    padding-bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding-bottom: 30px;
+}
+
+.maps-container {
+  width: 100%;
+  flex: 0 0 auto;
+  margin-bottom: 20px;
+}
+
+.graphs-container {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Map content styling */
+.boxMapContent {
+  width: 100%;
+  min-height: 45px;
+  height: auto;
+  max-height: 500px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.boxMapContent.expanded {
+  height: auto;
 }
 
 .parameters-b {
-    width: 25%;
-    display: flex;
-    flex-direction: column;
-    padding-left: 10px;
-    padding-right: 10px;
-    transition: width 0.3s ease;
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  padding-left: 10px;
+  padding-right: 10px;
+  transition: width 0.3s ease;
 }
 
 .parameters-b.hidden {
-    width: 0;
-    overflow: hidden;
-    padding: 0;
+  width: 0;
+  overflow: hidden;
+  padding: 0;
 }
 
 .parametersBtn {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
 }
 
 .parametersBtn button {
-    background: none;
-    border: none;
-    color: #b3b3b3; /* Cor do ícone */
-    height: 50px;
-    cursor: pointer;
-    margin-right: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: none;
+  background: none;
+  border: none;
+  color: #b3b3b3; /* Cor do ícone */
+  height: 45px;
+  cursor: pointer;
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
 }
 
 .parametersBtn button:hover {
-    background-color: #82309f30;
-    border-radius: 10px;
-    transition: 0.4s;
-    color: #82309f;
+  background-color: #82309f30;
+  border-radius: 10px;
+  transition: 0.4s;
+  color: #82309f;
 }
 
 .boxParametersb {
-    padding: 12px;
-    border: 1px solid #82309f4d;
-    border-radius: 10px;
-    background-color: rgb(36, 36, 36);
-    box-shadow: 0px 5px 8px -4px rgba(0,0,0,0.75);
-    height: 80%;
+  padding: 12px;
+  border: 1px solid #82309f4d;
+  border-radius: 10px;
+  background-color: rgb(36, 36, 36);
+  box-shadow: 0px 5px 8px -4px rgba(0, 0, 0, 0.75);
+  height: 80%;
 }
 
 .no-data-message {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 200px;
-    font-size: 16px;
-    color: #ffffff73;
-    font-weight: 100;
-    width: 100%;
-    font-family: 'Roboto', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  font-size: 16px;
+  color: #ffffff73;
+  font-weight: 100;
+  width: 100%;
+  font-family: "Roboto", sans-serif;
 }
 
 .component-container {
-    position: relative;
-    width: 100%;
-    height: auto;
+  position: relative;
+  width: 100%;
+  height: auto;
 }
 
 .component-wrapper {
-    position: relative;
-    width: 100%;
+  position: relative;
+  width: 100%;
 }
 
 .component-wrapper > * {
-    width: 100%;
+  width: 100%;
 }
