@@ -56,6 +56,12 @@ export interface ModelMetadata {
   mapasDisponiveis: { mapName: string; mapId: string }[];
 }
 
+export interface GeoJSONData {
+  name: string;
+  geoJson: any;
+  description?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -65,6 +71,9 @@ export class MapasService extends Service {
 
   private agrupamentosSubject = new BehaviorSubject<Agrupamento[]>([]);
   agrupamentos$ = this.agrupamentosSubject.asObservable();
+
+  // Cache for GeoJSON data
+  private geoJsonCache: Record<string, any> = {};
 
   constructor(http: HttpClient) {
     super(http);
@@ -149,11 +158,33 @@ export class MapasService extends Service {
   }
 
   /**
-   * Gets GeoJSON data for visualization of basins, sub-basins, and submarkets
+   * Gets GeoJSON data for visualization
+   * @param name Optional specific GeoJSON name to request
    * @returns Observable with GeoJSON data
    */
-  getGeoJSONData(): Observable<any> {
-    return this.get('geojson/subbacias');
+  getGeoJSONData(name: string = 'subbacias'): Observable<GeoJSONData> {
+    if (this.geoJsonCache[name]) {
+      return new Observable(observer => {
+        observer.next(this.geoJsonCache[name]);
+        observer.complete();
+      });
+    }
+    
+    return this.get(`geojson/${name}`).pipe(
+      map((response: any) => {
+        this.geoJsonCache[name] = response;
+        return response;
+      }),
+      catchError(this.handleError)
+    );
+  }
+  
+  /**
+   * Gets a list of all available GeoJSON data
+   * @returns Observable with list of available GeoJSON data
+   */
+  getAvailableGeoJSONData(): Observable<{name: string, description: string}[]> {
+    return this.get('geojson') as Observable<{name: string, description: string}[]>;
   }
 
   private handleError(error: any): Observable<never> {

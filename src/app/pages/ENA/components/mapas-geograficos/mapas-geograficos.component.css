@@ -124,3 +124,104 @@
   font-weight: 100;
   font-family: "Roboto", sans-serif;
 }
+
+/* Rainfall Maps Section */
+.rainfall-maps-section {
+  margin-bottom: 20px;
+  background-color: rgba(25, 25, 25, 0.7);
+  border-radius: 5px;
+  padding: 10px;
+  overflow-x: auto; /* Enable horizontal scrolling */
+}
+
+.section-title {
+  color: white;
+  margin-top: 0;
+  margin-bottom: 16px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.rainfall-maps-grid {
+  display: flex; /* Change to flexbox for horizontal layout */
+  flex-wrap: nowrap; /* Prevent wrapping to next line */
+  gap: 16px; /* Space between maps */
+  overflow-x: auto; /* Explicitly enable horizontal scroll */
+  padding-bottom: 16px; /* Add padding at bottom for scrollbar */
+  scrollbar-width: thin; /* For Firefox */
+  scrollbar-color: rgba(255, 255, 255, 0.4) rgba(0, 0, 0, 0.2); /* For Firefox */
+}
+
+/* Scrollbar styling for WebKit browsers */
+.rainfall-maps-grid::-webkit-scrollbar {
+  height: 8px;
+}
+
+.rainfall-maps-grid::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.rainfall-maps-grid::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+}
+
+.rainfall-map-container {
+  background-color: rgb(48, 48, 48);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  width: 400px; /* Increased fixed width */
+  min-width: 400px; /* Ensure minimum width is maintained */
+  height: 350px; /* Increased height for better visibility */
+  margin-top: 10px;
+  flex: 0 0 auto; /* Prevent shrinking/growing */
+}
+
+/* Fix for white map issue */
+.leaflet-map {
+  height: 300px !important; /* Increased fixed height to ensure map is visible */
+  width: 100%;
+  background-color: rgb(48, 48, 48) !important; /* Match container background */
+  z-index: 1;
+}
+
+/* Ensure leaflet tiles are visible */
+:host ::ng-deep .leaflet-tile-loaded {
+  opacity: 1 !important;
+}
+
+/* Standard maps container */
+.standard-maps-container {
+  margin-top: 20px;
+}
+
+/* Make sure Leaflet control elements are visible on dark backgrounds */
+:host ::ng-deep .leaflet-control-zoom a {
+  color: #333 !important;
+}
+
+:host ::ng-deep .leaflet-container .leaflet-control-attribution {
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  color: #333 !important;
+}
+
+/* Style the legend */
+:host ::ng-deep .info.legend {
+  background-color: white;
+  padding: 8px;
+  border-radius: 4px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  line-height: 24px;
+  color: #333;
+}
+
+:host ::ng-deep .info.legend h4 {
+  margin: 0 0 5px;
+  color: #555;
+  background-color: transparent;
+  padding: 0;
+  text-align: left;
+}

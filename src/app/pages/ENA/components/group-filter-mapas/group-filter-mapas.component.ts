@@ -17,7 +17,7 @@ interface DadoAgregado {
   count: number;
 }
 
-interface DadoProcessado {
+export interface DadoProcessado {
   data: string;
   valor: number;
 }
