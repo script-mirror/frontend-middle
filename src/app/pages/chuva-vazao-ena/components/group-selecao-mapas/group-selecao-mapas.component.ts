@@ -352,7 +352,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
       const tipoMapaMatch =
         this.selectedCategorias.tiposMapasSelecionados.length === 0 ||
-        this.selectedCategorias.tiposMapasSelecionados.includes(mapa.tipo);
+        this.selectedCategorias.tiposMapasSelecionados.includes(mapa.tipo.toUpperCase());
 
       return (
         modelMatch &&
