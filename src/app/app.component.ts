@@ -11,13 +11,15 @@ import {
   PublicEventsService,
 } from 'angular-auth-oidc-client';
 import { HttpClientModule } from '@angular/common/http';
-import { NgIf } from '@angular/common';
-import { filter, take } from 'rxjs';
+import { CommonModule, NgIf } from '@angular/common';
+import { filter } from 'rxjs';
+import { MatTabsModule } from '@angular/material/tabs';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
+    CommonModule,
     RouterOutlet,
     MatSidenav,
     MatToolbarModule,
@@ -27,6 +29,7 @@ import { filter, take } from 'rxjs';
     MatListModule,
     HttpClientModule,
     NgIf,
+    MatTabsModule, // Add this import here
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
