@@ -402,12 +402,33 @@ export class GraficoEnaComponent implements OnChanges {
           type: 'slider',
           start: 0,
           end: 100,
+          xAxisIndex: 0,
         },
         {
           type: 'inside',
           start: 0,
           end: 100,
+          xAxisIndex: 0,
         },
+        // Y-axis dataZoom components - one for each y-axis
+        ...Array.from(unidadesUnicas).map((_, index) => ({
+          type: 'slider',
+          yAxisIndex: index,
+          start: 0,
+          end: 100,
+          orient: 'vertical' as const,
+          right: index % 2 === 0 ? 5 : undefined,
+          left: index % 2 === 1 ? 5 : undefined,
+          filterMode: 'empty' as const,
+        })),
+        ...Array.from(unidadesUnicas).map((_, index) => ({
+          type: 'inside',
+          yAxisIndex: index,
+          start: 0,
+          end: 100,
+          orient: 'vertical' as const,
+          filterMode: 'empty' as const,
+        })),
       ],
       series: series,
     };
