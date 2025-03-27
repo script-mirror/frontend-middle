@@ -111,16 +111,26 @@
       </mat-card-content>
     </mat-card>
 
-    <div>
-      <h3> Token de Acesso </h3>
-      <button
-        mat-raised-button
-        color="primary"
-        (click)="copyAccessTokenToClipboard()"
-      >
-        Copy Access Token to Clipboard
-      </button>
-    </div>
+    <mat-card class="card-token">
+      <mat-card-header>
+        <mat-card-title>Token de Acesso</mat-card-title>
+      </mat-card-header>  
+      <mat-card-content>
+        <p class="token-description">
+          Utilize o token de acesso abaixo para autenticar suas requisições à API 
+          do Portal de Energia Raízen. O token é válido por 24 horas e deve ser 
+          incluído no cabeçalho de todas as requisições HTTP.
+        </p> 
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="copyAccessTokenToClipboard()"
+        >
+          Copiar Token 
+        </button>
+      </mat-card-content>
+    </mat-card>
+    
     
   
     <!-- Estatísticas -->

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AnalisesEnaComponent } from './analises-ena.component';
+import { AnalisesEnaComponent } from './analise-grafica.component';
 
 describe('AnalisesEnaComponent', () => {
   let component: AnalisesEnaComponent;

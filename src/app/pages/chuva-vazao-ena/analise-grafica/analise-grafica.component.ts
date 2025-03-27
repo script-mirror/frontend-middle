@@ -27,8 +27,8 @@ import { MapasService } from '../../../services/ENA/mapas.service';
     GroupFilterMapasComponent,
     GroupSelecaoRainMapasComponent,
   ],
-  templateUrl: './analises-ena.component.html',
-  styleUrl: './analises-ena.component.css',
+  templateUrl: './analise-grafica.component.html',
+  styleUrl: './analise-grafica.component.css',
   animations: [
     trigger('componentAnimation', [
       state(
