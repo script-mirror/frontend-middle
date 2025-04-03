@@ -4,98 +4,48 @@ import {
   OnChanges,
   SimpleChanges,
   AfterViewInit,
-  ElementRef,
-  ViewChild,
   OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
-  NgxEchartsDirective,
   provideEcharts,
   NgxEchartsModule,
 } from 'ngx-echarts';
 import { EChartsOption } from 'echarts';
 import { MaterialModule } from '../../../../modules/material.module';
-import { SerieProcessada } from '../group-filter-mapas/group-filter-mapas.component';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
 import { Map as LeafletMap, Control } from 'leaflet';
 import { MapasService } from '../../../../services/ENA/mapas.service';
-import { DadoProcessado } from '../group-filter-mapas/group-filter-mapas.component';
+import { dadosGraficoAgrupado } from '../group-filter-mapas/group-filter-mapas.component';
 
-/**
- * Interface for GeoJSON feature properties
- */
+
 interface GeoJSONProperties {
   name: string;
   id: string;
   type?: string;
   [key: string]: any;
 }
-
-/**
- * Interface for individual map configuration
- */
 interface MapConfiguration {
   title: string;
   options: EChartsOption;
   mapType: string;
 }
-
-/**
- * Interface for rainfall map configuration
- */
 interface RainfallMapConfig {
   id: string;
   name: string;
   measuringUnit: string;
+  colorCard: string;
   mapInstance?: LeafletMap;
   layers: (L.Layer | L.Control)[];
 }
 
-/**
- * Extended interface for DadoProcessado to include metadata fields
- */
-interface DadoProcessadoExtended extends DadoProcessado {
-  // Metadata fields that might be present
-  valorAgrupamento?: string;
-  region?: string;
-  id?: string;
-  name?: string;
-  local?: string;
-  valor: number; // Add the valor property that exists in DadoProcessado
-  data: string; // Add the data property that exists in DadoProcessado
-  metadados?: {
-    valorAgrupamento?: string;
-    region?: string;
-    id?: string;
-    name?: string;
-    local?: string;
-    [key: string]: any;
-  };
-}
-
-/**
- * Extended interface for SerieProcessada with metadata
- */
-interface SerieProcessadaExtended extends Omit<SerieProcessada, 'dados'> {
-  dados: DadoProcessadoExtended[];
-  metadados?: any;
-  data?: any[]; // Add data property to hold raw data array
-}
-
-/**
- * Component that displays geographical map visualizations of energy data
- * Uses ECharts for rendering the geographical maps
- * Uses Leaflet for rainfall maps with GeoJSON data
- */
 @Component({
   selector: 'app-mapas-geograficos',
   standalone: true,
   imports: [
     CommonModule,
-    NgxEchartsDirective,
     NgxEchartsModule,
     MaterialModule,
     MatExpansionModule,
@@ -105,67 +55,23 @@ interface SerieProcessadaExtended extends Omit<SerieProcessada, 'dados'> {
   providers: [provideEcharts()],
 })
 export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDestroy {
-  /**
-   * Input data for generating the geographical map visualizations
-   * Receives processed series data from parent component
-   */
-  @Input() dadosGrafico: SerieProcessadaExtended[] = [];
-
-  /**
-   * Optional input for custom GeoJSON data for drawing basins, sub-basins, and submarkets
-   */
+  
+  @Input() dadosGrafico: dadosGraficoAgrupado[] = [];
   @Input() geoJSON: any = null;
 
-  /**
-   * Array of map configurations for multiple maps display
-   */
   mapConfigurations: MapConfiguration[] = [];
-  
-  /**
-   * Array of rainfall map configurations
-   */
   rainfallMapConfigs: RainfallMapConfig[] = [];
 
-  /**
-   * Loading state indicator
-   */
   isLoading = false;
-
-  /**
-   * Flag to check if rainfall data is available
-   */
   hasRainfallData = false;
 
-  /**
-   * Cached GeoJSON data for different map types
-   */
   private geoJSONData: {
     subbacias?: any;
     bacias?: any;
   } = {};
 
-  /**
-   * Configuration options for the ECharts map
-   */
   chartOptions: EChartsOption = {};
 
-  /**
-   * Predetermined color palette for consistent visualization
-   */
-  private readonly colors = [
-    '#5470C6',
-    '#91CC75',
-    '#EE6666',
-    '#73C0DE',
-    '#3BA272',
-    '#FC8452',
-    '#9A60B4',
-    '#EA7CCC',
-  ];
-
-  /**
-   * Map of Brazilian regions for geographic visualization
-   */
   private readonly brazilRegions = {
     SIN: 'Sistema Interligado Nacional',
     SE: 'Sudeste',
@@ -174,23 +80,8 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
     N: 'Norte',
   };
 
-  /**
-   * Map of basin/subbasin types to user-friendly names
-   */
-  private readonly basinTypes = {
-    basin: 'Basin',
-    subbasin: 'Sub-basin',
-    submarket: 'Submarket',
-  };
-
-  /**
-   * Constructor with HTTP client for fetching GeoJSON if needed
-   */
   constructor(private http: HttpClient, private mapasService: MapasService) {}
 
-  /**
-   * Handles input changes and updates the map visualization
-   */
   ngOnChanges(changes: SimpleChanges) {
     console.log(
       'MapasGeograficosComponent: Data received',
@@ -212,11 +103,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
     }
   }
 
-  /**
-   * Handle the component after view initialization
-   */
   ngAfterViewInit(): void {
-    // If we already have data when the view initializes, process it
     if (this.dadosGrafico && this.dadosGrafico.length > 0) {
       setTimeout(() => {
         this.checkForRainfallData();
@@ -289,6 +176,44 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   /**
+   * Check for rainfall data and prepare Leaflet map configurations
+   */
+  private checkForRainfallData(): void {
+    // Filter series to find rainfall data
+    const rainfallSeriesChuva = this.dadosGrafico.filter(serie => 
+      (serie.mapType && serie.mapType.toLowerCase() === 'chuva') 
+    );
+
+    const rainfallSeriesVazaoENA = this.dadosGrafico.filter(serie => 
+    (serie.mapType && serie.mapType.toLowerCase() === 'vazao') ||
+    (serie.mapType && serie.mapType.toLowerCase() === 'ena') 
+    );
+    
+    this.hasRainfallData = rainfallSeriesChuva.length > 0 || rainfallSeriesVazaoENA.length > 0;
+    
+    if (this.hasRainfallData) {
+      console.log('Rainfall data found:', rainfallSeriesChuva.length, 'series');
+      
+      // Create a map config for each rainfall series
+      this.rainfallMapConfigs = rainfallSeriesChuva.map(serie => ({
+        id: this.generateUniqueId(),
+        name: serie.nome,
+        colorCard: serie.graphColor,
+        measuringUnit: serie.measuringUnit || 'mm',
+        layers: []
+      }));
+      
+      // Log the configs to help with debugging
+      console.log('Created rainfall map configs:', 
+        this.rainfallMapConfigs.map(c => ({ id: c.id, name: c.name }))
+      );
+    } else {
+      console.log('No rainfall data available for Leaflet visualization');
+      this.rainfallMapConfigs = [];
+    }
+  }
+
+  /**
    * Update rainfall maps after GeoJSON data is loaded
    */
   private updateRainfallMapsWithGeoJSON() {
@@ -354,8 +279,8 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
     config.layers.push(osmLayer);
     
     // Find the corresponding rainfall series
-    const rainfallSeries = this.dadosGrafico.find(serie => serie.nome === config.name);
-    if (!rainfallSeries) {
+    const rainfallSeriesChuva = this.dadosGrafico.find(serie => serie.nome === config.name);
+    if (!rainfallSeriesChuva) {
       console.error('Cannot find rainfall series for', config.name);
       return;
     }
@@ -364,16 +289,12 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
     let agrupamentoType = 'subbacia'; // Default
     
     // Try to extract the agrupamento from the series data if available
-    if (rainfallSeries.data && Array.isArray(rainfallSeries.data)) {
-      for (const dataItem of rainfallSeries.data) {
-        if (dataItem.agrupamento) {
-          agrupamentoType = dataItem.agrupamento.toLowerCase();
+    if (rainfallSeriesChuva.dados && Array.isArray(rainfallSeriesChuva.dados)) {
+        if (rainfallSeriesChuva.valorAgrupamentoSelecionado) {
+          agrupamentoType = rainfallSeriesChuva.agrupamentoSelecionado.toLowerCase();
           console.log(`Found agrupamento type "${agrupamentoType}" for map ${config.name}`);
-          break;
         }
-      }
     } else {
-      // Fallback to extracting from name
       agrupamentoType = this.getAgrupamentoFromMapName(config.name);
       console.log(`Using agrupamento type "${agrupamentoType}" based on map name`);
     }
@@ -391,7 +312,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
     console.log(`Using GeoJSON data for "${agrupamentoType}"`);
     
     // Extract the latest rainfall values for each location
-    const rainfallValues = this.extractRainfallValues(rainfallSeries);
+    const rainfallValues = this.extractRainfallValues(rainfallSeriesChuva);
     
     // Create choropleth layer with improved property matching
     const rainfallLayer = L.geoJSON(geoJsonToUse, {
@@ -582,7 +503,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   /**
    * Extract rainfall values from series data, accessing both direct properties and metadata
    */
-  private extractRainfallValues(series: SerieProcessadaExtended): Record<string, number> {
+  private extractRainfallValues(series: dadosGraficoAgrupado): Record<string, number> {
     const values: Record<string, number> = {};
     
     if (!series.dados || series.dados.length === 0) {
@@ -610,9 +531,9 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
     let valoresMapaFound = false;
     
     // Access the series data directly from the original input data structure
-    if (originalSeries.data && Array.isArray(originalSeries.data)) {
+    if (originalSeries.dados && Array.isArray(originalSeries.dados)) {
       // Try to find valoresMapa in the data structure
-      originalSeries.data.forEach((dataItem: any) => {
+      originalSeries.dados.forEach((dataItem: any) => {
         if (dataItem.agrupamento && dataItem.valoresMapa && Array.isArray(dataItem.valoresMapa)) {
           console.log(`Found valoresMapa for agrupamento "${dataItem.agrupamento}" in series ${series.nome}`);
           
@@ -725,46 +646,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
     }
   }
 
-  /**
-   * Check for rainfall data and prepare Leaflet map configurations
-   */
-  private checkForRainfallData(): void {
-    // Filter series to find rainfall data
-    const rainfallSeries = this.dadosGrafico.filter(serie => 
-      // Check mapType property first if available
-      (serie.mapType && serie.mapType.toLowerCase() === 'chuva') || 
-      // Or check data.agrupamento if available
-      (serie.data && Array.isArray(serie.data) && 
-        serie.data.some(item => item && item.agrupamento)) ||
-      // Otherwise fall back to name-based detection
-      (serie.nome && (
-        serie.nome.toLowerCase().includes('chuva') || 
-        serie.nome.toLowerCase().includes('precip')
-      ))
-    );
-    
-    this.hasRainfallData = rainfallSeries.length > 0;
-    
-    if (this.hasRainfallData) {
-      console.log('Rainfall data found:', rainfallSeries.length, 'series');
-      
-      // Create a map config for each rainfall series
-      this.rainfallMapConfigs = rainfallSeries.map(serie => ({
-        id: this.generateUniqueId(),
-        name: serie.nome,
-        measuringUnit: serie.measuringUnit || 'mm',
-        layers: []
-      }));
-      
-      // Log the configs to help with debugging
-      console.log('Created rainfall map configs:', 
-        this.rainfallMapConfigs.map(c => ({ id: c.id, name: c.name }))
-      );
-    } else {
-      console.log('No rainfall data available for Leaflet visualization');
-      this.rainfallMapConfigs = [];
-    }
-  }
+  
 
   /**
    * Initialize Leaflet maps for all rainfall data series
@@ -930,9 +812,6 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
     // Group data by map type, excluding rainfall data
     const mapTypeGroups = this.groupByMapType();
     
-    // Remove 'chuva' type as it will be handled by Leaflet
-    delete mapTypeGroups['chuva'];
-    
     console.log(
       'MapasGeograficosComponent: Standard map types found:',
       Object.keys(mapTypeGroups)
@@ -966,8 +845,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
    */
   private registerGeoJSONMaps() {
     try {
-      // Access echarts through the NgxEchartsModule
-      // This is safer than using require()
+
       if (this.geoJSON && (window as any).echarts) {
         const echarts = (window as any).echarts;
         // Register the GeoJSON data with echarts
@@ -985,7 +863,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
    */
   private createMapOptions(
     mapType: string,
-    data: SerieProcessada[]
+    data: dadosGraficoAgrupado[]
   ): EChartsOption {
     // Process data for geographical visualization
     const mapData = this.transformDataForMap(data);
@@ -1063,8 +941,8 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   /**
    * Groups data by map type (ena, chuva, vazao, etc.)
    */
-  private groupByMapType(): Record<string, SerieProcessada[]> {
-    const groups: Record<string, SerieProcessada[]> = {};
+  private groupByMapType(): Record<string, dadosGraficoAgrupado[]> {
+    const groups: Record<string, dadosGraficoAgrupado[]> = {};
 
     this.dadosGrafico.forEach((serie) => {
       if (!groups[serie.mapType]) {
@@ -1079,14 +957,14 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   /**
    * Transforms processed data into a format suitable for map visualization
    */
-  private transformDataForMap(data: SerieProcessada[]): any[] {
+  private transformDataForMap(data: dadosGraficoAgrupado[]): any[] {
     const mapData: any[] = [];
 
     // Use the most recent data point for each series
     data.forEach((serie) => {
       if (serie.dados.length > 0) {
         // Find latest data point
-        const latestData = serie.dados.reduce((latest, current) => {
+        const latestData = serie.dados.reduce((latest:any, current:any) => {
           return new Date(current.data) > new Date(latest.data)
             ? current
             : latest;
@@ -1151,35 +1029,35 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   /**
    * Gets minimum value across all data for the color scale
    */
-  private getMinValue(data: SerieProcessada[]): number {
+  private getMinValue(interfaceDados: dadosGraficoAgrupado[]): number {
     let min = Infinity;
-
-    data.forEach((serie) => {
-      serie.dados.forEach((dado) => {
+  
+    interfaceDados.forEach((serie) => {
+      serie.dados.forEach((dado: any) => {
         if (dado.valor < min) {
           min = dado.valor;
         }
       });
     });
-
+    
     return min === Infinity ? 0 : min;
   }
 
   /**
    * Gets maximum value across all data for the color scale
    */
-  private getMaxValue(data: SerieProcessada[]): number {
+  private getMaxValue(interfaceDados: dadosGraficoAgrupado[]): number {
     let max = -Infinity;
-
-    data.forEach((serie) => {
-      serie.dados.forEach((dado) => {
+  
+    interfaceDados.forEach((serie) => {
+      serie.dados.forEach((dado: any) => {
         if (dado.valor > max) {
           max = dado.valor;
         }
       });
     });
-
-    return max === -Infinity ? 100 : max;
+    
+    return max === -Infinity ? 0 : max;
   }
 
   /**

@@ -49,7 +49,7 @@ import { MapasService } from '../../../services/ENA/mapas.service';
     ]),
   ],
 })
-export class AnalisesEnaComponent implements OnInit {
+export class AnaliseGraficaComponent implements OnInit {
   showMapComponent: boolean = true;
   showParameters: boolean = true;
   animationState: string = 'visible';
@@ -115,14 +115,11 @@ export class AnalisesEnaComponent implements OnInit {
     }
   }
 
-  /**
-   * Load GeoJSON data for map visualizations
-   */
   private loadGeoJSONData() {
     this.mapasService.getGeoJSONData('subbacias').subscribe(
       (data) => {
         this.geoJSONData = data.geoJson;
-        console.log('GeoJSON data loaded successfully');
+        console.log('GeoJSON recebido ao carregar a página');
       },
       (error) => {
         console.error('Error loading GeoJSON data:', error);

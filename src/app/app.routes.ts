@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
-import { AnalisesEnaComponent } from './pages/chuva-vazao-ena/analise-grafica/analise-grafica.component';
+import { AnaliseGraficaComponent } from './pages/chuva-vazao-ena/analise-grafica/analise-grafica.component';
 import { CalculadoraPldComponent } from './pages/PLD/calculadora-pld/calculadora-pld.component';
 import { GerarChuvaComponent } from './pages/chuva-vazao-ena/gerar-chuva/gerar-chuva.component';
 import { autoLoginPartialRoutesGuard } from 'angular-auth-oidc-client';
@@ -12,7 +12,7 @@ export const routes: Routes = [
   },
   {
     path: 'analises-ena',
-    component: AnalisesEnaComponent,
+    component: AnaliseGraficaComponent,
     canActivate: [autoLoginPartialRoutesGuard],
   },
   { 

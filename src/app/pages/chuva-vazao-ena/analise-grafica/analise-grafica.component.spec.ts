@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AnalisesEnaComponent } from './analise-grafica.component';
+import { AnaliseGraficaComponent } from './analise-grafica.component';
 
-describe('AnalisesEnaComponent', () => {
-  let component: AnalisesEnaComponent;
-  let fixture: ComponentFixture<AnalisesEnaComponent>;
+describe('AnaliseGraficaComponent', () => {
+  let component: AnaliseGraficaComponent;
+  let fixture: ComponentFixture<AnaliseGraficaComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnalisesEnaComponent]
+      imports: [AnaliseGraficaComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AnalisesEnaComponent);
+    fixture = TestBed.createComponent(AnaliseGraficaComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

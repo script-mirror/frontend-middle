@@ -5,6 +5,7 @@ import { NgxMultipleDatesModule } from 'ngx-multiple-dates';
 import { MaterialModule } from '../../../../modules/material.module';
 import { MapasService } from '../../../../services/ENA/mapas.service';
 import { MatButtonModule } from '@angular/material/button';
+import { dadosGrafico } from '../group-selecao-mapas/group-selecao-mapas.component';
 
 interface Option {
   value: string;
@@ -21,12 +22,21 @@ export interface DadoProcessado {
   data: string;
   valor: number;
 }
-
 export interface SerieProcessada {
   nome: string;
   dados: DadoProcessado[];
   measuringUnit: string;
   mapType: string;
+}
+
+export interface dadosGraficoAgrupado {
+  nome: string;
+  dados: DadoProcessado[];
+  measuringUnit: string;
+  graphColor: string;
+  mapType: string;
+  agrupamentoSelecionado: string;
+  valorAgrupamentoSelecionado: string;
 }
 
 @Component({
@@ -176,15 +186,16 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   private processAndEmitData() {
-    const dadosProcessados: SerieProcessada[] = this.mapValues
+    const dadosProcessados: dadosGraficoAgrupado[] = this.mapValues
       .map((mapa) => {
-        const dadosFiltrados = mapa.data.filter(
+
+        const valoresFiltradosPorAgrupamentoSelecionado = mapa.data.filter(
           (item: any) =>
             item.agrupamento.toLowerCase() ===
             this.selectedAgrupamento.toLowerCase()
         );
 
-        const valoresFiltrados = dadosFiltrados.flatMap((item: any) =>
+        const valoresFiltradosPorValorAgrupamentoSelecionado = valoresFiltradosPorAgrupamentoSelecionado.flatMap((item: any) =>
           item.valoresMapa.filter(
             (valor: any) =>
               valor.valorAgrupamento.trim() === this.selectedAgrupamentoDisponivel
@@ -192,11 +203,13 @@ export class GroupFilterMapasComponent implements OnInit {
         );
 
         const dadosAgrupados = this.agruparDadosPorPeriodo(
-          valoresFiltrados.map(
+          valoresFiltradosPorValorAgrupamentoSelecionado.map(
             (valor: { dataReferente: any; valor: number }) => ({
               dataReferente: valor.dataReferente,
               valor:
-                this.selectedMedida === 'mlt' ? valor.valor * 100 : valor.valor,
+                this.selectedMedida === 'mlt' ? valor.valor * 100 : valor.valor, //Aplicar lógica do cálculo do MLT
+              agrupamento: this.selectedAgrupamento,
+              valorAgrupamento: this.selectedAgrupamentoDisponivel,
             })
           ),
           this.selectedBase
@@ -206,7 +219,10 @@ export class GroupFilterMapasComponent implements OnInit {
           nome: mapa.mapName,
           dados: dadosAgrupados,
           measuringUnit: mapa.measuringUnit,
+          graphColor: mapa.color,
           mapType: mapa.mapType,
+          agrupamentoSelecionado: this.selectedAgrupamento,
+          valorAgrupamentoSelecionado: this.selectedAgrupamentoDisponivel
         };
       })
       .filter((serie) => serie.dados.length > 0);

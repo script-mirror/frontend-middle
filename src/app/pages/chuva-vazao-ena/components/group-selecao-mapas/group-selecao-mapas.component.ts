@@ -39,7 +39,7 @@ interface MapaResultadoGroup {
   mapas: MapaResultado[];
 }
 
-interface MapResponse {
+interface MetadadosDisponiveisResponse {
   modelosDisponiveis: string[];
   rodadasDisponiveis: string[];
   gruposDisponiveis: string[];
@@ -54,6 +54,18 @@ interface MapResponse {
     mapName: string;
     mapId: string;
   }>;
+}
+export interface DadoProcessado {
+  data: string;
+  valor: number;
+  valorAgrupamento?: string;
+}
+export interface dadosGrafico {
+  nome: string;
+  dados: DadoProcessado[];
+  measuringUnit: string;
+  mapType: string;
+  graphColor: string; 
 }
 
 @Component({
@@ -158,7 +170,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       this.filteredMapasResultados = [];
       return;
     }
-    console.log('formattedDates: ', formattedDates);
+    
     this.mapasService
       .findAllMetaDataByDataRodada(formattedDates)
       .subscribe((response) => {
@@ -167,20 +179,24 @@ export class GroupSelecaoMapasComponent implements OnInit {
       });
   }
 
-  fillSelects(response: MapResponse) {
-    this.modelosDisponiveis = response.modelosDisponiveis.map((modelo) =>
-      modelo.toUpperCase()
-    );
+  fillSelects(response: MetadadosDisponiveisResponse) {
+    this.modelosDisponiveis = response.modelosDisponiveis || []
+
     this.rodadasDisponiveis = response.rodadasDisponiveis || [];
+
     this.prioridadesDisponiveis =
       response.prioridadesDisponiveis?.filter((p) => p !== null).map((prioridade) => 
         prioridade.toUpperCase()
       ) || [];
+
     this.gruposDisponiveis = response.gruposDisponiveis.map((grupo) => 
       grupo.toUpperCase()
     ) || [];
+
     this.viesesDisponiveis = response.tiposViesDisponiveis || [];
+
     this.membrosDisponiveis = response.membrosDisponiveis || [];
+
     this.tiposMapasDisponiveis = response.tiposMapasDisponiveis.map((tipo =>
       tipo.toUpperCase()
     )) || [];
@@ -429,10 +445,13 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   atualizarGrafico() {
-    const dadosGrafico = this.selectedMapValues.map((valor) => {
+    const dadosGrafico: dadosGrafico[] = this.selectedMapValues.map((valor) => {
       return {
         nome: valor.mapName,
         dados: valor.dados,
+        graphColor: valor.color,
+        measuringUnit: valor.measuringUnit,
+        mapType: valor.mapType,
       };
     });
 
