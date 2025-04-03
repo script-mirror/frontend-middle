@@ -7,6 +7,7 @@
       "type": "msedge",
       "request": "launch",
       "preLaunchTask": "npm: start:prod:debug",
+      "postDebugTask": "Terminate All Tasks",
       "url": "http://localhost:4200",
       "webRoot": "${workspaceFolder}",
       "sourceMapPathOverrides": {
