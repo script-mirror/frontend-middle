@@ -71,7 +71,7 @@ interface MapResponse {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GroupSelecaoMapasComponent implements OnInit {
-  @Output() dadosGrafico = new EventEmitter<any[]>();
+  @Output() mapasSelecionados = new EventEmitter<Map[]>();
   @ViewChild('resultsSelect') resultsSelect!: MatSelect;
   @ViewChild('searchInput') searchInput!: ElementRef;
 
@@ -436,7 +436,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
     //   };
     // });
 
-    this.dadosGrafico.emit(this.selectedMapValues);
+    this.mapasSelecionados.emit(this.selectedMapValues);
   }
 
   private clearMapasDisponiveisSelecionados(): void {

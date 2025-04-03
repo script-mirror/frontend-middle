@@ -5,6 +5,8 @@ import {
   OnInit,
   CUSTOM_ELEMENTS_SCHEMA,
   Input,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -34,13 +36,6 @@ export interface DadoProcessado {
   valor: number;
 }
 
-export interface SerieProcessada {
-  nome: string;
-  dados: DadoProcessado[];
-  measuringUnit: string;
-  mapType: string;
-}
-
 @Component({
   selector: 'app-group-filter-mapas',
   standalone: true,
@@ -57,7 +52,7 @@ export interface SerieProcessada {
   templateUrl: './group-filter-mapas.component.html',
   styleUrls: ['./group-filter-mapas.component.css'],
 })
-export class GroupFilterMapasComponent implements OnInit {
+export class GroupFilterMapasComponent implements OnInit, OnChanges {
   @Output() mapasFiltradosPeloUsuario = new EventEmitter<any>();
   @Input() mapasEscolhidos: Map[] = [];
 
@@ -82,28 +77,31 @@ export class GroupFilterMapasComponent implements OnInit {
   selectedAgrupamento!: string;
   selectedAgrupamentoDisponivel!: string;
 
-  constructor(private mapasService: MapasService) {}
+  constructor() {}
 
-  ngOnInit(): void {
-    this.mapasService.mapValues$.subscribe((values) => {
-      this.mapValues = values;
-      if (values.length > 0) {
-        this.preencherOpcoesFiltros(values);
+  ngOnInit(): void {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['mapasEscolhidos']) {
+      const mapas = changes['mapasEscolhidos'].currentValue;
+      if (mapas && mapas.length > 0) {
+        this.preencherOpcoesFiltros(mapas);
       } else {
         this.limparFiltros();
       }
-    });
+    }
   }
 
-  private preencherOpcoesFiltros(mapas: any[]): void {
+  private preencherOpcoesFiltros(mapas: Map[]): void {
     const medidasSet = new Set<string>();
     const agrupamentosSet = new Set<string>();
 
     mapas.forEach((mapa) => {
-      mapa.data?.forEach((item: any) => {
-        if (item.unidade) {
-          medidasSet.add(item.unidade);
-        }
+      if (mapa.measuringUnit) {
+        medidasSet.add(mapa.measuringUnit);
+      }
+
+      mapa.data.forEach((item: MapaContent) => {
         if (item.agrupamento) {
           agrupamentosSet.add(item.agrupamento);
         }
@@ -120,7 +118,6 @@ export class GroupFilterMapasComponent implements OnInit {
       viewValue: ag.charAt(0).toUpperCase() + ag.slice(1),
     }));
 
-    // Define valores iniciais
     if (this.medidas.length > 0) {
       this.selectedMedida = this.medidas[0].value;
     }
@@ -193,38 +190,32 @@ export class GroupFilterMapasComponent implements OnInit {
   private processAndEmitData() {
     const dadosProcessados: Map[] = this.mapasEscolhidos
       .map((mapa) => {
-        //i need to remove the data from the "data" field that do not have the same agrupamento as this.selectedAgrupamento
-        mapa.data = mapa.data.filter(
-          (item: any) =>
+        // Clone the map to avoid modifying the original input
+        const mapaProcessado: Map = JSON.parse(JSON.stringify(mapa));
+
+        // Filter data to only include items with the selected agrupamento
+        mapaProcessado.data = mapaProcessado.data.filter(
+          (item: MapaContent) =>
             item.agrupamento.toLowerCase() ===
             this.selectedAgrupamento.toLowerCase()
         );
 
-        mapa.data[0].valoresMapa = mapa.data[0].valoresMapa.filter(
-          (item: any) =>
-            item.valorAgrupamento.trim() === this.selectedAgrupamentoDisponivel
-        );
+        // For each filtered item, filter the valoresMapa to only include values with the selected agrupamento
+        mapaProcessado.data.forEach((item: MapaContent) => {
+          item.valoresMapa = item.valoresMapa.filter(
+            (valor: ValorMapa) =>
+              valor.valorAgrupamento.trim() ===
+              this.selectedAgrupamentoDisponivel
+          );
+        });
 
-        // const dadosAgrupados = this.agruparDadosPorPeriodo(
-        //   valoresFiltrados.map(
-        //     (valor: { dataReferente: any; valor: number }) => ({
-        //       dataReferente: valor.dataReferente,
-        //       valor:
-        //         this.selectedMedida === 'mlt' ? valor.valor * 100 : valor.valor,
-        //     })
-        //   ),
-        //   this.selectedBase
-        // );
-
-        // return {
-        //   nome: mapa.mapName,
-        //   dados: dadosAgrupados,
-        //   measuringUnit: mapa.measuringUnit,
-        //   mapType: mapa.mapType,
-        // };
-        return mapa;
+        return mapaProcessado;
       })
-      .filter((mapa) => mapa.data.length > 0);
+      .filter(
+        (mapa) =>
+          mapa.data.length > 0 &&
+          mapa.data.some((item) => item.valoresMapa.length > 0)
+      );
 
     this.mapasFiltradosPeloUsuario.emit(dadosProcessados);
   }

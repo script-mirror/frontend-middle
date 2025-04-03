@@ -3,7 +3,7 @@
     <div class="component-container">
       <div class="component-wrapper" [@componentAnimation]="animationState">
         <app-group-selecao-mapas
-          (dadosGrafico)="defineMapasEscolhidos($event)"
+          (mapasSelecionados)="defineMapasEscolhidos($event)"
           *ngIf="showMapComponent"
         ></app-group-selecao-mapas>
         <app-group-selecao-rain-mapas

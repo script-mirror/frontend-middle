@@ -16,7 +16,7 @@ import {
 } from 'ngx-echarts';
 import { EChartsOption } from 'echarts';
 import { MaterialModule } from '../../../../modules/material.module';
-import { SerieProcessada } from '../group-filter-mapas/group-filter-mapas.component';
+
 import { MatExpansionModule } from '@angular/material/expansion';
 import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
