@@ -143,3 +143,83 @@ body {
 .component-wrapper > * {
   width: 100%;
 }
+
+/* Add appropriate styles for the maps-accordion */
+.maps-accordion {
+  width: 100%;
+  background-color: transparent;
+}
+
+.maps-accordion .mat-expansion-panel {
+  background-color: rgb(52, 52, 52);
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+
+.maps-accordion .mat-expansion-panel-header {
+  background-color: rgb(52, 52, 52);
+}
+
+.maps-accordion .mat-expansion-panel-header-title {
+  color: #ffffff;
+}
+
+.maps-accordion .mat-expansion-panel-header-description {
+  color: #b3b3b3;
+}
+
+.maps-accordion .mat-expansion-indicator::after {
+  color: #b3b3b3;
+}
+
+.maps-accordion .mat-expansion-panel-header:hover {
+  background-color: rgb(62, 62, 62) !important;
+}
+
+.maps-accordion .mat-expansion-panel-content {
+  background-color: rgb(52, 52, 52);
+}
+
+.rainfall-maps-grid,
+.standard-maps-grid,
+.geographic-maps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  background-color: rgb(52, 52, 52);
+}
+
+.rainfall-map-container,
+.standard-map-container {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: rgb(36, 36, 36);
+}
+
+.map-title {
+  padding: 8px;
+  margin: 0;
+  background-color: rgb(42, 42, 42);
+  border-bottom: 1px solid #444;
+  color: #ffffff;
+}
+
+.leaflet-map {
+  height: 300px;
+  width: 100%;
+}
+
+.echarts-map {
+  height: 300px;
+  width: 100%;
+}
+
+.loading-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}

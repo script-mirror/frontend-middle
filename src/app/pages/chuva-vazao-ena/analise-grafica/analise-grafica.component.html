@@ -3,6 +3,7 @@
     <div class="component-container">
       <div class="component-wrapper" [@componentAnimation]="animationState">
         <app-group-selecao-mapas
+          (dadosGrafico)="defineMapasEscolhidos($event)"
           *ngIf="showMapComponent"
         ></app-group-selecao-mapas>
         <app-group-selecao-rain-mapas
@@ -39,12 +40,29 @@
           #mapsContent
           class="boxMapContent"
           [class.expanded]="!showParameters"
-          style="overflow: auto;"
+          style="overflow: auto"
         >
-          <app-mapas-geograficos
-            [dadosGrafico]="dadosGraficoAtual"
-            [geoJSON]="geoJSONData"
-          ></app-mapas-geograficos>
+          <mat-accordion class="maps-accordion">
+            <!-- Rainfall maps panel -->
+
+            <!-- Geographic maps panel -->
+            <mat-expansion-panel [expanded]="false">
+              <mat-expansion-panel-header>
+                <mat-panel-title>Mapas Geográficos</mat-panel-title>
+              </mat-expansion-panel-header>
+
+              <div class="geographic-maps-grid">
+                <app-geographic-maps
+                  *ngFor="let map of dadosGraficoAtual"
+                  [map]="map"
+                ></app-geographic-maps>
+                <!-- <app-mapas-geograficos
+                  [dadosGrafico]="dadosGraficoAtual"
+                  [geoJSON]="geoJSONData"
+                ></app-mapas-geograficos> -->
+              </div>
+            </mat-expansion-panel>
+          </mat-accordion>
         </div>
       </div>
 
@@ -63,7 +81,8 @@
         >
           <div class="boxParametersb">
             <app-group-filter-mapas
-              (dadosGrafico)="atualizarGrafico($event)"
+              [mapasEscolhidos]="mapasEscolhidos"
+              (mapasFiltradosPeloUsuario)="atualizarGrafico($event)"
             ></app-group-filter-mapas>
           </div>
         </div>

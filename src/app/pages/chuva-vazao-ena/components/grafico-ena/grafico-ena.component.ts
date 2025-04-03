@@ -7,7 +7,11 @@ import {
 import { CommonModule } from '@angular/common';
 import { EChartsOption, LineSeriesOption } from 'echarts';
 import { MaterialModule } from '../../../../modules/material.module';
-import { SerieProcessada } from '../group-filter-mapas/group-filter-mapas.component';
+import type {
+  Map,
+  ValorMapa,
+  MapaContent,
+} from '../../../../services/ENA/mapas.service';
 
 @Component({
   selector: 'app-grafico-ena',
@@ -23,7 +27,7 @@ import { SerieProcessada } from '../group-filter-mapas/group-filter-mapas.compon
   providers: [provideEcharts()],
 })
 export class GraficoEnaComponent implements OnChanges {
-  @Input() dadosGrafico: SerieProcessada[] = [];
+  @Input() dadosGrafico: Map[] = [];
   chartOptions: EChartsOption = {};
   private readonly colors = [
     '#5470C6',
@@ -72,8 +76,14 @@ export class GraficoEnaComponent implements OnChanges {
     // Get unique dates
     const todasDatas = new Set<string>();
     this.dadosGrafico.forEach((serie) => {
-      serie.dados.forEach((ponto: any) => {
-        todasDatas.add(ponto.data);
+      serie.data[0].valoresMapa.forEach((ponto: ValorMapa) => {
+        // const date = new Date(ponto.dataReferente);
+        // const formattedDate = `${date.getDate().toString().padStart(2, '0')}-${(
+        //   date.getMonth() + 1
+        // )
+        //   .toString()
+        //   .padStart(2, '0')}-${date.getFullYear().toString().slice(-2)}`;
+        todasDatas.add(ponto.dataReferente.toString());
       });
     });
     const datas = Array.from(todasDatas).sort();
@@ -122,14 +132,30 @@ export class GraficoEnaComponent implements OnChanges {
 
     // Create series with corresponding yAxisIndex and type based on mapType
     const series = this.dadosGrafico.map((serie, index) => ({
-      name: serie.nome,
+      name: serie.mapName,
       type:
         this.defaultTypeByMapType.get(serie.mapType?.toLowerCase() || '') ||
         'line',
       yAxisIndex: unidadeToIndex.get(serie.measuringUnit),
       data: datas.map((data) => {
-        const ponto = serie.dados.find((p: any) => p.data === data);
-        return ponto ? Number(ponto.valor) : null;
+        const ponto = serie.data.find((p: MapaContent) => {
+          if (p.valoresMapa && p.valoresMapa.length > 0) {
+            return p.valoresMapa.some(
+              (v: ValorMapa) =>
+                v.dataReferente && v.dataReferente.toString().includes(data)
+            );
+          }
+          return false;
+        });
+        if (ponto && ponto.valoresMapa && ponto.valoresMapa.length > 0) {
+          // Find the valor from valoresMapa that matches the date
+          const valorMapa = ponto.valoresMapa.find(
+            (v: ValorMapa) =>
+              v.dataReferente && v.dataReferente.toString().includes(data)
+          );
+          return valorMapa ? Number(valorMapa.valor) : null;
+        }
+        return null;
       }),
     }));
 
@@ -360,7 +386,7 @@ export class GraficoEnaComponent implements OnChanges {
       },
       legend: {
         type: 'scroll',
-        data: this.dadosGrafico.map((serie) => serie.nome),
+        data: this.dadosGrafico.map((serie) => serie.mapName),
         top: '30px',
         textStyle: {
           color: '#FFFFFF',

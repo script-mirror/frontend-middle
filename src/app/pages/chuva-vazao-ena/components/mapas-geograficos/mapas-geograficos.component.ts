@@ -21,7 +21,10 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
 import { Map as LeafletMap, Control } from 'leaflet';
-import { MapasService } from '../../../../services/ENA/mapas.service';
+import {
+  MapasService,
+  Map as MapaData,
+} from '../../../../services/ENA/mapas.service';
 import { DadoProcessado } from '../group-filter-mapas/group-filter-mapas.component';
 
 /**
@@ -55,34 +58,23 @@ interface RainfallMapConfig {
 }
 
 /**
- * Extended interface for DadoProcessado to include metadata fields
+ * Extended interface for SerieProcessada with additional properties
  */
-interface DadoProcessadoExtended extends DadoProcessado {
-  // Metadata fields that might be present
-  valorAgrupamento?: string;
-  region?: string;
-  id?: string;
-  name?: string;
-  local?: string;
-  valor: number; // Add the valor property that exists in DadoProcessado
-  data: string; // Add the data property that exists in DadoProcessado
-  metadados?: {
-    valorAgrupamento?: string;
-    region?: string;
-    id?: string;
-    name?: string;
-    local?: string;
-    [key: string]: any;
-  };
+interface SerieProcessadaExtended {
+  nome: string;
+  dados: DadoProcessado[];
+  valuesById?: Record<string, number>;
+  metadados?: any;
+  mapType: string;
+  unit?: string;
+  measuringUnit: string;
 }
 
 /**
- * Extended interface for SerieProcessada with metadata
+ * Extended interface for DadoProcessado with a valorAgrupamento property
  */
-interface SerieProcessadaExtended extends Omit<SerieProcessada, 'dados'> {
-  dados: DadoProcessadoExtended[];
-  metadados?: any;
-  data?: any[]; // Add data property to hold raw data array
+interface DadoProcessadoExtended extends DadoProcessado {
+  valorAgrupamento: string;
 }
 
 /**
@@ -104,7 +96,9 @@ interface SerieProcessadaExtended extends Omit<SerieProcessada, 'dados'> {
   styleUrl: './mapas-geograficos.component.css',
   providers: [provideEcharts()],
 })
-export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDestroy {
+export class MapasGeograficosComponent
+  implements OnChanges, AfterViewInit, OnDestroy
+{
   /**
    * Input data for generating the geographical map visualizations
    * Receives processed series data from parent component
@@ -117,10 +111,15 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   @Input() geoJSON: any = null;
 
   /**
+   * Input for map ID that can be used to request specific map data from backend
+   */
+  @Input() mapId: string = '';
+
+  /**
    * Array of map configurations for multiple maps display
    */
   mapConfigurations: MapConfiguration[] = [];
-  
+
   /**
    * Array of rainfall map configurations
    */
@@ -192,23 +191,19 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
    * Handles input changes and updates the map visualization
    */
   ngOnChanges(changes: SimpleChanges) {
-    console.log(
-      'MapasGeograficosComponent: Data received',
-      this.dadosGrafico?.length || 0,
-      'items'
-    );
+    console.log('MapasGeograficosComponent: Data changes detected');
 
-    if (changes['dadosGrafico'] || changes['geoJSON']) {
-      // First detect rainfall data
-      this.checkForRainfallData();
-      
-      // Then create standard map configurations for non-rainfall data
-      this.createStandardMapConfigurations();
-      
-      // Load GeoJSON data if rainfall data is available
-      if (this.hasRainfallData) {
-        this.loadGeoJSON();
-      }
+    // Priority: mapId first, then process existing data if available
+    if (changes['mapId'] && this.mapId) {
+      console.log(`Loading map data for ID: ${this.mapId}`);
+      this.loadMapDataById(this.mapId);
+    } else if (changes['dadosGrafico'] && this.dadosGrafico?.length > 0) {
+      console.log(
+        'Processing provided data:',
+        this.dadosGrafico.length,
+        'items'
+      );
+      this.processExistingData();
     }
   }
 
@@ -216,635 +211,764 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
    * Handle the component after view initialization
    */
   ngAfterViewInit(): void {
-    // If we already have data when the view initializes, process it
-    if (this.dadosGrafico && this.dadosGrafico.length > 0) {
-      setTimeout(() => {
-        this.checkForRainfallData();
-        this.createStandardMapConfigurations();
-        if (this.hasRainfallData) {
-          this.loadGeoJSON();
+    console.log('ngAfterViewInit called');
+
+    if (this.mapId) {
+      // If mapId is provided, load data from backend
+      console.log(`mapId provided: ${this.mapId}, loading data`);
+      setTimeout(() => this.loadMapDataById(this.mapId), 100);
+    } else if (this.dadosGrafico && this.dadosGrafico.length > 0) {
+      // Otherwise process any existing data
+      console.log('dadosGrafico provided, processing data');
+      setTimeout(() => this.processExistingData(), 100);
+    } else {
+      console.log('No data provided in ngAfterViewInit');
+    }
+
+    // Add a fallback checker for map elements
+    setTimeout(() => this.checkMapElements(), 1000);
+  }
+
+  /**
+   * Check if map elements exist in the DOM
+   */
+  private checkMapElements(): void {
+    if (this.hasRainfallData && this.rainfallMapConfigs.length > 0) {
+      console.log('Checking if map elements exist in DOM');
+
+      let allElementsExist = true;
+      this.rainfallMapConfigs.forEach((config) => {
+        const mapElementId = `leaflet-map-${config.id}`;
+        const mapElement = document.getElementById(mapElementId);
+
+        if (!mapElement) {
+          console.error(`Element with ID ${mapElementId} not found in DOM`);
+          allElementsExist = false;
+        } else {
+          console.log(`Element with ID ${mapElementId} exists in DOM`);
         }
-      }, 0);
+      });
+
+      if (!allElementsExist) {
+        console.log('Some map elements are missing, trying again...');
+        // Force DOM update and try again
+        setTimeout(() => this.initializeRainfallMaps(), 500);
+      }
     }
   }
-  
+
   /**
    * Cleanup when component is destroyed
    */
   ngOnDestroy(): void {
     // Destroy all Leaflet map instances
-    this.rainfallMapConfigs.forEach(config => {
+    this.rainfallMapConfigs.forEach((config) => {
       if (config.mapInstance) {
         config.mapInstance.remove();
       }
     });
     this.rainfallMapConfigs = [];
   }
-  
+
   /**
-   * Load GeoJSON data from API service
+   * Load map data by ID using the existing service pattern
    */
-  private async loadGeoJSON() {
-    try {
-      console.log('Loading GeoJSON data for maps...');
-      
-      // Load subbacias GeoJSON
-      this.mapasService.getGeoJSONData('subbacias').subscribe(
-        (subbaciasData) => {
-          this.geoJSONData.subbacias = subbaciasData.geoJson;
-          console.log('Subbacias GeoJSON loaded successfully');
-          this.inspectGeoJSON(this.geoJSONData.subbacias);
-          this.updateRainfallMapsWithGeoJSON();
-        },
-        (error) => {
-          console.error('Error loading subbacias GeoJSON:', error);
-          // Try to load brazil-basins even if subbacias fails
-          if (!this.geoJSONData.bacias) {
-            this.loadBrazilBasinsGeoJSON();
-          }
-        }
-      );
-      
-      this.loadBrazilBasinsGeoJSON();
-    } catch (error) {
-      console.error('Error in loadGeoJSON:', error);
-    }
-  }
-  
-  /**
-   * Load Brazil basins GeoJSON data
-   */
-  private loadBrazilBasinsGeoJSON() {
-    this.mapasService.getGeoJSONData('brazil-basins').subscribe(
-      (bacinsData) => {
-        this.geoJSONData.bacias = bacinsData.geoJson;
-        console.log('Bacias GeoJSON loaded successfully');
-        this.inspectGeoJSON(this.geoJSONData.bacias);
-        this.updateRainfallMapsWithGeoJSON();
+  private loadMapDataById(mapId: string): void {
+    this.isLoading = true;
+    console.log(`Requesting map data for ID: ${mapId}`);
+
+    this.mapasService.getSelectedMapValues(mapId).subscribe(
+      (mapData: MapaData) => {
+        console.log('Map data received:', mapData);
+
+        // Run detailed structure analysis to help debug
+        this.analyzeMapDataStructure(mapData);
+
+        // Create a synthetic SerieProcessadaExtended object to use with rendering logic
+        const serieProcessada: SerieProcessadaExtended = {
+          nome: mapData.mapName,
+          mapType: mapData.mapType.toLowerCase(), // Ensure lowercase for consistent comparison
+          measuringUnit: mapData.measuringUnit || 'mm',
+          dados: this.extractDadosFromMap(mapData),
+        };
+
+        // Check if this is rainfall data
+        this.hasRainfallData =
+          serieProcessada.mapType === 'chuva' ||
+          serieProcessada.nome.toLowerCase().includes('chuva') ||
+          serieProcessada.nome.toLowerCase().includes('precip');
+
+        console.log(
+          `Data identified as ${
+            this.hasRainfallData ? 'rainfall' : 'standard'
+          } data`
+        );
+        console.log(
+          `Extracted ${serieProcessada.dados.length} data points from map`
+        );
+
+        // Update dadosGrafico to trigger rendering
+        this.dadosGrafico = [serieProcessada];
+
+        // Give the DOM time to update with the new hasRainfallData value
+        setTimeout(() => {
+          // Now process the data after DOM has had time to update
+          this.processExistingData();
+          this.isLoading = false;
+        }, 100);
       },
-      (error) => {
-        console.error('Error loading brazil-basins GeoJSON:', error);
+      (error: any) => {
+        console.error('Error loading map data:', error);
+        this.isLoading = false;
       }
     );
   }
 
   /**
-   * Update rainfall maps after GeoJSON data is loaded
+   * Extract structured data from Map object
    */
-  private updateRainfallMapsWithGeoJSON() {
-    // Only proceed if we have at least one GeoJSON dataset loaded
-    if (!this.geoJSONData.subbacias && !this.geoJSONData.bacias) {
-      console.warn('No GeoJSON datasets have been loaded yet');
-      return;
+  private extractDadosFromMap(mapData: MapaData): DadoProcessadoExtended[] {
+    const dados: DadoProcessadoExtended[] = [];
+
+    console.log('Extracting data from map:', mapData.mapName);
+    console.log('Map data content items:', mapData.data?.length || 0);
+
+    if (!mapData.data || mapData.data.length === 0) {
+      console.warn('No data to extract from map');
+      return dados;
     }
-    
-    console.log('Updating rainfall maps with GeoJSON data');
-    
-    // Initialize maps if they haven't been created yet
-    if (!this.rainfallMapConfigs || this.rainfallMapConfigs.length === 0) {
-      console.warn('No rainfall map configurations available');
-      this.checkForRainfallData(); // Try to recreate configurations
-      if (this.rainfallMapConfigs.length === 0) {
+
+    // For each data item in the map
+    mapData.data?.forEach((dataContent, index) => {
+      console.log(
+        `Processing data content #${index}, agrupamento: ${dataContent.agrupamento}`
+      );
+
+      if (!dataContent.valoresMapa || dataContent.valoresMapa.length === 0) {
+        console.warn(`Data content #${index} has no valoresMapa or it's empty`);
         return;
       }
-    }
-    
-    if (this.rainfallMapConfigs.some(config => !config.mapInstance)) {
-      console.log('Initializing rainfall maps');
-      this.initializeRainfallMaps();
-    } else {
-      console.log('Updating existing rainfall maps with GeoJSON data');
-      // Update the existing maps with the GeoJSON data
-      this.rainfallMapConfigs.forEach(config => {
-        this.renderRainfallLayer(config);
+
+      console.log(`ValoresMapa entries:`, dataContent.valoresMapa.length);
+
+      // Group by date to get the latest data for each location
+      const byDate = new Map<string, Map<string, number>>();
+
+      dataContent.valoresMapa.forEach((valorMapa) => {
+        if (!valorMapa.dataReferente) {
+          console.warn('valorMapa missing dataReferente:', valorMapa);
+          return;
+        }
+
+        if (!valorMapa.valorAgrupamento) {
+          console.warn('valorMapa missing valorAgrupamento:', valorMapa);
+          return;
+        }
+
+        try {
+          const dateStr = new Date(valorMapa.dataReferente)
+            .toISOString()
+            .split('T')[0];
+
+          if (!byDate.has(dateStr)) {
+            byDate.set(dateStr, new Map<string, number>());
+          }
+
+          const locationValues = byDate.get(dateStr)!;
+          locationValues.set(valorMapa.valorAgrupamento, valorMapa.valor);
+        } catch (error) {
+          console.error('Error processing valorMapa:', error, valorMapa);
+        }
       });
+
+      // Sort dates to get the latest data
+      const sortedDates = Array.from(byDate.keys()).sort(
+        (a, b) => new Date(b).getTime() - new Date(a).getTime()
+      );
+
+      console.log('Available dates:', sortedDates);
+
+      // For the most recent date, create data points
+      if (sortedDates.length > 0) {
+        const latestDate = sortedDates[0];
+        console.log(`Using latest date: ${latestDate}`);
+
+        const locationValues = byDate.get(latestDate)!;
+        console.log(
+          `Found ${locationValues.size} unique locations for latest date`
+        );
+
+        // For each location, create a data point
+        locationValues.forEach((value, location) => {
+          // Skip missing or invalid locations
+          if (!location) {
+            console.warn('Skipping entry with missing location');
+            return;
+          }
+
+          dados.push({
+            data: latestDate,
+            valor: value || 0, // Ensure we don't have null values
+            valorAgrupamento: location,
+          });
+        });
+      } else {
+        console.warn(
+          'No dates found for data content:',
+          dataContent.agrupamento
+        );
+      }
+    });
+
+    console.log(`Extracted ${dados.length} data points from map`);
+
+    // Log a sample of the extracted data
+    if (dados.length > 0) {
+      const sample = dados.slice(0, 5);
+      console.log('Sample extracted data:', JSON.stringify(sample));
+    }
+
+    return dados;
+  }
+
+  /**
+   * Process existing data provided through input
+   */
+  private processExistingData(): void {
+    console.log('Processing existing data:', this.dadosGrafico.length, 'items');
+
+    // Determine what type of data we have and create appropriate maps
+    const rainfallSeries = this.dadosGrafico.filter(
+      (serie) =>
+        (serie.mapType && serie.mapType.toLowerCase() === 'chuva') ||
+        (serie.nome &&
+          (serie.nome.toLowerCase().includes('chuva') ||
+            serie.nome.toLowerCase().includes('precip')))
+    );
+
+    // Important: Set component property directly
+    this.hasRainfallData = rainfallSeries.length > 0;
+    console.log(
+      `hasRainfallData set to: ${this.hasRainfallData} with ${rainfallSeries.length} series`
+    );
+
+    if (this.hasRainfallData) {
+      console.log('Rainfall data found:', rainfallSeries.length, 'series');
+      console.log('Sample rainfall series name:', rainfallSeries[0]?.nome);
+
+      // Create rainfall map configs
+      this.rainfallMapConfigs = rainfallSeries.map((serie) => ({
+        id: this.generateUniqueId(),
+        name: serie.nome,
+        measuringUnit: serie.measuringUnit || 'mm',
+        layers: [],
+      }));
+
+      console.log(
+        'Created',
+        this.rainfallMapConfigs.length,
+        'map configs with IDs:',
+        this.rainfallMapConfigs.map((config) => config.id).join(', ')
+      );
+
+      // Load GeoJSON data
+      this.loadGeoJSONData('subbacias');
+    } else {
+      console.log('Setting up standard maps from input data');
+      // Create standard map configurations
+      this.createStandardMapConfigurations();
     }
   }
-  
+
   /**
-   * Render the rainfall data on a specific Leaflet map
+   * Load GeoJSON data using the existing service
+   */
+  private loadGeoJSONData(name: string): void {
+    console.log(`Loading GeoJSON data for ${name}...`);
+
+    this.mapasService.getGeoJSONData(name).subscribe(
+      (data) => {
+        console.log(`GeoJSON data for ${name} loaded successfully`);
+
+        if (!data || !data.geoJson) {
+          console.error(
+            `GeoJSON data for ${name} is null or missing geoJson property`
+          );
+
+          // Try fallback if primary data is missing
+          if (name === 'subbacias') {
+            console.log('Trying fallback to brazil-basins');
+            this.loadGeoJSONData('brazil-basins');
+          }
+          return;
+        }
+
+        if (name === 'subbacias') {
+          this.geoJSONData.subbacias = data.geoJson;
+
+          // Log GeoJSON structure for debugging
+          if (data.geoJson.features) {
+            console.log(
+              `Loaded ${data.geoJson.features.length} features for ${name}`
+            );
+            if (data.geoJson.features.length > 0) {
+              const sampleFeature = data.geoJson.features[0];
+              console.log(
+                'Sample feature properties:',
+                JSON.stringify(sampleFeature.properties)
+              );
+            }
+          }
+        } else if (name === 'brazil-basins') {
+          this.geoJSONData.bacias = data.geoJson;
+
+          // Log GeoJSON structure for debugging
+          if (data.geoJson.features) {
+            console.log(
+              `Loaded ${data.geoJson.features.length} features for ${name}`
+            );
+            if (data.geoJson.features.length > 0) {
+              const sampleFeature = data.geoJson.features[0];
+              console.log(
+                'Sample feature properties:',
+                JSON.stringify(sampleFeature.properties)
+              );
+            }
+          }
+        }
+
+        // Initialize maps after GeoJSON is loaded - with a delay to ensure DOM is ready
+        console.log('Scheduling map initialization after GeoJSON load');
+        setTimeout(() => {
+          this.initializeRainfallMaps();
+        }, 500); // Increased delay for more reliable DOM loading
+      },
+      (error: any) => {
+        console.error(`Error loading ${name} GeoJSON:`, error);
+
+        // Try to load bacias if subbacias fails
+        if (name === 'subbacias') {
+          console.log('Trying fallback to brazil-basins due to error');
+          this.loadGeoJSONData('brazil-basins');
+        } else {
+          // Both subbacias and brazil-basins failed, create empty GeoJSON to avoid further errors
+          console.warn(
+            'All GeoJSON loading attempts failed, creating empty GeoJSON'
+          );
+          this.geoJSONData.bacias = {
+            type: 'FeatureCollection',
+            features: [],
+          };
+
+          // Still try to initialize maps with empty data
+          setTimeout(() => {
+            this.initializeRainfallMaps();
+          }, 500);
+        }
+      }
+    );
+  }
+
+  /**
+   * Initialize Leaflet maps for rainfall data
+   */
+  private initializeRainfallMaps(): void {
+    console.log('Initializing Leaflet maps for rainfall data');
+
+    if (!this.hasRainfallData || this.rainfallMapConfigs.length === 0) {
+      console.warn('No rainfall data available or configurations missing');
+      return;
+    }
+
+    // Use a longer timeout to ensure the DOM is fully rendered
+    setTimeout(() => {
+      console.log(
+        `Attempting to initialize ${this.rainfallMapConfigs.length} rainfall maps`
+      );
+
+      // For each rainfall map configuration, create a Leaflet map
+      this.rainfallMapConfigs.forEach((config, index) => {
+        // Get the container element for this map
+        const mapElementId = `leaflet-map-${config.id}`;
+        console.log(`Looking for map element with ID: ${mapElementId}`);
+
+        // Find element in DOM
+        const mapElement = document.getElementById(mapElementId);
+
+        if (!mapElement) {
+          console.error(
+            'Map element not found for',
+            config.name,
+            'with ID',
+            mapElementId,
+            '- DOM may not be ready yet'
+          );
+
+          // Try again with a longer delay
+          setTimeout(() => this.initializeSingleMap(config, mapElementId), 500);
+          return;
+        }
+
+        this.initializeSingleMap(config, mapElementId);
+      });
+    }, 300); // Increased initial delay
+  }
+
+  /**
+   * Initialize a single Leaflet map
+   */
+  private initializeSingleMap(
+    config: RainfallMapConfig,
+    mapElementId: string
+  ): void {
+    const mapElement = document.getElementById(mapElementId);
+
+    if (!mapElement) {
+      console.error(`Still cannot find map element with ID: ${mapElementId}`);
+      return;
+    }
+
+    console.log(
+      `Found element for ${config.name}, initializing Leaflet map now`
+    );
+
+    try {
+      // Set dimensions
+      mapElement.style.height = '300px';
+      mapElement.style.width = '100%';
+
+      // Create the map instance
+      const leafletMap = L.map(mapElement, {
+        center: [-15.77972, -47.92972], // Center on Brazil
+        zoom: 4,
+        minZoom: 3,
+        maxZoom: 10,
+      });
+
+      leafletMap.invalidateSize();
+      config.mapInstance = leafletMap;
+
+      // Add base tile layer
+      const osmLayer = L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          zIndex: 10,
+        }
+      ).addTo(leafletMap);
+
+      config.layers.push(osmLayer);
+
+      // Add rainfall data layer
+      this.renderRainfallLayer(config);
+
+      // Force map redraw after a delay
+      setTimeout(() => {
+        if (leafletMap) {
+          leafletMap.invalidateSize();
+        }
+      }, 500);
+    } catch (error) {
+      console.error(`Error initializing map for ${config.name}:`, error);
+    }
+  }
+
+  /**
+   * Render rainfall data on a Leaflet map
    */
   private renderRainfallLayer(config: RainfallMapConfig): void {
     if (!config.mapInstance) {
       console.error('Cannot render rainfall layer - map instance is null');
       return;
     }
-    
-    if (!this.geoJSONData.subbacias && !this.geoJSONData.bacias) {
+
+    // Get GeoJSON data
+    const geoJsonToUse = this.geoJSONData.subbacias || this.geoJSONData.bacias;
+    if (!geoJsonToUse) {
       console.error('Cannot render rainfall layer - no GeoJSON data available');
       return;
     }
-    
-    console.log(`Rendering rainfall layer for "${config.name}"`);
-    
-    // Clear existing layers
-    config.layers.forEach(layer => {
-      if (layer instanceof L.Layer && config.mapInstance) {
-        config.mapInstance.removeLayer(layer);
-      }
-    });
-    config.layers = [];
-    
-    // Add base tile layer again to ensure it's there
-    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      zIndex: 10
-    }).addTo(config.mapInstance);
-    
-    config.layers.push(osmLayer);
-    
+
     // Find the corresponding rainfall series
-    const rainfallSeries = this.dadosGrafico.find(serie => serie.nome === config.name);
+    const rainfallSeries = this.dadosGrafico.find(
+      (serie) => serie.nome === config.name
+    );
     if (!rainfallSeries) {
       console.error('Cannot find rainfall series for', config.name);
       return;
     }
-    
-    // Find agrupamento type from the original data
-    let agrupamentoType = 'subbacia'; // Default
-    
-    // Try to extract the agrupamento from the series data if available
-    if (rainfallSeries.data && Array.isArray(rainfallSeries.data)) {
-      for (const dataItem of rainfallSeries.data) {
-        if (dataItem.agrupamento) {
-          agrupamentoType = dataItem.agrupamento.toLowerCase();
-          console.log(`Found agrupamento type "${agrupamentoType}" for map ${config.name}`);
-          break;
-        }
+
+    // Extract rainfall values from the series data
+    const rainfallValues: Record<string, number> = {};
+
+    rainfallSeries.dados.forEach((dado) => {
+      // Check if dados has a valorAgrupamento property (from our extraction)
+      const dadoExtended = dado as DadoProcessadoExtended;
+      if (dadoExtended.valorAgrupamento) {
+        rainfallValues[dadoExtended.valorAgrupamento] = dado.valor;
       }
-    } else {
-      // Fallback to extracting from name
-      agrupamentoType = this.getAgrupamentoFromMapName(config.name);
-      console.log(`Using agrupamento type "${agrupamentoType}" based on map name`);
-    }
-    
-    // Determine the appropriate GeoJSON data to use
-    const geoJsonToUse = agrupamentoType === 'subbacia' || agrupamentoType.includes('sub')
-      ? this.geoJSONData.subbacias 
-      : this.geoJSONData.bacias;
-      
-    if (!geoJsonToUse) {
-      console.error(`No GeoJSON data available for agrupamento "${agrupamentoType}"`);
-      return;
-    }
-    
-    console.log(`Using GeoJSON data for "${agrupamentoType}"`);
-    
-    // Extract the latest rainfall values for each location
-    const rainfallValues = this.extractRainfallValues(rainfallSeries);
-    
-    // Create choropleth layer with improved property matching
+    });
+
+    // Create choropleth layer
     const rainfallLayer = L.geoJSON(geoJsonToUse, {
       style: (feature) => {
         if (!feature || !feature.properties) {
-          return {
-            fillColor: this.getRainfallColor(0),
-            weight: 1,
-            opacity: 1,
-            color: 'white',
-            fillOpacity: 0.7
-          };
+          return this.getDefaultStyle(0);
         }
-        
-        // Try multiple property fields to find a match
-        let value = 0;
-        let matchFound = false;
-        
-        // Properties to try in order of preference
-        const propertiesToTry = [
-          'id', 'ID', 'code', 'CODE', 'cod', 'COD', 
-          'name', 'NAME', 'nome', 'NOME'
-        ];
-        
-        // Try to match using each property
-        for (const prop of propertiesToTry) {
-          if (feature.properties[prop] && rainfallValues[feature.properties[prop]]) {
-            value = rainfallValues[feature.properties[prop]];
-            matchFound = true;
-            break;
-          }
-        }
-        
-        // If no match, try case-insensitive matching for valorAgrupamento
-        if (!matchFound) {
-          const featureId = (feature.properties.id || feature.properties.name || '').toString();
-          
-          // Try direct match first
-          if (rainfallValues[featureId]) {
-            value = rainfallValues[featureId];
-          } else {
-            // Try case-insensitive match if direct match fails
-            const lowerCaseId = featureId.toLowerCase();
-            const valueKey = Object.keys(rainfallValues).find(
-              key => key.toLowerCase() === lowerCaseId
-            );
-            
-            if (valueKey) {
-              value = rainfallValues[valueKey];
-            }
-          }
-        }
-        
-        return {
-          fillColor: this.getRainfallColor(value),
-          weight: 1,
-          opacity: 1,
-          color: 'white',
-          fillOpacity: 0.7
-        };
+
+        // Get feature ID
+        const featureId = feature.properties.id || '';
+        const value = this.findMatchingValue(
+          feature.properties,
+          rainfallValues
+        );
+
+        return this.getDefaultStyle(value);
       },
       onEachFeature: (feature, layer) => {
-        if (!feature || !feature.properties) {
-          return;
-        }
-        
+        if (!feature || !feature.properties) return;
+
         const featureId = feature.properties.id || '';
         const featureName = feature.properties.name || featureId;
-        
-        // Try to match with rainfall values using same logic as for styles
-        let value = 0;
-        let matchFound = false;
-        
-        // Properties to try in order of preference
-        const propertiesToTry = [
-          'id', 'ID', 'code', 'CODE', 'cod', 'COD', 
-          'name', 'NAME', 'nome', 'NOME'
-        ];
-        
-        // Try to match using each property
-        for (const prop of propertiesToTry) {
-          if (feature.properties[prop] && rainfallValues[feature.properties[prop]]) {
-            value = rainfallValues[feature.properties[prop]];
-            matchFound = true;
-            break;
-          }
-        }
-        
-        // If no match, try case-insensitive matching
-        if (!matchFound) {
-          const featureIdStr = String(featureId);
-          
-          // Try direct match first
-          if (rainfallValues[featureIdStr]) {
-            value = rainfallValues[featureIdStr];
-          } else {
-            // Try case-insensitive match
-            const lowerCaseId = featureIdStr.toLowerCase();
-            const valueKey = Object.keys(rainfallValues).find(
-              key => key.toLowerCase() === lowerCaseId
-            );
-            
-            if (valueKey) {
-              value = rainfallValues[valueKey];
-            }
-          }
-        }
-        
+        const value = this.findMatchingValue(
+          feature.properties,
+          rainfallValues
+        );
+
         layer.bindPopup(`
           <strong>${featureName}</strong><br>
-          Precipitação: ${value.toFixed(2)} ${config.measuringUnit}
+          ${config.name}: ${value.toFixed(2)} ${config.measuringUnit}
         `);
-      }
+      },
     });
-    
+
     // Add to map
     rainfallLayer.addTo(config.mapInstance);
     config.layers.push(rainfallLayer);
-    
+
     // Add legend
     this.addRainfallLegend(config);
-    
-    // Fit bounds to the layer with a slight delay to ensure rendering
+
+    // Fit bounds to the layer
     setTimeout(() => {
-      try {
-        if (rainfallLayer.getBounds) {
+      if (rainfallLayer.getBounds && config.mapInstance) {
+        try {
           const bounds = rainfallLayer.getBounds();
-          // Check if bounds are valid before fitting
           if (bounds.isValid()) {
-            config.mapInstance?.fitBounds(bounds);
+            config.mapInstance.fitBounds(bounds);
           } else {
-            // Default to a view of Brazil if bounds are invalid
-            config.mapInstance?.setView([-15.77972, -47.92972], 4);
+            config.mapInstance.setView([-15.77972, -47.92972], 4);
           }
-        } else {
-          console.warn('Cannot fit bounds - layer has no getBounds method');
-          // Default to a view of Brazil
-          config.mapInstance?.setView([-15.77972, -47.92972], 4);
+        } catch (e) {
+          console.error('Error fitting bounds:', e);
+          config.mapInstance.setView([-15.77972, -47.92972], 4);
         }
-        // Force map redraw
-        config.mapInstance?.invalidateSize();
-      } catch (e) {
-        console.error('Error fitting bounds:', e);
-        // Default to a view of Brazil in case of error
-        config.mapInstance?.setView([-15.77972, -47.92972], 4);
       }
     }, 300);
-    
-    console.log(`Rainfall layer rendered for "${config.name}"`);
   }
 
   /**
-   * Get the agrupamento (grouping type) from the map name
+   * Helper method to find matching value between GeoJSON feature properties and rainfall data
    */
-  private getAgrupamentoFromMapName(mapName: string): string {
-    const mapNameLower = mapName.toLowerCase();
-    
-    // Check if the map name contains subbacia or bacia
-    if (mapNameLower.includes('subbacia') || mapNameLower.includes('sub-bacia')) {
-      return 'subbacia';
-    } else if (mapNameLower.includes('bacia')) {
-      return 'bacia';
-    } else if (mapNameLower.includes('submercado')) {
-      return 'submercado';
-    } else if (mapNameLower.includes('ree')) {
-      return 'ree';
+  private findMatchingValue(
+    properties: GeoJSONProperties,
+    rainfallValues: Record<string, number>
+  ): number {
+    if (
+      !properties ||
+      !rainfallValues ||
+      Object.keys(rainfallValues).length === 0
+    ) {
+      return 0;
     }
-    
-    // Look for any other clues in the name
-    if (mapNameLower.includes('grande') || 
-        mapNameLower.includes('parana') || 
-        mapNameLower.includes('tiete') || 
-        mapNameLower.includes('paraguai')) {
-      return 'bacia';
-    }
-    
-    if (mapNameLower.includes('se') || 
-        mapNameLower.includes('s') || 
-        mapNameLower.includes('ne') || 
-        mapNameLower.includes('n')) {
-      return 'submercado';
-    }
-    
-    // Default to subbacia as it's the most detailed
-    return 'subbacia';
-  }
-  
-  /**
-   * Extract rainfall values from series data, accessing both direct properties and metadata
-   */
-  private extractRainfallValues(series: SerieProcessadaExtended): Record<string, number> {
-    const values: Record<string, number> = {};
-    
-    if (!series.dados || series.dados.length === 0) {
-      console.warn('No data points in series:', series.nome);
-      return values;
-    }
-    
-    // Sort data by date (most recent first)
-    const sortedData = [...series.dados].sort((a, b) => 
-      new Date(b.data).getTime() - new Date(a.data).getTime()
-    );
-    
-    // Get the most recent date's data
-    const mostRecentDate = new Date(sortedData[0].data);
-    console.log(`Most recent date for "${series.nome}": ${mostRecentDate.toISOString()}`);
-    
-    // Find the original series data to access the valoresMapa array
-    const originalSeries = this.dadosGrafico.find(s => s.nome === series.nome);
-    if (!originalSeries || !originalSeries.dados) {
-      console.warn(`Could not find original series data for ${series.nome}`);
-      return values;
-    }
-    
-    // Look for data structure that contains valoresMapa
-    let valoresMapaFound = false;
-    
-    // Access the series data directly from the original input data structure
-    if (originalSeries.data && Array.isArray(originalSeries.data)) {
-      // Try to find valoresMapa in the data structure
-      originalSeries.data.forEach((dataItem: any) => {
-        if (dataItem.agrupamento && dataItem.valoresMapa && Array.isArray(dataItem.valoresMapa)) {
-          console.log(`Found valoresMapa for agrupamento "${dataItem.agrupamento}" in series ${series.nome}`);
-          
-          // Filter to find values for most recent date
-          const mostRecentValues = dataItem.valoresMapa.filter((valor: any) => {
-            const valorDate = new Date(valor.dataReferente);
-            // Allow for small time differences (same day)
-            return valorDate.toDateString() === mostRecentDate.toDateString();
-          });
-          
-          console.log(`Found ${mostRecentValues.length} values for date ${mostRecentDate.toDateString()}`);
-          
-          // Map location IDs to values
-          mostRecentValues.forEach((valor: any) => {
-            if (valor.valorAgrupamento && valor.valor !== undefined) {
-              values[valor.valorAgrupamento] = valor.valor;
-              valoresMapaFound = true;
-            }
-          });
-        }
-      });
-    }
-    
-    // If we couldn't find valoresMapa in the expected structure,
-    // try to use the dados field as a fallback
-    if (!valoresMapaFound) {
-      console.log('Falling back to dados field for rainfall values');
-      
-      // Filter to get most recent date's data
-      const mostRecentData = sortedData.filter(d => 
-        new Date(d.data).toDateString() === mostRecentDate.toDateString()
-      );
-      
-      // Process the most recent data
-      mostRecentData.forEach((dataPoint: any) => {
-        // Try to find a location identifier in the data point
-        let locationId = null;
-        
-        // Check if there's a "valorAgrupamento" property directly on the data point
-        if (dataPoint.valorAgrupamento) {
-          locationId = dataPoint.valorAgrupamento;
-        } 
-        // Or check if there's a metadados object with valorAgrupamento
-        else if (dataPoint.metadados && dataPoint.metadados.valorAgrupamento) {
-          locationId = dataPoint.metadados.valorAgrupamento;
-        }
-        // If there are region/id properties, try those as fallbacks
-        else if (dataPoint.region || dataPoint.id || dataPoint.name || dataPoint.local) {
-          locationId = dataPoint.region || dataPoint.id || dataPoint.name || dataPoint.local;
-        }
-        
-        if (locationId && dataPoint.valor !== undefined) {
-          values[locationId] = dataPoint.valor;
-        }
-      });
-    }
-    
-    // Log how many mapping values we found
-    const valueCount = Object.keys(values).length;
-    console.log(`Extracted ${valueCount} rainfall values for ${series.nome}`);
-    if (valueCount > 0) {
-      // Log a sample of the values to help with debugging
-      const sampleKeys = Object.keys(values).slice(0, 5);
-      console.log('Sample values:', sampleKeys.map(key => `${key}: ${values[key]}`));
-    }
-    
-    return values;
-  }
 
-  /**
-   * Logs information about GeoJSON structure to help with debugging
-   * @param geoJson The GeoJSON object to inspect
-   */
-  private inspectGeoJSON(geoJson: any): void {
-    try {
-      if (!geoJson) {
-        console.warn('GeoJSON is null or undefined');
-        return;
+    // Properties to try matching in order of preference
+    const propertiesToTry = [
+      'id',
+      'ID',
+      'code',
+      'CODE',
+      'cod',
+      'COD',
+      'name',
+      'NAME',
+      'nome',
+      'NOME',
+      'subbacia',
+      'SUBBACIA',
+      'bacia',
+      'BACIA',
+      'região',
+      'REGIÃO',
+      'regiao',
+      'REGIAO',
+      'uf',
+      'UF',
+      'state',
+      'STATE',
+    ];
+
+    // For debugging
+    const propertyValues: Record<string, any> = {};
+    propertiesToTry.forEach((prop) => {
+      if (properties[prop] !== undefined) {
+        propertyValues[prop] = properties[prop];
       }
-      
-      console.log('GeoJSON type:', geoJson.type);
-      
-      if (geoJson.features) {
-        console.log('Number of features:', geoJson.features.length);
-        
-        if (geoJson.features.length > 0) {
-          const sample = geoJson.features[0];
-          console.log('Sample feature:', {
-            type: sample.type,
-            id: sample.id,
-            properties: sample.properties,
-            geometry_type: sample.geometry?.type
-          });
-          
-          // Count property keys across all features
-          const propertyKeys = new Set<string>();
-          geoJson.features.forEach((feature: any) => {
-            if (feature.properties) {
-              Object.keys(feature.properties).forEach(key => propertyKeys.add(key));
-            }
-          });
-          
-          console.log('All property keys:', Array.from(propertyKeys));
-        }
-      } else {
-        console.warn('GeoJSON missing features array');
-      }
-    } catch (error) {
-      console.error('Error inspecting GeoJSON:', error);
-    }
-  }
-
-  /**
-   * Check for rainfall data and prepare Leaflet map configurations
-   */
-  private checkForRainfallData(): void {
-    // Filter series to find rainfall data
-    const rainfallSeries = this.dadosGrafico.filter(serie => 
-      // Check mapType property first if available
-      (serie.mapType && serie.mapType.toLowerCase() === 'chuva') || 
-      // Or check data.agrupamento if available
-      (serie.data && Array.isArray(serie.data) && 
-        serie.data.some(item => item && item.agrupamento)) ||
-      // Otherwise fall back to name-based detection
-      (serie.nome && (
-        serie.nome.toLowerCase().includes('chuva') || 
-        serie.nome.toLowerCase().includes('precip')
-      ))
-    );
-    
-    this.hasRainfallData = rainfallSeries.length > 0;
-    
-    if (this.hasRainfallData) {
-      console.log('Rainfall data found:', rainfallSeries.length, 'series');
-      
-      // Create a map config for each rainfall series
-      this.rainfallMapConfigs = rainfallSeries.map(serie => ({
-        id: this.generateUniqueId(),
-        name: serie.nome,
-        measuringUnit: serie.measuringUnit || 'mm',
-        layers: []
-      }));
-      
-      // Log the configs to help with debugging
-      console.log('Created rainfall map configs:', 
-        this.rainfallMapConfigs.map(c => ({ id: c.id, name: c.name }))
-      );
-    } else {
-      console.log('No rainfall data available for Leaflet visualization');
-      this.rainfallMapConfigs = [];
-    }
-  }
-
-  /**
-   * Initialize Leaflet maps for all rainfall data series
-   */
-  private initializeRainfallMaps(): void {
-    console.log('Initializing Leaflet maps for rainfall data');
-    
-    // For each rainfall map configuration, create a Leaflet map
-    this.rainfallMapConfigs.forEach((config, index) => {
-      // Get the container element for this map
-      const mapElementId = `leaflet-map-${config.id}`;
-      
-      // Use setTimeout to ensure DOM is ready
-      setTimeout(() => {
-        const mapElement = document.getElementById(mapElementId);
-        
-        if (!mapElement) {
-          console.error('Map element not found for', config.name, 'with ID', mapElementId);
-          return;
-        }
-        
-        console.log(`Creating Leaflet map for ${config.name} in element ${mapElementId}`);
-        
-        // Explicitly set dimensions to ensure the map renders properly
-        mapElement.style.height = '300px'; // Increased from 250px
-        mapElement.style.width = '100%';
-        
-        // Create the map instance with explicit invalidateSize call
-        const leafletMap = L.map(mapElement, {
-          center: [-15.77972, -47.92972], // Center on Brazil
-          zoom: 4,
-          minZoom: 3,
-          maxZoom: 10,
-          attributionControl: true,
-          zoomControl: true,
-        });
-        
-        // Call invalidateSize after creation to ensure proper rendering
-        setTimeout(() => {
-          leafletMap.invalidateSize();
-        }, 100);
-        
-        config.mapInstance = leafletMap;
-        
-        // Add base tile layer with higher z-index to ensure visibility
-        const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-          className: 'map-tiles', // Add class to target with CSS if needed
-          zIndex: 10 // Higher z-index to ensure visibility
-        }).addTo(leafletMap);
-        
-        config.layers.push(osmLayer);
-        
-        // Add GeoJSON data if available
-        if (this.geoJSONData.subbacias || this.geoJSONData.bacias) {
-          this.renderRainfallLayer(config);
-        }
-        
-        // Invalidate size again after a delay to ensure map renders correctly
-        setTimeout(() => {
-          leafletMap.invalidateSize();
-        }, 500);
-        
-        // Add debug message to help track size issues
-        const containerSize = {
-          width: mapElement.clientWidth,
-          height: mapElement.clientHeight,
-          offsetWidth: mapElement.offsetWidth,
-          offsetHeight: mapElement.offsetHeight,
-        };
-        
-        console.log(`Map container size for ${config.name}:`, containerSize);
-        
-        // Force another redraw after everything is settled
-        setTimeout(() => {
-          leafletMap.invalidateSize();
-        }, 1000);
-        
-      }, 100 * (index + 1)); // Stagger initialization to prevent resource contention
     });
+
+    console.log(
+      'Trying to match feature with properties:',
+      JSON.stringify(propertyValues)
+    );
+
+    // Log available rainfall keys for comparison
+    const rainfallKeysSample = Object.keys(rainfallValues).slice(0, 5);
+    console.log('Sample rainfall keys to match against:', rainfallKeysSample);
+
+    // Strategy 1: Direct property match
+    for (const prop of propertiesToTry) {
+      if (
+        properties[prop] !== undefined &&
+        rainfallValues[properties[prop]] !== undefined
+      ) {
+        console.log(`Direct match found for ${prop}=${properties[prop]}`);
+        return rainfallValues[properties[prop]];
+      }
+    }
+
+    // Strategy 2: Case-insensitive match
+    for (const prop of propertiesToTry) {
+      if (properties[prop] !== undefined) {
+        const featureIdStr = String(properties[prop]).toLowerCase();
+        const valueKey = Object.keys(rainfallValues).find(
+          (key) => key.toLowerCase() === featureIdStr
+        );
+
+        if (valueKey) {
+          console.log(
+            `Case-insensitive match found for ${prop}=${properties[prop]} with key ${valueKey}`
+          );
+          return rainfallValues[valueKey];
+        }
+      }
+    }
+
+    // Strategy 3: Partial match checking if one contains the other
+    for (const prop of propertiesToTry) {
+      if (properties[prop] !== undefined) {
+        const featureIdStr = String(properties[prop]).toLowerCase();
+
+        // Try to find a key that contains this property or vice versa
+        for (const key of Object.keys(rainfallValues)) {
+          const keyLower = key.toLowerCase();
+          if (
+            keyLower.includes(featureIdStr) ||
+            featureIdStr.includes(keyLower)
+          ) {
+            console.log(
+              `Partial match found: "${featureIdStr}" matches with "${keyLower}"`
+            );
+            return rainfallValues[key];
+          }
+        }
+      }
+    }
+
+    // Strategy 4: Normalized string comparison (remove accents, spaces, special chars)
+    for (const prop of propertiesToTry) {
+      if (properties[prop] !== undefined) {
+        const normalizedFeatureId = this.normalizeString(
+          String(properties[prop])
+        );
+
+        for (const key of Object.keys(rainfallValues)) {
+          const normalizedKey = this.normalizeString(key);
+
+          if (normalizedKey === normalizedFeatureId) {
+            console.log(
+              `Normalized match found: "${properties[prop]}" matches with "${key}"`
+            );
+            return rainfallValues[key];
+          }
+        }
+      }
+    }
+
+    // Strategy 5: Try word-by-word partial matching
+    for (const prop of propertiesToTry) {
+      if (properties[prop] !== undefined) {
+        const featureWords = String(properties[prop])
+          .toLowerCase()
+          .split(/\s+|[-_]/)
+          .filter((word) => word.length > 2); // Only words with more than 2 characters
+
+        if (featureWords.length === 0) continue;
+
+        // Look for rainfall keys that contain any of these words
+        for (const key of Object.keys(rainfallValues)) {
+          const keyWords = key
+            .toLowerCase()
+            .split(/\s+|[-_]/)
+            .filter((word) => word.length > 2);
+
+          // Check for common words
+          const commonWords = featureWords.filter((word) =>
+            keyWords.some(
+              (keyWord) => keyWord.includes(word) || word.includes(keyWord)
+            )
+          );
+
+          if (commonWords.length > 0) {
+            console.log(
+              `Word match found: "${
+                properties[prop]
+              }" matches with "${key}" on words: ${commonWords.join(', ')}`
+            );
+            return rainfallValues[key];
+          }
+        }
+      }
+    }
+
+    // Strategy 6: Look for numeric parts that match
+    for (const prop of propertiesToTry) {
+      if (properties[prop] !== undefined) {
+        // Extract numeric parts from feature property
+        const featureNumericPart = String(properties[prop]).match(/\d+/);
+        if (featureNumericPart) {
+          for (const key of Object.keys(rainfallValues)) {
+            const keyNumericPart = key.match(/\d+/);
+            if (keyNumericPart && keyNumericPart[0] === featureNumericPart[0]) {
+              console.log(
+                `Numeric match found: "${properties[prop]}" matches with "${key}" on number: ${featureNumericPart[0]}`
+              );
+              return rainfallValues[key];
+            }
+          }
+        }
+      }
+    }
+
+    // If no match found, log the properties we tried to match
+    console.log(
+      `No match found for feature with properties:`,
+      JSON.stringify(propertyValues)
+    );
+    return 0;
+  }
+
+  /**
+   * Get default style for choropleth map
+   */
+  private getDefaultStyle(value: number): L.PathOptions {
+    return {
+      fillColor: this.getRainfallColor(value),
+      weight: 1,
+      opacity: 1,
+      color: 'white',
+      fillOpacity: 0.7,
+    };
   }
 
   /**
@@ -852,91 +976,55 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
    */
   private addRainfallLegend(config: RainfallMapConfig): void {
     if (!config.mapInstance) return;
-    
+
     const legend = new L.Control({ position: 'bottomright' });
-    
+
     legend.onAdd = () => {
       const div = L.DomUtil.create('div', 'info legend');
       const grades = [0, 5, 10, 25, 50, 75, 100, 150, 200];
-      
+
       div.style.backgroundColor = 'white';
       div.style.padding = '6px';
       div.style.borderRadius = '4px';
-      
-      div.innerHTML += `<h4>Precipitação (${config.measuringUnit})</h4>`;
-      
+
+      div.innerHTML += `<h4>${config.name} (${config.measuringUnit})</h4>`;
+
       // Loop through intervals and generate a color square with label for each
       for (let i = 0; i < grades.length; i++) {
         const from = grades[i];
         const to = grades[i + 1];
-        
-        div.innerHTML += 
-          '<i style="background:' + this.getRainfallColor(from + 1) + '; width: 18px; height: 18px; float: left; margin-right: 8px; opacity: 0.7"></i> ' +
-          from + (to ? '&ndash;' + to : '+') + '<br>';
+
+        div.innerHTML +=
+          '<i style="background:' +
+          this.getRainfallColor(from + 1) +
+          '; width: 18px; height: 18px; float: left; margin-right: 8px; opacity: 0.7"></i> ' +
+          from +
+          (to ? '&ndash;' + to : '+') +
+          '<br>';
       }
-      
+
       return div;
     };
-    
+
     legend.addTo(config.mapInstance);
     config.layers.push(legend);
   }
 
   /**
-   * Get color for rainfall value
-   */
-  private getRainfallColor(value: number): string {
-    // Rainfall color scale (blue to red)
-    if (value > 200) return '#a50026';
-    if (value > 150) return '#d73027';
-    if (value > 100) return '#f46d43';
-    if (value > 75) return '#fdae61';
-    if (value > 50) return '#fee090';
-    if (value > 25) return '#e0f3f8';
-    if (value > 10) return '#abd9e9';
-    if (value > 5) return '#74add1';
-    return '#4575b4';
-  }
-
-  /**
-   * Generate a unique ID for map elements
-   */
-  private generateUniqueId(): string {
-    return 'map_' + Math.random().toString(36).substr(2, 9);
-  }
-
-  /**
-   * Creates configurations for standard (non-rainfall) maps using ECharts
+   * Creates configurations for standard maps using ECharts
    */
   private createStandardMapConfigurations() {
     if (!this.dadosGrafico || this.dadosGrafico.length === 0) {
       this.mapConfigurations = [];
       this.isLoading = false;
-      console.log('MapasGeograficosComponent: No data available for maps');
       return;
     }
 
     this.isLoading = true;
-    console.log('MapasGeograficosComponent: Creating map configurations');
-
-    // Register GeoJSON for maps if provided
-    if (this.geoJSON) {
-      this.registerGeoJSONMaps();
-      console.log('MapasGeograficosComponent: GeoJSON data registered');
-    } else {
-      console.log('MapasGeograficosComponent: No GeoJSON data available');
-    }
 
     // Group data by map type, excluding rainfall data
     const mapTypeGroups = this.groupByMapType();
-    
-    // Remove 'chuva' type as it will be handled by Leaflet
-    delete mapTypeGroups['chuva'];
-    
-    console.log(
-      'MapasGeograficosComponent: Standard map types found:',
-      Object.keys(mapTypeGroups)
-    );
+    delete mapTypeGroups['chuva']; // Remove rainfall type
 
     // Create configurations for each map type
     this.mapConfigurations = Object.entries(mapTypeGroups).map(
@@ -949,35 +1037,38 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
       }
     );
 
-    console.log(
-      'MapasGeograficosComponent: Created',
-      this.mapConfigurations.length,
-      'standard map configurations'
-    );
-
-    // Use setTimeout to ensure the loading state is visible and DOM has time to update
     setTimeout(() => {
       this.isLoading = false;
     }, 300);
   }
 
   /**
-   * Registers GeoJSON data with ECharts
+   * Groups data by map type
    */
-  private registerGeoJSONMaps() {
-    try {
-      // Access echarts through the NgxEchartsModule
-      // This is safer than using require()
-      if (this.geoJSON && (window as any).echarts) {
-        const echarts = (window as any).echarts;
-        // Register the GeoJSON data with echarts
-        echarts.registerMap('subbacias', this.geoJSON);
-      } else {
-        console.warn('ECharts not available or GeoJSON data missing');
+  private groupByMapType(): Record<string, SerieProcessadaExtended[]> {
+    const groups: Record<string, SerieProcessadaExtended[]> = {};
+
+    this.dadosGrafico.forEach((serie) => {
+      const mapType = serie.mapType || this.guessMapTypeFromName(serie.nome);
+      if (!groups[mapType]) {
+        groups[mapType] = [];
       }
-    } catch (error) {
-      console.error('Error registering GeoJSON maps:', error);
-    }
+      groups[mapType].push(serie);
+    });
+
+    return groups;
+  }
+
+  /**
+   * Try to guess map type from series name
+   */
+  private guessMapTypeFromName(name: string): string {
+    const lowerName = name.toLowerCase();
+    if (lowerName.includes('chuva') || lowerName.includes('precip'))
+      return 'chuva';
+    if (lowerName.includes('vazao')) return 'vazao';
+    if (lowerName.includes('ena')) return 'ena';
+    return 'default';
   }
 
   /**
@@ -985,13 +1076,10 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
    */
   private createMapOptions(
     mapType: string,
-    data: SerieProcessada[]
+    data: SerieProcessadaExtended[]
   ): EChartsOption {
     // Process data for geographical visualization
     const mapData = this.transformDataForMap(data);
-
-    // Determine if using GeoJSON or default map
-    const mapToUse = this.geoJSON ? 'subbacias' : 'brazil';
 
     return {
       title: {
@@ -1038,7 +1126,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
         {
           name: this.getMapTypeTitle(mapType),
           type: 'map',
-          map: mapToUse,
+          map: 'brazil',
           selectedMode: 'single',
           roam: true,
           label: {
@@ -1061,25 +1149,9 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   /**
-   * Groups data by map type (ena, chuva, vazao, etc.)
+   * Transforms data for map visualization
    */
-  private groupByMapType(): Record<string, SerieProcessada[]> {
-    const groups: Record<string, SerieProcessada[]> = {};
-
-    this.dadosGrafico.forEach((serie) => {
-      if (!groups[serie.mapType]) {
-        groups[serie.mapType] = [];
-      }
-      groups[serie.mapType].push(serie);
-    });
-
-    return groups;
-  }
-
-  /**
-   * Transforms processed data into a format suitable for map visualization
-   */
-  private transformDataForMap(data: SerieProcessada[]): any[] {
+  private transformDataForMap(data: SerieProcessadaExtended[]): any[] {
     const mapData: any[] = [];
 
     // Use the most recent data point for each series
@@ -1092,7 +1164,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
             : latest;
         }, serie.dados[0]);
 
-        // Map the series name to a region if it matches
+        // Get region name
         const region = this.mapRegionName(serie.nome);
 
         mapData.push({
@@ -1106,18 +1178,38 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   /**
-   * Maps series names to standardized region names for the map
+   * Maps series names to standardized region names
    */
   private mapRegionName(serieName: string): string {
+    const regions: Record<string, string> = {
+      SIN: 'Sistema Interligado Nacional',
+      SE: 'Sudeste',
+      S: 'Sul',
+      NE: 'Nordeste',
+      N: 'Norte',
+    };
+
     // Try to match with known regions
-    for (const [code, name] of Object.entries(this.brazilRegions)) {
+    for (const [code, name] of Object.entries(regions)) {
       if (serieName.includes(code) || serieName.includes(name)) {
         return name;
       }
     }
 
-    // Return original if no match found
     return serieName;
+  }
+
+  /**
+   * Gets the appropriate unit for the map type
+   */
+  private getUnit(mapType: string): string {
+    const units: Record<string, string> = {
+      chuva: 'mm',
+      vazao: 'm³/s',
+      ena: 'MWmed',
+    };
+
+    return units[mapType] || '';
   }
 
   /**
@@ -1136,22 +1228,25 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   /**
-   * Gets the appropriate unit for the map type
+   * Get color for rainfall value
    */
-  private getUnit(mapType: string): string {
-    const units: Record<string, string> = {
-      chuva: 'mm',
-      vazao: 'm³/s',
-      ena: 'MWmed',
-    };
-
-    return units[mapType] || '';
+  private getRainfallColor(value: number): string {
+    // Rainfall color scale (blue to red)
+    if (value > 200) return '#a50026';
+    if (value > 150) return '#d73027';
+    if (value > 100) return '#f46d43';
+    if (value > 75) return '#fdae61';
+    if (value > 50) return '#fee090';
+    if (value > 25) return '#e0f3f8';
+    if (value > 10) return '#abd9e9';
+    if (value > 5) return '#74add1';
+    return '#4575b4';
   }
 
   /**
    * Gets minimum value across all data for the color scale
    */
-  private getMinValue(data: SerieProcessada[]): number {
+  private getMinValue(data: SerieProcessadaExtended[]): number {
     let min = Infinity;
 
     data.forEach((serie) => {
@@ -1168,7 +1263,7 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   /**
    * Gets maximum value across all data for the color scale
    */
-  private getMaxValue(data: SerieProcessada[]): number {
+  private getMaxValue(data: SerieProcessadaExtended[]): number {
     let max = -Infinity;
 
     data.forEach((serie) => {
@@ -1183,17 +1278,120 @@ export class MapasGeograficosComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   /**
-   * Returns empty chart options when no data is available
+   * Generate a unique ID for map elements
    */
-  private getEmptyMapOptions(): EChartsOption {
-    return {
-      title: {
-        text: 'Nenhum dado disponível para visualização',
-        left: 'center',
-        textStyle: {
-          color: '#FFFFFF',
-        },
-      },
-    };
+  private generateUniqueId(): string {
+    return 'map_' + Math.random().toString(36).substr(2, 9);
+  }
+
+  /**
+   * Normalize a string by removing accents, special characters, and converting to lowercase
+   */
+  private normalizeString(str: string): string {
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '') // Remove accents
+      .replace(/[^a-z0-9]/g, ''); // Remove non-alphanumeric
+  }
+
+  /**
+   * Analyze the map data to help identify issues with data structure
+   */
+  private analyzeMapDataStructure(mapData: MapaData): void {
+    console.log('========================');
+    console.log('Map Data Structure Analysis');
+    console.log('========================');
+    console.log('Map Name:', mapData.mapName);
+    console.log('Map Type:', mapData.mapType);
+    console.log('Measuring Unit:', mapData.measuringUnit);
+
+    // Check for data array
+    if (!mapData.data || mapData.data.length === 0) {
+      console.error('No data array found in map data or it is empty!');
+      return;
+    }
+
+    console.log('Data items count:', mapData.data.length);
+
+    // Analyze first data item
+    const firstDataItem = mapData.data[0];
+    console.log('First data item:');
+    console.log('- Agrupamento:', firstDataItem.agrupamento);
+
+    // Check valoresMapa
+    if (!firstDataItem.valoresMapa || firstDataItem.valoresMapa.length === 0) {
+      console.error('No valoresMapa found in first data item or it is empty!');
+      return;
+    }
+
+    console.log('- ValoresMapa count:', firstDataItem.valoresMapa.length);
+
+    // Analyze valoresMapa items
+    const firstValorMapa = firstDataItem.valoresMapa[0];
+    console.log('First valor mapa item:');
+    console.log('- valorAgrupamento:', firstValorMapa.valorAgrupamento);
+    console.log('- valor:', firstValorMapa.valor);
+    console.log('- dataReferente:', firstValorMapa.dataReferente);
+
+    // Count non-zero values
+    let nonZeroCount = 0;
+    let totalValues = 0;
+
+    mapData.data.forEach((dataItem) => {
+      if (dataItem.valoresMapa) {
+        totalValues += dataItem.valoresMapa.length;
+        dataItem.valoresMapa.forEach((valorMapa) => {
+          if (valorMapa.valor !== 0 && valorMapa.valor !== null) {
+            nonZeroCount++;
+          }
+        });
+      }
+    });
+
+    console.log(`Total valores mapa: ${totalValues}`);
+    console.log(
+      `Non-zero values: ${nonZeroCount} (${(
+        (nonZeroCount / totalValues) *
+        100
+      ).toFixed(2)}%)`
+    );
+
+    // Check for unique agrupamentos
+    const agrupamentos = new Set<string>();
+    mapData.data.forEach((dataItem) => {
+      if (dataItem.agrupamento) {
+        agrupamentos.add(dataItem.agrupamento);
+      }
+    });
+
+    console.log('Unique agrupamentos:', Array.from(agrupamentos));
+
+    // Check for unique valorAgrupamentos
+    const valorAgrupamentos = new Set<string>();
+    mapData.data.forEach((dataItem) => {
+      if (dataItem.valoresMapa) {
+        dataItem.valoresMapa.forEach((valorMapa) => {
+          if (valorMapa.valorAgrupamento) {
+            valorAgrupamentos.add(valorMapa.valorAgrupamento);
+          }
+        });
+      }
+    });
+
+    console.log('Unique valorAgrupamentos count:', valorAgrupamentos.size);
+    if (valorAgrupamentos.size <= 20) {
+      console.log(
+        'All unique valorAgrupamentos:',
+        Array.from(valorAgrupamentos)
+      );
+    } else {
+      console.log(
+        'Sample valorAgrupamentos (20):',
+        Array.from(valorAgrupamentos).slice(0, 20)
+      );
+    }
+
+    console.log('========================');
   }
 }

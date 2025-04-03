@@ -89,7 +89,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
   };
   selectedMembers: any[] = [];
   selectedMapsIDS: string[] = [];
-  selectedMapValues: any[] = [];
+  selectedMapValues: Map[] = [];
 
   modelosDisponiveis: any[] = [];
   rodadasDisponiveis: string[] = [];
@@ -113,22 +113,22 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   filterResults(text: string) {
     this.searchText = text;
-    
+
     if (!text) {
       this.filteredMapasResultados = this.mapasResultadosGrouped;
       return;
     }
 
     const searchTerm = text.toLowerCase();
-    
+
     this.filteredMapasResultados = this.mapasResultadosGrouped
-      .map(group => ({
+      .map((group) => ({
         dataRodada: group.dataRodada,
-        mapas: group.mapas.filter(mapa => 
+        mapas: group.mapas.filter((mapa) =>
           mapa.mapName.toLowerCase().includes(searchTerm)
-        )
+        ),
       }))
-      .filter(group => group.mapas.length > 0);
+      .filter((group) => group.mapas.length > 0);
   }
 
   clearSearch() {
@@ -173,17 +173,15 @@ export class GroupSelecaoMapasComponent implements OnInit {
     );
     this.rodadasDisponiveis = response.rodadasDisponiveis || [];
     this.prioridadesDisponiveis =
-      response.prioridadesDisponiveis?.filter((p) => p !== null).map((prioridade) => 
-        prioridade.toUpperCase()
-      ) || [];
-    this.gruposDisponiveis = response.gruposDisponiveis.map((grupo) => 
-      grupo.toUpperCase()
-    ) || [];
+      response.prioridadesDisponiveis
+        ?.filter((p) => p !== null)
+        .map((prioridade) => prioridade.toUpperCase()) || [];
+    this.gruposDisponiveis =
+      response.gruposDisponiveis.map((grupo) => grupo.toUpperCase()) || [];
     this.viesesDisponiveis = response.tiposViesDisponiveis || [];
     this.membrosDisponiveis = response.membrosDisponiveis || [];
-    this.tiposMapasDisponiveis = response.tiposMapasDisponiveis.map((tipo =>
-      tipo.toUpperCase()
-    )) || [];
+    this.tiposMapasDisponiveis =
+      response.tiposMapasDisponiveis.map((tipo) => tipo.toUpperCase()) || [];
 
     this.originalMapas = response.mapasDisponiveis.map((mapa) => {
       return this.parseMapName(mapa.mapName, mapa.mapId);
@@ -337,7 +335,9 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
       const grupoMatch =
         this.selectedCategorias.gruposSelecionados.length === 0 ||
-        this.selectedCategorias.gruposSelecionados.includes(mapa.grupo.toUpperCase());
+        this.selectedCategorias.gruposSelecionados.includes(
+          mapa.grupo.toUpperCase()
+        );
 
       const viesLabel = mapa.viez
         ? 'Com remoção de viés (Sem viés)'
@@ -388,7 +388,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     if (novosMapsIDs.length < this.selectedMapsIDS.length) {
       this.selectedMapValues = this.selectedMapValues.filter((valor) =>
-        novosMapsIDs.includes(valor.id)
+        novosMapsIDs.includes(valor._id)
       );
       this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
     }
@@ -414,7 +414,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       const responseComId = { ...response, id };
 
       const index = this.selectedMapValues.findIndex(
-        (valor) => valor.id === id
+        (valor) => valor._id === id
       );
 
       if (index === -1) {
@@ -429,14 +429,14 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   atualizarGrafico() {
-    const dadosGrafico = this.selectedMapValues.map((valor) => {
-      return {
-        nome: valor.mapName,
-        dados: valor.dados,
-      };
-    });
+    // const dadosGrafico = this.selectedMapValues.map((valor) => {
+    //   return {
+    //     nome: valor.mapName,
+    //     dados: valor.dados,
+    //   };
+    // });
 
-    this.dadosGrafico.emit(dadosGrafico);
+    this.dadosGrafico.emit(this.selectedMapValues);
   }
 
   private clearMapasDisponiveisSelecionados(): void {

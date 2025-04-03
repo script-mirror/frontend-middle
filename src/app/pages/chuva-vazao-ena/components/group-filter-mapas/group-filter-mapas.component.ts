@@ -1,10 +1,22 @@
-import { Component, Output, EventEmitter, OnInit } from '@angular/core';
+import {
+  Component,
+  Output,
+  EventEmitter,
+  OnInit,
+  CUSTOM_ELEMENTS_SCHEMA,
+  Input,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxMultipleDatesModule } from 'ngx-multiple-dates';
 import { MaterialModule } from '../../../../modules/material.module';
 import { MapasService } from '../../../../services/ENA/mapas.service';
 import { MatButtonModule } from '@angular/material/button';
+import type {
+  Map,
+  ValorMapa,
+  MapaContent,
+} from '../../../../services/ENA/mapas.service';
 
 interface Option {
   value: string;
@@ -40,11 +52,14 @@ export interface SerieProcessada {
     ReactiveFormsModule,
     MatButtonModule,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+
   templateUrl: './group-filter-mapas.component.html',
   styleUrls: ['./group-filter-mapas.component.css'],
 })
 export class GroupFilterMapasComponent implements OnInit {
-  @Output() dadosGrafico = new EventEmitter<any>();
+  @Output() mapasFiltradosPeloUsuario = new EventEmitter<any>();
+  @Input() mapasEscolhidos: Map[] = [];
 
   fontes: Option[] = [];
   bases: Option[] = [
@@ -133,17 +148,17 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   private atualizarAgrupamentosDisponiveis(): void {
-    if (!this.selectedAgrupamento || !this.mapValues.length) return;
+    if (!this.selectedAgrupamento || !this.mapasEscolhidos.length) return;
 
     const agrupamentos = new Set<string>();
 
-    this.mapValues.forEach((mapa) => {
-      mapa.data.forEach((item: any) => {
+    this.mapasEscolhidos.forEach((mapa) => {
+      mapa.data.forEach((item: MapaContent) => {
         if (
           item.agrupamento.toLowerCase() ===
           this.selectedAgrupamento.toLowerCase()
         ) {
-          item.valoresMapa.forEach((valor: any) => {
+          item.valoresMapa.forEach((valor: ValorMapa) => {
             agrupamentos.add(valor.valorAgrupamento.trim());
           });
         }
@@ -162,7 +177,7 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   plotGraph(): void {
-    if (!this.mapValues || this.mapValues.length === 0) {
+    if (!this.mapasEscolhidos || this.mapasEscolhidos.length === 0) {
       console.warn('Nenhum mapa disponível para plotar');
       return;
     }
@@ -176,42 +191,42 @@ export class GroupFilterMapasComponent implements OnInit {
   }
 
   private processAndEmitData() {
-    const dadosProcessados: SerieProcessada[] = this.mapValues
+    const dadosProcessados: Map[] = this.mapasEscolhidos
       .map((mapa) => {
-        const dadosFiltrados = mapa.data.filter(
+        //i need to remove the data from the "data" field that do not have the same agrupamento as this.selectedAgrupamento
+        mapa.data = mapa.data.filter(
           (item: any) =>
             item.agrupamento.toLowerCase() ===
             this.selectedAgrupamento.toLowerCase()
         );
 
-        const valoresFiltrados = dadosFiltrados.flatMap((item: any) =>
-          item.valoresMapa.filter(
-            (valor: any) =>
-              valor.valorAgrupamento.trim() === this.selectedAgrupamentoDisponivel
-          )
+        mapa.data[0].valoresMapa = mapa.data[0].valoresMapa.filter(
+          (item: any) =>
+            item.valorAgrupamento.trim() === this.selectedAgrupamentoDisponivel
         );
 
-        const dadosAgrupados = this.agruparDadosPorPeriodo(
-          valoresFiltrados.map(
-            (valor: { dataReferente: any; valor: number }) => ({
-              dataReferente: valor.dataReferente,
-              valor:
-                this.selectedMedida === 'mlt' ? valor.valor * 100 : valor.valor,
-            })
-          ),
-          this.selectedBase
-        );
+        // const dadosAgrupados = this.agruparDadosPorPeriodo(
+        //   valoresFiltrados.map(
+        //     (valor: { dataReferente: any; valor: number }) => ({
+        //       dataReferente: valor.dataReferente,
+        //       valor:
+        //         this.selectedMedida === 'mlt' ? valor.valor * 100 : valor.valor,
+        //     })
+        //   ),
+        //   this.selectedBase
+        // );
 
-        return {
-          nome: mapa.mapName,
-          dados: dadosAgrupados,
-          measuringUnit: mapa.measuringUnit,
-          mapType: mapa.mapType,
-        };
+        // return {
+        //   nome: mapa.mapName,
+        //   dados: dadosAgrupados,
+        //   measuringUnit: mapa.measuringUnit,
+        //   mapType: mapa.mapType,
+        // };
+        return mapa;
       })
-      .filter((serie) => serie.dados.length > 0);
+      .filter((mapa) => mapa.data.length > 0);
 
-    this.dadosGrafico.emit(dadosProcessados);
+    this.mapasFiltradosPeloUsuario.emit(dadosProcessados);
   }
 
   private agruparDadosPorPeriodo(dados: any[], base: string): any[] {

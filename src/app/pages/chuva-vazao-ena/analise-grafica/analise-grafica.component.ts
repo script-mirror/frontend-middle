@@ -14,7 +14,11 @@ import { GraficoEnaComponent } from '../components/grafico-ena/grafico-ena.compo
 import { GroupFilterMapasComponent } from '../components/group-filter-mapas/group-filter-mapas.component';
 import { GroupSelecaoRainMapasComponent } from '../components/group-selecao-rain-mapas/group-selecao-rain-mapas.component';
 import { MapasService } from '../../../services/ENA/mapas.service';
-
+import { MaterialModule } from '../../../modules/material.module';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { NgxEchartsModule, provideEcharts } from 'ngx-echarts';
+import { GeographicMapsComponent } from '../components/geographic-maps/geographic-maps.component';
+import { Map } from '../../../services/ENA/mapas.service';
 @Component({
   selector: 'app-analises-ena',
   standalone: true,
@@ -26,9 +30,14 @@ import { MapasService } from '../../../services/ENA/mapas.service';
     GraficoEnaComponent,
     GroupFilterMapasComponent,
     GroupSelecaoRainMapasComponent,
+    MaterialModule,
+    MatExpansionModule,
+    NgxEchartsModule,
+    GeographicMapsComponent,
   ],
   templateUrl: './analise-grafica.component.html',
   styleUrl: './analise-grafica.component.css',
+
   animations: [
     trigger('componentAnimation', [
       state(
@@ -53,9 +62,9 @@ export class AnalisesEnaComponent implements OnInit {
   showMapComponent: boolean = true;
   showParameters: boolean = true;
   animationState: string = 'visible';
-  dadosGraficoAtual: any[] = [];
+  dadosGraficoAtual: Map[] = [];
   geoJSONData: any = null;
-
+  mapasEscolhidos: Map[] = [];
   @ViewChild('parametersBox') parametersBox!: ElementRef;
   @ViewChild('graphicContent') graphicContent!: ElementRef;
   @ViewChild('mapsContent') mapsContent!: ElementRef;
@@ -67,27 +76,12 @@ export class AnalisesEnaComponent implements OnInit {
     this.loadGeoJSONData();
   }
 
-  atualizarGrafico(dados: any) {
-    // Process input data to ensure mapType is set properly
-    if (dados && Array.isArray(dados)) {
-      // Try to infer mapType if not provided in the data
-      dados = dados.map(serie => {
-        if (!serie.mapType && serie.nome) {
-          // Check for map type in the name
-          if (serie.nome.toLowerCase().includes('chuva') || 
-              serie.nome.toLowerCase().includes('precip')) {
-            serie.mapType = 'chuva';
-          } else if (serie.nome.toLowerCase().includes('ena')) {
-            serie.mapType = 'ena';
-          } else if (serie.nome.toLowerCase().includes('vazao') || 
-                    serie.nome.toLowerCase().includes('vaz')) {
-            serie.mapType = 'vazao';
-          }
-        }
-        return serie;
-      });
-    }
-    this.dadosGraficoAtual = dados;
+  atualizarGrafico(mapas: Map[]) {
+    this.dadosGraficoAtual = mapas;
+  }
+
+  defineMapasEscolhidos(mapas: Map[]) {
+    this.mapasEscolhidos = mapas;
   }
 
   toggleComponents() {

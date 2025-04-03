@@ -62,6 +62,20 @@ export interface GeoJSONData {
   description?: string;
 }
 
+/**
+ * Interface for map data received from backend
+ */
+export interface MapData {
+  id: string;
+  name: string;
+  type: string;
+  unit: string;
+  values: Record<string, number>;
+  geoJson?: any;
+  min?: number;
+  max?: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -164,12 +178,12 @@ export class MapasService extends Service {
    */
   getGeoJSONData(name: string = 'subbacias'): Observable<GeoJSONData> {
     if (this.geoJsonCache[name]) {
-      return new Observable(observer => {
+      return new Observable((observer) => {
         observer.next(this.geoJsonCache[name]);
         observer.complete();
       });
     }
-    
+
     return this.get(`geojson/${name}`).pipe(
       map((response: any) => {
         this.geoJsonCache[name] = response;
@@ -178,13 +192,37 @@ export class MapasService extends Service {
       catchError(this.handleError)
     );
   }
-  
+
   /**
    * Gets a list of all available GeoJSON data
    * @returns Observable with list of available GeoJSON data
    */
-  getAvailableGeoJSONData(): Observable<{name: string, description: string}[]> {
-    return this.get('geojson') as Observable<{name: string, description: string}[]>;
+  getAvailableGeoJSONData(): Observable<
+    { name: string; description: string }[]
+  > {
+    return this.get('geojson') as Observable<
+      { name: string; description: string }[]
+    >;
+  }
+
+  /**
+   * Get GeoJSON data for a specific type
+   * @param type Type of GeoJSON data to fetch (e.g., 'subbacias', 'brazil-basins')
+   * @returns Observable with GeoJSON data
+   */
+  getGeoJSONDataByType(type: string): Observable<any> {
+    return this.get(`${this.apiUrl}/mapas/geojson/${type}`);
+  }
+
+  /**
+   * Get map data by ID from the backend
+   * @param mapId The unique identifier for the map
+   * @returns Observable with map data
+   */
+  getMapDataById(mapId: string): Observable<MapData> {
+    return this.get(`${this.apiUrl}/mapas/${mapId}`).pipe(
+      map((response: any) => response as MapData)
+    );
   }
 
   private handleError(error: any): Observable<never> {
