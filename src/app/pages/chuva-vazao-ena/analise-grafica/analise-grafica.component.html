@@ -50,10 +50,11 @@
               </mat-expansion-panel-header>
 
               <div class="geographic-maps-grid">
+                <ng-container *ngFor="let map of dadosGraficoAtual">
                 <app-geographic-maps
-                  *ngFor="let map of dadosGraficoAtual"
-                  [map]="map"
+                  [mapID]="map._id"
                 ></app-geographic-maps>
+                </ng-container>
               </div>
             </mat-expansion-panel>
           </mat-accordion>

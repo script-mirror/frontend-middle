@@ -1,1 +1,10 @@
-<p>geographic-maps works!</p>
+<div class="cardMap" *ngIf = "mapAvailable">
+    <mat-card>
+        <mat-card-header>
+            <mat-card-title>{{ mapData?.mapName || 'Loading map...' }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <div [id]="idLeaflet" style="height: 400px;"></div>
+        </mat-card-content>
+    </mat-card>
+</div>

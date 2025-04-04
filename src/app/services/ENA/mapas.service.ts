@@ -24,6 +24,12 @@ export interface Map {
   propagationBase: string | null;
   generationProcess: string | null;
   data: MapaContent[];
+  relatedMaps: RelatedMap[];
+}
+
+interface RelatedMap {
+  type: string;
+  mapId: string;
 }
 
 interface Agrupamento {
@@ -56,10 +62,31 @@ export interface ModelMetadata {
   mapasDisponiveis: { mapName: string; mapId: string }[];
 }
 
-export interface GeoJSONData {
+// Interface for subbacias.json GeoJSON file
+export interface geoJSON {
+  description: string;
+  geoJson: SubbaciasGeoJSON;
   name: string;
-  geoJson: any;
-  description?: string;
+}
+
+export interface SubbaciasGeoJSON {
+  type: 'FeatureCollection';
+  features: SubbaciaFeature[];
+}
+
+export interface SubbaciaFeature {
+  type: 'Feature';
+  geometry: {
+    type: 'Polygon' | 'MultiPolygon';
+    coordinates: number[][][] | number[][][][]; // 3D array for Polygon, 4D for MultiPolygon
+  };
+  properties: {
+    nome?: string;
+    cod?: string;
+    submercado?: string;
+    bacia?: string;
+    valorChuva?: number;
+  };
 }
 
 /**
@@ -146,7 +173,7 @@ export class MapasService extends Service {
     );
   }
 
-  getSelectedMapValues(id: string): Observable<Map> {
+  getMapById(id: string): Observable<Map> {
     return this.get(`map/${id}`) as Observable<Map>;
   }
 
@@ -176,7 +203,7 @@ export class MapasService extends Service {
    * @param name Optional specific GeoJSON name to request
    * @returns Observable with GeoJSON data
    */
-  getGeoJSONData(name: string = 'subbacias'): Observable<GeoJSONData> {
+  getGeoJSONData(name: string = 'subbacias'): Observable<geoJSON> {
     if (this.geoJsonCache[name]) {
       return new Observable((observer) => {
         observer.next(this.geoJsonCache[name]);
@@ -191,27 +218,6 @@ export class MapasService extends Service {
       }),
       catchError(this.handleError)
     );
-  }
-
-  /**
-   * Gets a list of all available GeoJSON data
-   * @returns Observable with list of available GeoJSON data
-   */
-  getAvailableGeoJSONData(): Observable<
-    { name: string; description: string }[]
-  > {
-    return this.get('geojson') as Observable<
-      { name: string; description: string }[]
-    >;
-  }
-
-  /**
-   * Get GeoJSON data for a specific type
-   * @param type Type of GeoJSON data to fetch (e.g., 'subbacias', 'brazil-basins')
-   * @returns Observable with GeoJSON data
-   */
-  getGeoJSONDataByType(type: string): Observable<any> {
-    return this.get(`${this.apiUrl}/mapas/geojson/${type}`);
   }
 
   /**

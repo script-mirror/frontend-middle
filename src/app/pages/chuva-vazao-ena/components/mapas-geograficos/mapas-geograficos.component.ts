@@ -277,7 +277,7 @@ export class MapasGeograficosComponent
     this.isLoading = true;
     console.log(`Requesting map data for ID: ${mapId}`);
 
-    this.mapasService.getSelectedMapValues(mapId).subscribe(
+    this.mapasService.getMapById(mapId).subscribe(
       (mapData: MapaData) => {
         console.log('Map data received:', mapData);
 

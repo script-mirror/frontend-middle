@@ -9,11 +9,9 @@ import {
   transition,
 } from '@angular/animations';
 import { GroupSelecaoMapasComponent } from '../components/group-selecao-mapas/group-selecao-mapas.component';
-import { MapasGeograficosComponent } from '../components/mapas-geograficos/mapas-geograficos.component';
 import { GraficoEnaComponent } from '../components/grafico-ena/grafico-ena.component';
 import { GroupFilterMapasComponent } from '../components/group-filter-mapas/group-filter-mapas.component';
 import { GroupSelecaoRainMapasComponent } from '../components/group-selecao-rain-mapas/group-selecao-rain-mapas.component';
-import { MapasService } from '../../../services/ENA/mapas.service';
 import { MaterialModule } from '../../../modules/material.module';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { NgxEchartsModule, provideEcharts } from 'ngx-echarts';
@@ -26,7 +24,6 @@ import { Map } from '../../../services/ENA/mapas.service';
     CommonModule,
     MatIconModule,
     GroupSelecaoMapasComponent,
-    MapasGeograficosComponent,
     GraficoEnaComponent,
     GroupFilterMapasComponent,
     GroupSelecaoRainMapasComponent,
@@ -63,18 +60,14 @@ export class AnalisesEnaComponent implements OnInit {
   showParameters: boolean = true;
   animationState: string = 'visible';
   dadosGraficoAtual: Map[] = [];
-  geoJSONData: any = null;
   mapasEscolhidos: Map[] = [];
   @ViewChild('parametersBox') parametersBox!: ElementRef;
   @ViewChild('graphicContent') graphicContent!: ElementRef;
   @ViewChild('mapsContent') mapsContent!: ElementRef;
 
-  constructor(private mapasService: MapasService) {}
+  mapAvailable = true;
 
-  ngOnInit(): void {
-    // Load GeoJSON data for maps
-    this.loadGeoJSONData();
-  }
+  ngOnInit(): void {}
 
   atualizarGrafico(mapas: Map[]) {
     this.dadosGraficoAtual = mapas;
@@ -107,20 +100,5 @@ export class AnalisesEnaComponent implements OnInit {
     if (this.mapsContent) {
       this.mapsContent.nativeElement.classList.toggle('expanded');
     }
-  }
-
-  /**
-   * Load GeoJSON data for map visualizations
-   */
-  private loadGeoJSONData() {
-    this.mapasService.getGeoJSONData('subbacias').subscribe(
-      (data) => {
-        this.geoJSONData = data.geoJson;
-        console.log('GeoJSON data loaded successfully');
-      },
-      (error) => {
-        console.error('Error loading GeoJSON data:', error);
-      }
-    );
   }
 }

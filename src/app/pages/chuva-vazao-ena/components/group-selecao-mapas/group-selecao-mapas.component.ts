@@ -414,7 +414,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   getSelectedMapValues(id: string) {
-    this.mapasService.getSelectedMapValues(id).subscribe((response: Map) => {
+    this.mapasService.getMapById(id).subscribe((response: Map) => {
       const responseComId = { ...response, id };
 
       const index = this.selectedMapValues.findIndex(
