@@ -43,9 +43,7 @@
           style="overflow: auto"
         >
           <mat-accordion class="maps-accordion">
-            <!-- Rainfall maps panel -->
-
-            <!-- Geographic maps panel -->
+      
             <mat-expansion-panel [expanded]="false">
               <mat-expansion-panel-header>
                 <mat-panel-title>Mapas Geográficos</mat-panel-title>
@@ -56,10 +54,6 @@
                   *ngFor="let map of dadosGraficoAtual"
                   [map]="map"
                 ></app-geographic-maps>
-                <!-- <app-mapas-geograficos
-                  [dadosGrafico]="dadosGraficoAtual"
-                  [geoJSON]="geoJSONData"
-                ></app-mapas-geograficos> -->
               </div>
             </mat-expansion-panel>
           </mat-accordion>

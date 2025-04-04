@@ -121,11 +121,15 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     const searchTerm = text.toLowerCase();
 
+    // Create a map of all selected map IDs for fast lookup
+    const selectedMapIds = new Set(this.selectedMapsIDS);
+
+    // Get results that match search term or are already selected
     this.filteredMapasResultados = this.mapasResultadosGrouped
       .map((group) => ({
         dataRodada: group.dataRodada,
         mapas: group.mapas.filter((mapa) =>
-          mapa.mapName.toLowerCase().includes(searchTerm)
+          mapa.mapName.toLowerCase().includes(searchTerm) || selectedMapIds.has(mapa._id)
         ),
       }))
       .filter((group) => group.mapas.length > 0);
@@ -429,13 +433,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   atualizarGrafico() {
-    // const dadosGrafico = this.selectedMapValues.map((valor) => {
-    //   return {
-    //     nome: valor.mapName,
-    //     dados: valor.dados,
-    //   };
-    // });
-
     this.mapasSelecionados.emit(this.selectedMapValues);
   }
 

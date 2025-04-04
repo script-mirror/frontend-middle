@@ -77,13 +77,7 @@ export class GraficoEnaComponent implements OnChanges {
     const todasDatas = new Set<string>();
     this.dadosGrafico.forEach((serie) => {
       serie.data[0].valoresMapa.forEach((ponto: ValorMapa) => {
-        // const date = new Date(ponto.dataReferente);
-        // const formattedDate = `${date.getDate().toString().padStart(2, '0')}-${(
-        //   date.getMonth() + 1
-        // )
-        //   .toString()
-        //   .padStart(2, '0')}-${date.getFullYear().toString().slice(-2)}`;
-        todasDatas.add(ponto.dataReferente.toString());
+        todasDatas.add(ponto.dataReferente.toString().split('T')[0]);
       });
     });
     const datas = Array.from(todasDatas).sort();
@@ -151,7 +145,7 @@ export class GraficoEnaComponent implements OnChanges {
           // Find the valor from valoresMapa that matches the date
           const valorMapa = ponto.valoresMapa.find(
             (v: ValorMapa) =>
-              v.dataReferente && v.dataReferente.toString().includes(data)
+              v.dataReferente && v.dataReferente.toString().split('T')[0].includes(data)
           );
           return valorMapa ? Number(valorMapa.valor) : null;
         }
