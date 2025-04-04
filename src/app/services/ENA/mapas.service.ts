@@ -25,6 +25,7 @@ export interface Map {
   generationProcess: string | null;
   data: MapaContent[];
   relatedMaps: RelatedMap[];
+  mapAvailable?: boolean;
 }
 
 interface RelatedMap {

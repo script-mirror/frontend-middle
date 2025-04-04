@@ -28,6 +28,7 @@ import { forkJoin, firstValueFrom } from 'rxjs';
 export class GeographicMapsComponent implements OnInit, OnDestroy {
   @Input() mapID!: string;
   mapAvailable = false;
+  @Output() mapAvailableChange = new EventEmitter<boolean>();
   geoJSONData: geoJSON | null = null;
   mapData: Map | null = null;
   idLeaflet: string = '';
@@ -50,17 +51,18 @@ export class GeographicMapsComponent implements OnInit, OnDestroy {
   private async getRainfallMap(mapID: string): Promise<Map> {
     const map = await firstValueFrom(this.mapasService.getMapById(this.mapID));
     if (map.mapType == 'chuva') {
-      this.mapAvailable = true;
+      this.mapAvailableChange.emit(true);
       return map;
     }
-    const idRainfallMap = map.relatedMaps.find(
+    const idRainfallMap = map.relatedMaps?.find(
       (relatedMap) => relatedMap.type === 'chuva'
     )?.mapId;
     if (idRainfallMap) {
-      this.mapAvailable = true;
+      this.mapAvailableChange.emit(true);
       return await firstValueFrom(this.mapasService.getMapById(idRainfallMap));
     }
 
+    this.mapAvailableChange.emit(false);
     throw new Error('Rainfall map not found');
   }
 

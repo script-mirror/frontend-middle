@@ -53,8 +53,10 @@
                 <ng-container *ngFor="let map of dadosGraficoAtual">
                 <app-geographic-maps
                   [mapID]="map._id"
+                  (mapAvailableChange)="map.mapAvailable = $event"
+                  *ngIf="map.mapAvailable !== false"
                 ></app-geographic-maps>
-                </ng-container>
+              </ng-container>
               </div>
             </mat-expansion-panel>
           </mat-accordion>
