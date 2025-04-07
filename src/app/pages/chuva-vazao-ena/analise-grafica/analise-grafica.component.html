@@ -1,5 +1,5 @@
 <body>
-  <div class="parameters-a">
+  <div #topParametersBox class="parameters-a">
     <div class="component-container">
       <div class="component-wrapper" [@componentAnimation]="animationState">
         <app-group-selecao-mapas
@@ -50,6 +50,11 @@
               </mat-expansion-panel-header>
 
               <div class="geographic-maps-grid">
+                <ng-container *ngIf="dadosGraficoAtual.length === 0 || !hasAvailableMaps()">
+                  <div class="no-maps-message">
+                    <p>Não há mapas disponíveis para exibir.</p>
+                  </div>
+                </ng-container>
                 <ng-container *ngFor="let map of dadosGraficoAtual">
                 <app-geographic-maps
                   [mapID]="map._id"

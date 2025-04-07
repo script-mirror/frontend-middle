@@ -82,6 +82,23 @@ body {
   padding: 0;
 }
 
+.parameters-a {
+  width: 100%;
+  transition: height 0.3s ease, opacity 0.3s ease;
+  overflow: visible;
+}
+
+.parameters-a.hidden {
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* Ensure the boxContent can expand vertically when parameters are hidden */
+.boxGraphic.full-expanded .boxContent {
+  height: 100%;
+}
+
 .parametersBtn {
   display: flex;
   flex-direction: row;
@@ -129,6 +146,27 @@ body {
   font-family: "Roboto", sans-serif;
 }
 
+.no-maps-message {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 10px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.5;
+  background-color: rgb(52, 52, 52);
+  border-radius: 4px;
+  padding: 20px;
+  margin-left: 700px;
+}
+
+.no-maps-message p {
+  margin: 5px 0;
+}
+
 .component-container {
   position: relative;
   width: 100%;
@@ -157,7 +195,7 @@ body {
 }
 
 .maps-accordion .mat-expansion-panel-header {
-  background-color: rgb(52, 52, 52);
+  background-color: rgb(37, 37, 37);
 }
 
 .maps-accordion .mat-expansion-panel-header-title {
@@ -173,11 +211,11 @@ body {
 }
 
 .maps-accordion .mat-expansion-panel-header:hover {
-  background-color: rgb(62, 62, 62) !important;
+  background-color: rgb(39, 39, 39) !important;
 }
 
 .maps-accordion .mat-expansion-panel-content {
-  background-color: rgb(52, 52, 52);
+  background-color: rgb(39, 39, 39);
 }
 
 .rainfall-maps-grid,
@@ -187,7 +225,8 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
   padding: 16px;
-  background-color: rgb(52, 52, 52);
+  background-color: rgb(46, 46, 46);
+  width: 5;
 }
 
 .rainfall-map-container,
@@ -195,7 +234,7 @@ body {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
   border-radius: 4px;
   overflow: hidden;
-  background-color: rgb(36, 36, 36);
+  background-color: rgb(29, 29, 29);
 }
 
 .map-title {
@@ -212,7 +251,7 @@ body {
 }
 
 .echarts-map {
-  height: 300px;
+  height: 200px;
   width: 100%;
 }
 

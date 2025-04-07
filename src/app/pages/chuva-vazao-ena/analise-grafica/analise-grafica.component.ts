@@ -64,6 +64,7 @@ export class AnalisesEnaComponent implements OnInit {
   @ViewChild('parametersBox') parametersBox!: ElementRef;
   @ViewChild('graphicContent') graphicContent!: ElementRef;
   @ViewChild('mapsContent') mapsContent!: ElementRef;
+  @ViewChild('topParametersBox') topParametersBox!: ElementRef;
 
   mapAvailable = true;
 
@@ -93,6 +94,10 @@ export class AnalisesEnaComponent implements OnInit {
       this.parametersBox.nativeElement.classList.toggle('hidden');
     }
 
+    if (this.topParametersBox) {
+      this.topParametersBox.nativeElement.classList.toggle('hidden');
+    }
+
     if (this.graphicContent) {
       this.graphicContent.nativeElement.classList.toggle('expanded');
     }
@@ -100,5 +105,14 @@ export class AnalisesEnaComponent implements OnInit {
     if (this.mapsContent) {
       this.mapsContent.nativeElement.classList.toggle('expanded');
     }
+  }
+
+  hasAvailableMaps(): boolean {
+    if (this.dadosGraficoAtual.length === 0) {
+      return false;
+    }
+
+    // Check if at least one map is available
+    return this.dadosGraficoAtual.some((map) => map.mapAvailable !== false);
   }
 }
