@@ -69,6 +69,16 @@
           }
         }
       }
+    },
+    {
+      "label": "Terminate All Tasks",
+      "type": "shell",
+      "command": "${command:workbench.action.tasks.terminate}",
+      "presentation": {
+        "reveal": "never",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
     }
   ]
 }

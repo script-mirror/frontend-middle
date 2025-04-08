@@ -1,8 +1,9 @@
 <body>
-  <div class="parameters-a">
+  <div #topParametersBox class="parameters-a">
     <div class="component-container">
       <div class="component-wrapper" [@componentAnimation]="animationState">
         <app-group-selecao-mapas
+          (mapasSelecionados)="defineMapasEscolhidos($event)"
           *ngIf="showMapComponent"
         ></app-group-selecao-mapas>
         <app-group-selecao-rain-mapas
@@ -39,12 +40,31 @@
           #mapsContent
           class="boxMapContent"
           [class.expanded]="!showParameters"
-          style="overflow: auto;"
+          style="overflow: auto"
         >
-          <app-mapas-geograficos
-            [dadosGrafico]="dadosGraficoAtual"
-            [geoJSON]="geoJSONData"
-          ></app-mapas-geograficos>
+          <mat-accordion class="maps-accordion">
+      
+            <mat-expansion-panel [expanded]="false">
+              <mat-expansion-panel-header>
+                <mat-panel-title>Mapas Geográficos</mat-panel-title>
+              </mat-expansion-panel-header>
+
+              <div class="geographic-maps-grid">
+                <ng-container *ngIf="dadosGraficoAtual.length === 0 || !hasAvailableMaps()">
+                  <div class="no-maps-message">
+                    <p>Não há mapas disponíveis para exibir.</p>
+                  </div>
+                </ng-container>
+                <ng-container *ngFor="let map of dadosGraficoAtual">
+                <app-geographic-maps
+                  [mapID]="map._id"
+                  (mapAvailableChange)="map.mapAvailable = $event"
+                  *ngIf="map.mapAvailable !== false"
+                ></app-geographic-maps>
+              </ng-container>
+              </div>
+            </mat-expansion-panel>
+          </mat-accordion>
         </div>
       </div>
 
@@ -63,7 +83,8 @@
         >
           <div class="boxParametersb">
             <app-group-filter-mapas
-              (dadosGrafico)="atualizarGrafico($event)"
+              [mapasEscolhidos]="mapasEscolhidos"
+              (mapasFiltradosPeloUsuario)="atualizarGrafico($event)"
             ></app-group-filter-mapas>
           </div>
         </div>

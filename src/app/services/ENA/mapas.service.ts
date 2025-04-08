@@ -24,6 +24,13 @@ export interface Map {
   propagationBase: string | null;
   generationProcess: string | null;
   data: MapaContent[];
+  relatedMaps: RelatedMap[];
+  mapAvailable?: boolean;
+}
+
+interface RelatedMap {
+  type: string;
+  mapId: string;
 }
 
 interface Agrupamento {
@@ -56,10 +63,45 @@ export interface ModelMetadata {
   mapasDisponiveis: { mapName: string; mapId: string }[];
 }
 
-export interface GeoJSONData {
+// Interface for subbacias.json GeoJSON file
+export interface geoJSON {
+  description: string;
+  geoJson: SubbaciasGeoJSON;
   name: string;
-  geoJson: any;
-  description?: string;
+}
+
+export interface SubbaciasGeoJSON {
+  type: 'FeatureCollection';
+  features: SubbaciaFeature[];
+}
+
+export interface SubbaciaFeature {
+  type: 'Feature';
+  geometry: {
+    type: 'Polygon' | 'MultiPolygon';
+    coordinates: number[][][] | number[][][][]; // 3D array for Polygon, 4D for MultiPolygon
+  };
+  properties: {
+    nome?: string;
+    cod?: string;
+    submercado?: string;
+    bacia?: string;
+    valorChuva?: number;
+  };
+}
+
+/**
+ * Interface for map data received from backend
+ */
+export interface MapData {
+  id: string;
+  name: string;
+  type: string;
+  unit: string;
+  values: Record<string, number>;
+  geoJson?: any;
+  min?: number;
+  max?: number;
 }
 
 @Injectable({
@@ -132,7 +174,7 @@ export class MapasService extends Service {
     );
   }
 
-  getSelectedMapValues(id: string): Observable<Map> {
+  getMapById(id: string): Observable<Map> {
     return this.get(`map/${id}`) as Observable<Map>;
   }
 
@@ -162,14 +204,14 @@ export class MapasService extends Service {
    * @param name Optional specific GeoJSON name to request
    * @returns Observable with GeoJSON data
    */
-  getGeoJSONData(name: string = 'subbacias'): Observable<GeoJSONData> {
+  getGeoJSONData(name: string = 'subbacias'): Observable<geoJSON> {
     if (this.geoJsonCache[name]) {
-      return new Observable(observer => {
+      return new Observable((observer) => {
         observer.next(this.geoJsonCache[name]);
         observer.complete();
       });
     }
-    
+
     return this.get(`geojson/${name}`).pipe(
       map((response: any) => {
         this.geoJsonCache[name] = response;
@@ -178,13 +220,16 @@ export class MapasService extends Service {
       catchError(this.handleError)
     );
   }
-  
+
   /**
-   * Gets a list of all available GeoJSON data
-   * @returns Observable with list of available GeoJSON data
+   * Get map data by ID from the backend
+   * @param mapId The unique identifier for the map
+   * @returns Observable with map data
    */
-  getAvailableGeoJSONData(): Observable<{name: string, description: string}[]> {
-    return this.get('geojson') as Observable<{name: string, description: string}[]>;
+  getMapDataById(mapId: string): Observable<MapData> {
+    return this.get(`${this.apiUrl}/mapas/${mapId}`).pipe(
+      map((response: any) => response as MapData)
+    );
   }
 
   private handleError(error: any): Observable<never> {

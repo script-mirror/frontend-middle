@@ -22,6 +22,7 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { group } from '@angular/animations';
 import { Observable } from 'rxjs';
 import { MatSelect } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 interface MapaResultado {
   dataRodada: string;
@@ -65,7 +66,7 @@ export interface dadosGrafico {
   dados: DadoProcessado[];
   measuringUnit: string;
   mapType: string;
-  graphColor: string; 
+  graphColor: string;
 }
 
 @Component({
@@ -77,13 +78,14 @@ export interface dadosGrafico {
     NgxMultipleDatesModule,
     FormsModule,
     ReactiveFormsModule,
+    MatCheckboxModule,
   ],
   templateUrl: './group-selecao-mapas.component.html',
   styleUrls: ['./group-selecao-mapas.component.css'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GroupSelecaoMapasComponent implements OnInit {
-  @Output() dadosGrafico = new EventEmitter<any[]>();
+  @Output() mapasSelecionados = new EventEmitter<Map[]>();
   @ViewChild('resultsSelect') resultsSelect!: MatSelect;
   @ViewChild('searchInput') searchInput!: ElementRef;
 
@@ -101,7 +103,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
   };
   selectedMembers: any[] = [];
   selectedMapsIDS: string[] = [];
-  selectedMapValues: any[] = [];
+  selectedMapValues: Map[] = [];
 
   modelosDisponiveis: any[] = [];
   rodadasDisponiveis: string[] = [];
@@ -125,22 +127,26 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
   filterResults(text: string) {
     this.searchText = text;
-    
+
     if (!text) {
       this.filteredMapasResultados = this.mapasResultadosGrouped;
       return;
     }
 
     const searchTerm = text.toLowerCase();
-    
+
+    const selectedMapIds = new Set(this.selectedMapsIDS);
+
     this.filteredMapasResultados = this.mapasResultadosGrouped
-      .map(group => ({
+      .map((group) => ({
         dataRodada: group.dataRodada,
-        mapas: group.mapas.filter(mapa => 
-          mapa.mapName.toLowerCase().includes(searchTerm)
-        )
+        mapas: group.mapas.filter(
+          (mapa) =>
+            mapa.mapName.toLowerCase().includes(searchTerm) ||
+            selectedMapIds.has(mapa._id)
+        ),
       }))
-      .filter(group => group.mapas.length > 0);
+      .filter((group) => group.mapas.length > 0);
   }
 
   clearSearch() {
@@ -170,7 +176,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       this.filteredMapasResultados = [];
       return;
     }
-    
+
     this.mapasService
       .findAllMetaDataByDataRodada(formattedDates)
       .subscribe((response) => {
@@ -180,26 +186,21 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   fillSelects(response: MetadadosDisponiveisResponse) {
-    this.modelosDisponiveis = response.modelosDisponiveis || []
+    this.modelosDisponiveis = response.modelosDisponiveis || [];
 
     this.rodadasDisponiveis = response.rodadasDisponiveis || [];
 
     this.prioridadesDisponiveis =
-      response.prioridadesDisponiveis?.filter((p) => p !== null).map((prioridade) => 
-        prioridade.toUpperCase()
-      ) || [];
-
-    this.gruposDisponiveis = response.gruposDisponiveis.map((grupo) => 
-      grupo.toUpperCase()
-    ) || [];
-
+      response.prioridadesDisponiveis
+        ?.filter((p) => p !== null)
+        .map((prioridade) => prioridade.toUpperCase()) || [];
+    this.gruposDisponiveis =
+      response.gruposDisponiveis.map((grupo) => grupo.toUpperCase()) || [];
     this.viesesDisponiveis = response.tiposViesDisponiveis || [];
 
     this.membrosDisponiveis = response.membrosDisponiveis || [];
-
-    this.tiposMapasDisponiveis = response.tiposMapasDisponiveis.map((tipo =>
-      tipo.toUpperCase()
-    )) || [];
+    this.tiposMapasDisponiveis =
+      response.tiposMapasDisponiveis.map((tipo) => tipo.toUpperCase()) || [];
 
     this.originalMapas = response.mapasDisponiveis.map((mapa) => {
       return this.parseMapName(mapa.mapName, mapa.mapId);
@@ -353,7 +354,9 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
       const grupoMatch =
         this.selectedCategorias.gruposSelecionados.length === 0 ||
-        this.selectedCategorias.gruposSelecionados.includes(mapa.grupo.toUpperCase());
+        this.selectedCategorias.gruposSelecionados.includes(
+          mapa.grupo.toUpperCase()
+        );
 
       const viesLabel = mapa.viez
         ? 'Com remoção de viés (Sem viés)'
@@ -368,7 +371,9 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
       const tipoMapaMatch =
         this.selectedCategorias.tiposMapasSelecionados.length === 0 ||
-        this.selectedCategorias.tiposMapasSelecionados.includes(mapa.tipo.toUpperCase());
+        this.selectedCategorias.tiposMapasSelecionados.includes(
+          mapa.tipo.toUpperCase()
+        );
 
       return (
         modelMatch &&
@@ -404,7 +409,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     if (novosMapsIDs.length < this.selectedMapsIDS.length) {
       this.selectedMapValues = this.selectedMapValues.filter((valor) =>
-        novosMapsIDs.includes(valor.id)
+        novosMapsIDs.includes(valor._id)
       );
       this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
     }
@@ -426,11 +431,11 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   getSelectedMapValues(id: string) {
-    this.mapasService.getSelectedMapValues(id).subscribe((response: Map) => {
+    this.mapasService.getMapById(id).subscribe((response: Map) => {
       const responseComId = { ...response, id };
 
       const index = this.selectedMapValues.findIndex(
-        (valor) => valor.id === id
+        (valor) => valor._id === id
       );
 
       if (index === -1) {
@@ -445,17 +450,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   atualizarGrafico() {
-    const dadosGrafico: dadosGrafico[] = this.selectedMapValues.map((valor) => {
-      return {
-        nome: valor.mapName,
-        dados: valor.dados,
-        graphColor: valor.color,
-        measuringUnit: valor.measuringUnit,
-        mapType: valor.mapType,
-      };
-    });
-
-    this.dadosGrafico.emit(dadosGrafico);
+    this.mapasSelecionados.emit(this.selectedMapValues);
   }
 
   private clearMapasDisponiveisSelecionados(): void {
