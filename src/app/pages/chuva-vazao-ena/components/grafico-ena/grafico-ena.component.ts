@@ -7,7 +7,11 @@ import {
 import { CommonModule } from '@angular/common';
 import { EChartsOption, LineSeriesOption } from 'echarts';
 import { MaterialModule } from '../../../../modules/material.module';
-import { SerieProcessada } from '../group-filter-mapas/group-filter-mapas.component';
+import type {
+  Map,
+  ValorMapa,
+  MapaContent,
+} from '../../../../services/ENA/mapas.service';
 
 @Component({
   selector: 'app-grafico-ena',
@@ -23,9 +27,9 @@ import { SerieProcessada } from '../group-filter-mapas/group-filter-mapas.compon
   providers: [provideEcharts()],
 })
 export class GraficoEnaComponent implements OnChanges {
-  @Input() dadosGrafico: SerieProcessada[] = [];
+  @Input() dadosGrafico: Map[] = [];
   chartOptions: EChartsOption = {};
-  private readonly colors = [
+  private readonly defaultColors = [
     '#5470C6',
     '#91CC75',
     '#EE6666',
@@ -72,8 +76,8 @@ export class GraficoEnaComponent implements OnChanges {
     // Get unique dates
     const todasDatas = new Set<string>();
     this.dadosGrafico.forEach((serie) => {
-      serie.dados.forEach((ponto: any) => {
-        todasDatas.add(ponto.data);
+      serie.data[0].valoresMapa.forEach((ponto: ValorMapa) => {
+        todasDatas.add(ponto.dataReferente.toString().split('T')[0]);
       });
     });
     const datas = Array.from(todasDatas).sort();
@@ -83,6 +87,12 @@ export class GraficoEnaComponent implements OnChanges {
     );
     const yAxes: any[] = [];
     const unidadeToIndex = new Map<string, number>();
+
+    // Extract colors from dadosGrafico or use default colors as fallback
+    const seriesColors = this.dadosGrafico.map(
+      (serie, index) =>
+        serie.color || this.defaultColors[index % this.defaultColors.length]
+    );
 
     Array.from(unidadesUnicas).forEach((unidade, index) => {
       unidadeToIndex.set(unidade, index);
@@ -100,7 +110,7 @@ export class GraficoEnaComponent implements OnChanges {
         axisLine: {
           show: true,
           lineStyle: {
-            color: this.colors[index % this.colors.length],
+            color: seriesColors[index % seriesColors.length],
           },
         },
         axisLabel: {
@@ -122,14 +132,34 @@ export class GraficoEnaComponent implements OnChanges {
 
     // Create series with corresponding yAxisIndex and type based on mapType
     const series = this.dadosGrafico.map((serie, index) => ({
-      name: serie.nome,
+      name: serie.mapName,
       type:
         this.defaultTypeByMapType.get(serie.mapType?.toLowerCase() || '') ||
         'line',
       yAxisIndex: unidadeToIndex.get(serie.measuringUnit),
+      // Use the color from the Map object or fall back to default color
+      color:
+        serie.color || this.defaultColors[index % this.defaultColors.length],
       data: datas.map((data) => {
-        const ponto = serie.dados.find((p: any) => p.data === data);
-        return ponto ? Number(ponto.valor) : null;
+        const ponto = serie.data.find((p: MapaContent) => {
+          if (p.valoresMapa && p.valoresMapa.length > 0) {
+            return p.valoresMapa.some(
+              (v: ValorMapa) =>
+                v.dataReferente && v.dataReferente.toString().includes(data)
+            );
+          }
+          return false;
+        });
+        if (ponto && ponto.valoresMapa && ponto.valoresMapa.length > 0) {
+          // Find the valor from valoresMapa that matches the date
+          const valorMapa = ponto.valoresMapa.find(
+            (v: ValorMapa) =>
+              v.dataReferente &&
+              v.dataReferente.toString().split('T')[0].includes(data)
+          );
+          return valorMapa ? Number(valorMapa.valor) : null;
+        }
+        return null;
       }),
     }));
 
@@ -150,7 +180,7 @@ export class GraficoEnaComponent implements OnChanges {
     const mapTypeOrder = ['chuva', 'vazao', 'ena'];
 
     this.chartOptions = {
-      color: this.colors,
+      color: seriesColors, // Use the extracted colors array instead of this.colors
       tooltip: {
         trigger: 'axis',
         axisPointer: {
@@ -360,7 +390,7 @@ export class GraficoEnaComponent implements OnChanges {
       },
       legend: {
         type: 'scroll',
-        data: this.dadosGrafico.map((serie) => serie.nome),
+        data: this.dadosGrafico.map((serie) => serie.mapName),
         top: '30px',
         textStyle: {
           color: '#FFFFFF',
@@ -402,12 +432,33 @@ export class GraficoEnaComponent implements OnChanges {
           type: 'slider',
           start: 0,
           end: 100,
+          xAxisIndex: 0,
         },
         {
           type: 'inside',
           start: 0,
           end: 100,
+          xAxisIndex: 0,
         },
+        // Y-axis dataZoom components - one for each y-axis
+        ...Array.from(unidadesUnicas).map((_, index) => ({
+          type: 'slider',
+          yAxisIndex: index,
+          start: 0,
+          end: 100,
+          orient: 'vertical' as const,
+          right: index % 2 === 0 ? 5 : undefined,
+          left: index % 2 === 1 ? 5 : undefined,
+          filterMode: 'empty' as const,
+        })),
+        ...Array.from(unidadesUnicas).map((_, index) => ({
+          type: 'inside',
+          yAxisIndex: index,
+          start: 0,
+          end: 100,
+          orient: 'vertical' as const,
+          filterMode: 'empty' as const,
+        })),
       ],
       series: series,
     };

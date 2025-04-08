@@ -1,5 +1,162 @@
-<body>
-    <div class="parameters">
-        <h1>Home</h1>
+<div class="home-container">
+    <!-- Cabeçalho com banner -->
+    <div class="hero-banner">
+      <div class="hero-content">
+        <h1>Bem-vindo ao Portal de Energia Raízen</h1>
+        <p>Plataforma de Inteligência para Precificação de Energia</p>
+      </div>
     </div>
-</body>
+  
+    <!-- Sobre a Equipe Middle -->
+    <mat-card class="team-card">
+      <mat-card-header>
+        <mat-card-title>Equipe Middle - Inteligência em Energia</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="team-description">
+          Nossa equipe é responsável pela inteligência analítica e estudos 
+          aprofundados para a precificação de energia. Utilizamos modelos 
+          estatísticos avançados, análise de dados históricos e previsões 
+          meteorológicas para fornecer insights que auxiliam nas decisões 
+          estratégicas de compra e venda de energia no mercado brasileiro.
+        </p>
+        <p class="team-description">
+          Desenvolvemos e mantemos ferramentas analíticas que permitem visualizar 
+          tendências de preços, analisar cenários de ENA (Energia Natural Afluente) 
+          e otimizar o portfolio de contratos de energia, garantindo a melhor 
+          rentabilidade e minimizando riscos nas operações.
+        </p>
+  
+        <h3 class="section-title">Nossa Equipe</h3>
+        <div class="team-members">
+          <div class="member-card" *ngFor="let member of teamMembers">
+            <div class="member-avatar" [style.backgroundImage]="'url(' + member.avatar + ')'"></div>
+            <div class="member-info">
+              <h4>{{member.name}}</h4>
+              <p>{{member.role}}</p>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  
+    <!-- Mural de Desenvolvimento -->
+    <mat-card class="dev-board-card">
+      <mat-card-header>
+        <mat-card-title>Mural de Desenvolvimento</mat-card-title>
+        <mat-card-subtitle>Últimas atualizações nos nossos repositórios</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-tabs>
+          <!-- Frontend Commits -->
+          <mat-tab label="Frontend">
+            <div class="commits-container">
+              <div class="commit-card" *ngFor="let commit of commits['frontend']">
+                <div class="commit-header">
+                  <mat-icon class="repo-icon frontend">code</mat-icon>
+                  <span class="commit-id">{{commit.id.substring(0, 7)}}</span>
+                  <span class="commit-date">{{formatDate(commit.date)}}</span>
+                </div>
+                <div class="commit-message">
+                  {{commit.message}}
+                </div>
+                <div class="commit-author">
+                  <mat-icon>person</mat-icon>
+                  <span>{{commit.author}}</span>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+          
+          <!-- Backend Commits -->
+          <mat-tab label="Backend">
+            <div class="commits-container">
+              <div class="commit-card" *ngFor="let commit of commits['backend']">
+                <div class="commit-header">
+                  <mat-icon class="repo-icon backend">storage</mat-icon>
+                  <span class="commit-id">{{commit.id.substring(0, 7)}}</span>
+                  <span class="commit-date">{{formatDate(commit.date)}}</span>
+                </div>
+                <div class="commit-message">
+                  {{commit.message}}
+                </div>
+                <div class="commit-author">
+                  <mat-icon>person</mat-icon>
+                  <span>{{commit.author}}</span>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+          
+          <!-- API Commits -->
+          <mat-tab label="API">
+            <div class="commits-container">
+              <div class="commit-card" *ngFor="let commit of commits['api']">
+                <div class="commit-header">
+                  <mat-icon class="repo-icon api">api</mat-icon>
+                  <span class="commit-id">{{commit.id.substring(0, 7)}}</span>
+                  <span class="commit-date">{{formatDate(commit.date)}}</span>
+                </div>
+                <div class="commit-message">
+                  {{commit.message}}
+                </div>
+                <div class="commit-author">
+                  <mat-icon>person</mat-icon>
+                  <span>{{commit.author}}</span>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tabs>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="card-token">
+      <mat-card-header>
+        <mat-card-title>Token de Acesso</mat-card-title>
+      </mat-card-header>  
+      <mat-card-content>
+        <p class="token-description">
+          Utilize o token de acesso abaixo para autenticar suas requisições à API 
+          do Portal de Energia Raízen. O token é válido por 24 horas e deve ser 
+          incluído no cabeçalho de todas as requisições HTTP.
+        </p> 
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="copyAccessTokenToClipboard()"
+        >
+          Copiar Token 
+        </button>
+      </mat-card-content>
+    </mat-card>
+    
+    
+  
+    <!-- Estatísticas -->
+    <div class="stats-container">
+      <mat-card class="stat-card">
+        <mat-icon>trending_up</mat-icon>
+        <div class="stat-number">1.458</div>
+        <div class="stat-label">Análises Realizadas</div>
+      </mat-card>
+      
+      <mat-card class="stat-card">
+        <mat-icon>bolt</mat-icon>
+        <div class="stat-number">125 GW</div>
+        <div class="stat-label">Energia Negociada</div>
+      </mat-card>
+      
+      <mat-card class="stat-card">
+        <mat-icon>insights</mat-icon>
+        <div class="stat-number">98.5%</div>
+        <div class="stat-label">Precisão do Modelo</div>
+      </mat-card>
+      
+      <mat-card class="stat-card">
+        <mat-icon>engineering</mat-icon>
+        <div class="stat-number">42</div>
+        <div class="stat-label">Projetos Concluídos</div>
+      </mat-card>
+    </div>
+  </div>

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AnalisesEnaComponent } from './analises-ena.component';
+import { GeographicMapsComponent } from './geographic-maps.component';
 
-describe('AnalisesEnaComponent', () => {
-  let component: AnalisesEnaComponent;
-  let fixture: ComponentFixture<AnalisesEnaComponent>;
+describe('GeographicMapsComponent', () => {
+  let component: GeographicMapsComponent;
+  let fixture: ComponentFixture<GeographicMapsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnalisesEnaComponent]
+      imports: [GeographicMapsComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AnalisesEnaComponent);
+    fixture = TestBed.createComponent(GeographicMapsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
