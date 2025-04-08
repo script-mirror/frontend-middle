@@ -41,6 +41,19 @@ body {
   width: 100%;
   flex: 0 0 auto;
   margin-bottom: 20px;
+  transition: height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+  max-height: 600px; /* adjust as needed */
+  opacity: 1;
+  overflow: hidden;
+}
+
+.maps-container.collapsed {
+  display: none;
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
 }
 
 .graphs-container {
