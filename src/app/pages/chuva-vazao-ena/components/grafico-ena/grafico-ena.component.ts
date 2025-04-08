@@ -29,7 +29,7 @@ import type {
 export class GraficoEnaComponent implements OnChanges {
   @Input() dadosGrafico: Map[] = [];
   chartOptions: EChartsOption = {};
-  private readonly colors = [
+  private readonly defaultColors = [
     '#5470C6',
     '#91CC75',
     '#EE6666',
@@ -88,6 +88,12 @@ export class GraficoEnaComponent implements OnChanges {
     const yAxes: any[] = [];
     const unidadeToIndex = new Map<string, number>();
 
+    // Extract colors from dadosGrafico or use default colors as fallback
+    const seriesColors = this.dadosGrafico.map(
+      (serie, index) =>
+        serie.color || this.defaultColors[index % this.defaultColors.length]
+    );
+
     Array.from(unidadesUnicas).forEach((unidade, index) => {
       unidadeToIndex.set(unidade, index);
 
@@ -104,7 +110,7 @@ export class GraficoEnaComponent implements OnChanges {
         axisLine: {
           show: true,
           lineStyle: {
-            color: this.colors[index % this.colors.length],
+            color: seriesColors[index % seriesColors.length],
           },
         },
         axisLabel: {
@@ -131,6 +137,9 @@ export class GraficoEnaComponent implements OnChanges {
         this.defaultTypeByMapType.get(serie.mapType?.toLowerCase() || '') ||
         'line',
       yAxisIndex: unidadeToIndex.get(serie.measuringUnit),
+      // Use the color from the Map object or fall back to default color
+      color:
+        serie.color || this.defaultColors[index % this.defaultColors.length],
       data: datas.map((data) => {
         const ponto = serie.data.find((p: MapaContent) => {
           if (p.valoresMapa && p.valoresMapa.length > 0) {
@@ -145,7 +154,8 @@ export class GraficoEnaComponent implements OnChanges {
           // Find the valor from valoresMapa that matches the date
           const valorMapa = ponto.valoresMapa.find(
             (v: ValorMapa) =>
-              v.dataReferente && v.dataReferente.toString().split('T')[0].includes(data)
+              v.dataReferente &&
+              v.dataReferente.toString().split('T')[0].includes(data)
           );
           return valorMapa ? Number(valorMapa.valor) : null;
         }
@@ -170,7 +180,7 @@ export class GraficoEnaComponent implements OnChanges {
     const mapTypeOrder = ['chuva', 'vazao', 'ena'];
 
     this.chartOptions = {
-      color: this.colors,
+      color: seriesColors, // Use the extracted colors array instead of this.colors
       tooltip: {
         trigger: 'axis',
         axisPointer: {

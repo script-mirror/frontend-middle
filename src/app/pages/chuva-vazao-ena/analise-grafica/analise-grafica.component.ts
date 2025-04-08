@@ -14,7 +14,7 @@ import { GroupFilterMapasComponent } from '../components/group-filter-mapas/grou
 import { GroupSelecaoRainMapasComponent } from '../components/group-selecao-rain-mapas/group-selecao-rain-mapas.component';
 import { MaterialModule } from '../../../modules/material.module';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { NgxEchartsModule, provideEcharts } from 'ngx-echarts';
+import { NgxEchartsModule } from 'ngx-echarts';
 import { GeographicMapsComponent } from '../components/geographic-maps/geographic-maps.component';
 import { Map } from '../../../services/ENA/mapas.service';
 @Component({
@@ -67,6 +67,8 @@ export class AnalisesEnaComponent implements OnInit {
   @ViewChild('topParametersBox') topParametersBox!: ElementRef;
 
   mapAvailable = true;
+
+  constructor() {}
 
   ngOnInit(): void {}
 

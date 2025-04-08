@@ -1,4 +1,225 @@
-mat-card{
+mat-card {
     background-color: rgb(43, 43, 43);
-    height: 380px; /* Further reduced from 280px to 220px */
+    height: 380px;
+    position: relative;
+    transition: height 0.3s ease-in-out;
+    overflow: hidden;
+}
+
+mat-card.collapsed {
+    height: auto;
+    min-height: unset;
+}
+
+mat-card-content.hidden {
+    height: 0;
+    opacity: 0;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+mat-card-content {
+    transition: all 0.3s ease-in-out;
+    height: 330px;
+    opacity: 1;
+}
+
+mat-card-title {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+mat-card-header {
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    padding: 8px 16px;
+    transition: background-color 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+mat-card-header.light-background mat-card-title {
+    color: #333333;
+}
+
+/* Legend toggle button */
+.legend-control {
+    margin-left: auto;
+}
+
+.legend-toggle-btn {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+}
+
+.legend-toggle-btn:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.legend-icon {
+    font-size: 16px;
+}
+
+/* Legend styling - improved for visibility */
+.info {
+    padding: 8px 10px;
+    font: 14px/16px Arial, Helvetica, sans-serif;
+    background: rgba(40, 40, 40, 0.9);
+    color: #fff;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+    border-radius: 5px;
+    max-width: 200px;
+    z-index: 1000 !important;
+    pointer-events: auto !important;
+}
+
+.info h4 {
+    margin: 0 0 8px;
+    color: #fff;
+    text-align: center;
+    font-weight: bold;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    padding-bottom: 5px;
+}
+
+.legend {
+    line-height: 20px;
+    color: #fff;
+    z-index: 1000 !important;
+}
+
+.legend i {
+    width: 18px;
+    height: 18px;
+    float: left;
+    margin-right: 8px;
+    opacity: 0.9;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.legend-item {
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.legend-item span {
+    display: inline-block;
+}
+
+/* Ensure Leaflet controls are visible */
+.leaflet-control-container {
+    z-index: 10000 !important;
+    position: absolute !important;
+    pointer-events: auto !important;
+}
+
+.leaflet-control {
+    z-index: 1000 !important;
+    pointer-events: auto !important;
+    clear: both !important;
+}
+
+/* Ensure the Leaflet map container allows the legend to be visible */
+.leaflet-container {
+    z-index: 1;
+}
+
+/* Strengthen legend styles by making them more specific and !important for overriding Leaflet defaults */
+.leaflet-control.info.legend {
+    background-color: rgba(40, 40, 40, 0.95) !important;
+    color: #fff !important;
+    padding: 10px !important;
+    border-radius: 5px !important;
+    width: 180px !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.6) !important;
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+    margin: 0 !important;
+    font-family: Arial, sans-serif !important;
+}
+
+.leaflet-control.info.legend h4 {
+    margin: 0 0 8px !important;
+    color: #fff !important;
+    text-align: center !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3) !important;
+    padding-bottom: 5px !important;
+}
+
+.leaflet-control.info.legend i,
+.leaflet-control.info.legend span[style*="background-color"] {
+    display: inline-block !important;
+    width: 18px !important;
+    height: 18px !important;
+    margin-right: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    opacity: 1 !important;
+}
+
+.leaflet-control.info.legend .legend-item,
+.leaflet-control.info.legend div[style*="display: flex"] {
+    display: flex !important;
+    align-items: center !important;
+    margin-bottom: 5px !important;
+    white-space: nowrap !important;
+}
+
+/* Target span elements to ensure they display correctly */
+.leaflet-control.info.legend span:not([style*="background-color"]) {
+    display: inline-block !important;
+    color: #fff !important;
+}
+
+/* Simplify legend control styles */
+.leaflet-legend {
+    background-color: rgba(40, 40, 40, 0.9) !important;
+    color: white !important;
+    border-radius: 4px !important;
+    padding: 8px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+    font-size: 12px !important;
+    z-index: 1000 !important;
+}
+
+/* Add higher z-index to ensure legend is visible */
+.leaflet-bottom.leaflet-right {
+    z-index: 1000 !important;
+    position: absolute !important;
+    bottom: 10px !important;
+    right: 10px !important;
+}
+
+/* Ensure the map container doesn't obscure controls */
+.map-container {
+    height: 300px;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+
+/* This ensures the leaflet attribution is visible but doesn't interfere with our controls */
+.leaflet-control-attribution {
+    z-index: 999 !important;
+    font-size: 9px !important;
+    opacity: 0.7 !important;
 }

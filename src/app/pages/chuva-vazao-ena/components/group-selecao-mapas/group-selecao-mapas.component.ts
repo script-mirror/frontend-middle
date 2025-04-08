@@ -22,6 +22,7 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { group } from '@angular/animations';
 import { Observable } from 'rxjs';
 import { MatSelect } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 interface MapaResultado {
   dataRodada: string;
@@ -65,6 +66,7 @@ interface MapResponse {
     NgxMultipleDatesModule,
     FormsModule,
     ReactiveFormsModule,
+    MatCheckboxModule,
   ],
   templateUrl: './group-selecao-mapas.component.html',
   styleUrls: ['./group-selecao-mapas.component.css'],
@@ -121,15 +123,15 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     const searchTerm = text.toLowerCase();
 
-    // Create a map of all selected map IDs for fast lookup
     const selectedMapIds = new Set(this.selectedMapsIDS);
 
-    // Get results that match search term or are already selected
     this.filteredMapasResultados = this.mapasResultadosGrouped
       .map((group) => ({
         dataRodada: group.dataRodada,
-        mapas: group.mapas.filter((mapa) =>
-          mapa.mapName.toLowerCase().includes(searchTerm) || selectedMapIds.has(mapa._id)
+        mapas: group.mapas.filter(
+          (mapa) =>
+            mapa.mapName.toLowerCase().includes(searchTerm) ||
+            selectedMapIds.has(mapa._id)
         ),
       }))
       .filter((group) => group.mapas.length > 0);
