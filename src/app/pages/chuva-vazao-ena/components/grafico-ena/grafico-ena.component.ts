@@ -111,6 +111,10 @@ export class GraficoEnaComponent implements OnChanges {
           show: true,
           lineStyle: {
             color: seriesColors[index % seriesColors.length],
+            type:
+              this.dadosGrafico[index]?.graphType === 'dashed'
+                ? 'dashed'
+                : 'solid',
           },
         },
         axisLabel: {
@@ -140,6 +144,7 @@ export class GraficoEnaComponent implements OnChanges {
       // Use the color from the Map object or fall back to default color
       color:
         serie.color || this.defaultColors[index % this.defaultColors.length],
+      graphType: serie.graphType,
       data: datas.map((data) => {
         const ponto = serie.data.find((p: MapaContent) => {
           if (p.valoresMapa && p.valoresMapa.length > 0) {

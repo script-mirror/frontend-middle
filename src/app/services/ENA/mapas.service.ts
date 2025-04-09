@@ -26,6 +26,7 @@ export interface Map {
   data: MapaContent[];
   relatedMaps: RelatedMap[];
   mapAvailable?: boolean;
+  graphType?: string;
 }
 
 interface RelatedMap {
