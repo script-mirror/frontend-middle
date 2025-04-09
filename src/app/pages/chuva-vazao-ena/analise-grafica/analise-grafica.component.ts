@@ -61,6 +61,7 @@ export class AnaliseGraficaComponent implements OnInit {
   animationState: string = 'visible';
   dadosGraficoAtual: Map[] = [];
   mapasEscolhidos: Map[] = [];
+  showMapsContainer: boolean = false; // New property to control maps visibility
   @ViewChild('parametersBox') parametersBox!: ElementRef;
   @ViewChild('graphicContent') graphicContent!: ElementRef;
   @ViewChild('mapsContent') mapsContent!: ElementRef;
@@ -107,6 +108,10 @@ export class AnaliseGraficaComponent implements OnInit {
     if (this.mapsContent) {
       this.mapsContent.nativeElement.classList.toggle('expanded');
     }
+  }
+
+  toggleMapsContainer() {
+    this.showMapsContainer = !this.showMapsContainer;
   }
 
   hasAvailableMaps(): boolean {
