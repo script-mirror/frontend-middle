@@ -1,4 +1,4 @@
-<div class="parametersInputs">
+<div class="parametersInputs" [class.loading-blur]="isLoading">
   <mat-form-field appearance="outline">
     <mat-label>Nome da Aba</mat-label>
     <input style="color: #ffffff" matInput aria-label="Nome da Aba" />
@@ -23,7 +23,7 @@
     </mat-form-field>
   </div>
 
-  <div class="parametersGroups" *ngIf="agrupamentos.length > 0">
+  <div class="parametersGroups">
     <mat-form-field appearance="outline">
       <mat-label>Agrupar por</mat-label>
       <mat-select
@@ -41,11 +41,10 @@
       <mat-label>Agrupamentos</mat-label>
       <mat-select
         style="color: #ffffff"
-        [(ngModel)]="selectedAgrupamentoDisponivel"
-        [disabled]="!agrupamentosDisponiveis.length"
+        [(ngModel)]="selectedAgrupamentoValor"
       >
         <mat-option
-          *ngFor="let option of agrupamentosDisponiveis"
+          *ngFor="let option of agrupamentoValores"
           [value]="option.value"
         >
           {{ option.viewValue }}
@@ -74,8 +73,14 @@
       class="btnPlotar"
       (click)="plotGraph()"
       type="button"
+      [disabled]="isLoading"
     >
-      PLOTAR
+      {{ isLoading ? 'PROCESSANDO...' : 'PLOTAR' }}
     </button>
   </div>
+</div>
+
+<div class="loading-overlay" *ngIf="isLoading">
+  <mat-spinner></mat-spinner>
+  <p class="loading-text">Processando dados...</p>
 </div>

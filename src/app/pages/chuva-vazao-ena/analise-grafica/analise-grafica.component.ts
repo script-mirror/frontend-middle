@@ -78,7 +78,9 @@ export class AnaliseGraficaComponent implements OnInit {
   }
 
   defineMapasEscolhidos(mapas: Map[]) {
-    this.mapasEscolhidos = mapas;
+    console.log('defineMapasEscolhidos recebeu', mapas?.length || 0, 'mapas');
+    // Ensure we're creating a new array reference to trigger change detection
+    this.mapasEscolhidos = [...mapas];
   }
 
   toggleComponents() {

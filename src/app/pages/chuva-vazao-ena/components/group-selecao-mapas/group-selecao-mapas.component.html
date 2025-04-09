@@ -1,4 +1,4 @@
-<div class="filtersBox">
+<div class="filtersBox" [class.loading-blur]="isLoading || selectAllLoading">
   <mat-form-field class="dates-mat" appearance="outline">
     <mat-label class="dates-label">Previsões do dia</mat-label>
     <ngx-multiple-dates
@@ -147,10 +147,15 @@
     </mat-select>
   </mat-form-field>
 
-  <button mat-raised-button color="primary" (click)="selectAllMaps()">
-    TODOS
+  <button mat-raised-button color="primary" (click)="selectAllMaps()" [disabled]="selectAllLoading">
+    {{ selectAllLoading ? 'CARREGANDO...' : 'TODOS' }}
   </button>
   <button mat-raised-button color="primary" (click)="clearSelections()">
     LIMPAR
   </button>
+</div>
+
+<div class="loading-overlay" *ngIf="isLoading || selectAllLoading">
+  <mat-spinner></mat-spinner>
+  <p class="loading-text">{{ selectAllLoading ? 'Carregando todos os mapas...' : 'Carregando metadados...' }}</p>
 </div>

@@ -56,7 +56,7 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
   @Output() mapasFiltradosPeloUsuario = new EventEmitter<any>();
   @Input() mapasEscolhidos: Map[] = [];
 
-  fontes: Option[] = [];
+  // Filtros:
   bases: Option[] = [
     { value: 'diario', viewValue: 'Diário' },
     { value: 'semanal', viewValue: 'Semanal' },
@@ -67,72 +67,96 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
     { value: 'MLT', viewValue: 'MLT' },
   ];
   agrupamentos: Option[] = [];
-  agrupamentosDisponiveis: Option[] = [];
+  agrupamentoValores: Option[] = [];
   datasAnaliseAcomph: Date[] = [];
+
   mapValues: any[] = [];
 
-  selectedFonte!: string;
   selectedBase: string = 'diario';
   selectedMedida: string = 'padrao';
   selectedAgrupamento!: string;
-  selectedAgrupamentoDisponivel!: string;
+  selectedAgrupamentoValor!: string;
+
+  // Adicionar variável de loading
+  isLoading: boolean = false;
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    // Initialize filters if mapas are already available when component initializes
+    if (this.mapasEscolhidos && this.mapasEscolhidos.length > 0) {
+      this.preencherFiltroAgrupamentos(this.mapasEscolhidos);
+    }
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['mapasEscolhidos']) {
       const mapas = changes['mapasEscolhidos'].currentValue;
-      if (mapas && mapas.length > 0) {
-        this.preencherOpcoesFiltros(mapas);
+      console.log('mapasEscolhidos changed:', mapas?.length || 0, 'mapas');
+
+      // Ativa loading quando recebe novos mapas
+      if (mapas && Array.isArray(mapas) && mapas.length > 0) {
+        this.isLoading = true;
+        console.log('Preenchendo filtros com', mapas.length, 'mapas');
+
+        // Adiciona timeout para dar tempo ao processamento
+        setTimeout(() => {
+          this.preencherFiltroAgrupamentos(mapas);
+          this.isLoading = false;
+        }, 0);
       } else {
+        console.log('Limpando filtros');
         this.limparFiltros();
       }
     }
   }
 
-  private preencherOpcoesFiltros(mapas: Map[]): void {
-    const medidasSet = new Set<string>();
+  private preencherFiltroAgrupamentos(mapas: Map[]): void {
+    console.log(
+      'Iniciando preenchimento de agrupamentos com',
+      mapas.length,
+      'mapas'
+    );
     const agrupamentosSet = new Set<string>();
 
-    mapas.forEach((mapa) => {
-      if (mapa.measuringUnit) {
-        medidasSet.add(mapa.measuringUnit);
+    // Make sure we handle empty or invalid map data
+    mapas.forEach((mapa, index) => {
+      if (mapa && mapa.data && Array.isArray(mapa.data)) {
+        console.log(`Mapa ${index} tem ${mapa.data.length} itens de data`);
+        mapa.data.forEach((item: MapaContent) => {
+          if (item && item.agrupamento) {
+            agrupamentosSet.add(item.agrupamento);
+          }
+        });
+      } else {
+        console.warn(`Mapa ${index} não possui estrutura de dados válida`);
       }
-
-      mapa.data.forEach((item: MapaContent) => {
-        if (item.agrupamento) {
-          agrupamentosSet.add(item.agrupamento);
-        }
-      });
     });
 
-    this.medidas = Array.from(medidasSet).map((medida) => ({
-      value: medida.toLowerCase(),
-      viewValue: medida === 'MLT' ? '%MLT' : medida,
-    }));
+    console.log('Agrupamentos encontrados:', agrupamentosSet.size);
 
     this.agrupamentos = Array.from(agrupamentosSet).map((ag) => ({
       value: ag.toLowerCase(),
       viewValue: ag.charAt(0).toUpperCase() + ag.slice(1),
     }));
 
-    if (this.medidas.length > 0) {
-      this.selectedMedida = this.medidas[0].value;
-    }
+    console.log('Agrupamentos processados:', this.agrupamentos.length);
+
     if (this.agrupamentos.length > 0) {
       this.selectedAgrupamento = this.agrupamentos[0].value;
-      this.atualizarAgrupamentosDisponiveis();
+      console.log('Selecionando agrupamento:', this.selectedAgrupamento);
+      this.atualizarAgrupamentoValores();
+    } else {
+      console.warn('Nenhum agrupamento disponível para seleção');
     }
   }
 
   private limparFiltros(): void {
     this.agrupamentos = [];
-    this.agrupamentosDisponiveis = [];
+    this.agrupamentoValores = [];
 
     this.selectedAgrupamento = '';
-    this.selectedAgrupamentoDisponivel = '';
+    this.selectedAgrupamentoValor = '';
   }
 
   onDatesChange(event: any): void {
@@ -141,35 +165,64 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
 
   onAgrupamentosChange(event: any): void {
     this.selectedAgrupamento = event.value;
-    this.atualizarAgrupamentosDisponiveis();
+    this.atualizarAgrupamentoValores();
   }
 
-  private atualizarAgrupamentosDisponiveis(): void {
-    if (!this.selectedAgrupamento || !this.mapasEscolhidos.length) return;
+  private atualizarAgrupamentoValores(): void {
+    if (!this.selectedAgrupamento || !this.mapasEscolhidos.length) {
+      console.warn(
+        'Não é possível atualizar valores de agrupamento: agrupamento não selecionado ou mapas não disponíveis'
+      );
+      return;
+    }
 
-    const agrupamentos = new Set<string>();
+    console.log(
+      'Atualizando valores para agrupamento:',
+      this.selectedAgrupamento
+    );
+    const agrupamentoValores = new Set<string>();
 
-    this.mapasEscolhidos.forEach((mapa) => {
+    this.mapasEscolhidos.forEach((mapa, index) => {
+      if (!mapa.data) {
+        console.warn(`Mapa ${index} não possui dados válidos`);
+        return;
+      }
+
       mapa.data.forEach((item: MapaContent) => {
         if (
+          item.agrupamento &&
           item.agrupamento.toLowerCase() ===
-          this.selectedAgrupamento.toLowerCase()
+            this.selectedAgrupamento.toLowerCase()
         ) {
           item.valoresMapa.forEach((valor: ValorMapa) => {
-            agrupamentos.add(valor.valorAgrupamento.trim());
+            if (valor.valorAgrupamento) {
+              agrupamentoValores.add(valor.valorAgrupamento.trim());
+            }
           });
         }
       });
     });
 
-    this.agrupamentosDisponiveis = Array.from(agrupamentos).map((valor) => ({
+    console.log('Valores de agrupamento encontrados:', agrupamentoValores.size);
+
+    this.agrupamentoValores = Array.from(agrupamentoValores).map((valor) => ({
       value: valor,
       viewValue: valor,
     }));
 
-    if (this.agrupamentosDisponiveis.length > 0) {
-      this.selectedAgrupamentoDisponivel =
-        this.agrupamentosDisponiveis[0].value;
+    console.log(
+      'Valores de agrupamento processados:',
+      this.agrupamentoValores.length
+    );
+
+    if (this.agrupamentoValores.length > 0) {
+      this.selectedAgrupamentoValor = this.agrupamentoValores[0].value;
+      console.log(
+        'Selecionando valor de agrupamento:',
+        this.selectedAgrupamentoValor
+      );
+    } else {
+      console.warn('Nenhum valor de agrupamento disponível para seleção');
     }
   }
 
@@ -181,10 +234,14 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
 
     if (!this.selectedAgrupamento && this.agrupamentos.length > 0) {
       this.selectedAgrupamento = this.agrupamentos[0].value;
-      this.atualizarAgrupamentosDisponiveis();
+      this.atualizarAgrupamentoValores();
     }
 
-    this.processAndEmitData();
+    this.isLoading = true;
+    setTimeout(() => {
+      this.processAndEmitData();
+      this.isLoading = false;
+    }, 0);
   }
 
   private processAndEmitData() {
@@ -204,8 +261,7 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
         mapaProcessado.data.forEach((item: MapaContent) => {
           item.valoresMapa = item.valoresMapa.filter(
             (valor: ValorMapa) =>
-              valor.valorAgrupamento.trim() ===
-              this.selectedAgrupamentoDisponivel
+              valor.valorAgrupamento.trim() === this.selectedAgrupamentoValor
           );
         });
 
@@ -218,47 +274,5 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
       );
 
     this.mapasFiltradosPeloUsuario.emit(dadosProcessados);
-  }
-
-  private agruparDadosPorPeriodo(dados: any[], base: string): any[] {
-    if (!dados || dados.length === 0) return [];
-
-    const dadosAgrupados = new Map<string, DadoAgregado>();
-
-    dados.forEach((item) => {
-      const data = new Date(item.dataReferente);
-      let chave: string;
-
-      switch (base) {
-        case 'mensal':
-          chave = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(
-            2,
-            '0'
-          )}`;
-          break;
-        case 'semanal':
-          const primeiroDiaSemana = new Date(data);
-          primeiroDiaSemana.setDate(data.getDate() - ((data.getDay() + 6) % 7));
-          chave = primeiroDiaSemana.toISOString().split('T')[0];
-          break;
-        default: // diário
-          chave = data.toISOString().split('T')[0];
-      }
-
-      if (!dadosAgrupados.has(chave)) {
-        dadosAgrupados.set(chave, { data: chave, valor: 0, count: 0 });
-      }
-
-      const agregado = dadosAgrupados.get(chave)!;
-      agregado.valor += item.valor;
-      agregado.count += 1;
-    });
-
-    return Array.from(dadosAgrupados.values())
-      .map(({ data, valor, count }) => ({
-        data,
-        valor: valor / count,
-      }))
-      .sort((a, b) => a.data.localeCompare(b.data));
   }
 }

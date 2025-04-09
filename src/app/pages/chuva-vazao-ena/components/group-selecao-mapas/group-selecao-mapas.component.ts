@@ -119,6 +119,10 @@ export class GroupSelecaoMapasComponent implements OnInit {
   private mapasSolicitados: Set<string> = new Set();
   private originalMapas: any[] = [];
 
+  // Adicionar variável de controle de loading
+  isLoading: boolean = false;
+  selectAllLoading: boolean = false;
+
   constructor(private mapasService: MapasService) {}
 
   ngOnInit() {
@@ -177,12 +181,21 @@ export class GroupSelecaoMapasComponent implements OnInit {
       return;
     }
 
-    this.mapasService
-      .findAllMetaDataByDataRodada(formattedDates)
-      .subscribe((response) => {
+    // Ativar loading antes da requisição
+    this.isLoading = true;
+
+    this.mapasService.findAllMetaDataByDataRodada(formattedDates).subscribe({
+      next: (response) => {
         this.fillSelects(response);
         this.fillMapasDisponiveis();
-      });
+        // Desativar loading após processar os dados
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Erro ao buscar metadados:', error);
+        this.isLoading = false;
+      },
+    });
   }
 
   fillSelects(response: MetadadosDisponiveisResponse) {
@@ -431,21 +444,29 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   getSelectedMapValues(id: string) {
-    this.mapasService.getMapById(id).subscribe((response: Map) => {
-      const responseComId = { ...response, id };
+    this.mapasService.getMapById(id).subscribe({
+      next: (response: Map) => {
+        const responseComId = { ...response, id };
 
-      const index = this.selectedMapValues.findIndex(
-        (valor) => valor._id === id
-      );
+        const index = this.selectedMapValues.findIndex(
+          (valor) => valor._id === id
+        );
 
-      if (index === -1) {
-        this.selectedMapValues.push(responseComId);
-      } else {
-        this.selectedMapValues[index] = responseComId;
-      }
+        if (index === -1) {
+          this.selectedMapValues.push(responseComId);
+        } else {
+          this.selectedMapValues[index] = responseComId;
+        }
 
-      this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
-      this.atualizarGrafico();
+        this.mapasService.processAndUpdateMapAggregation(
+          this.selectedMapValues
+        );
+        this.atualizarGrafico();
+      },
+      error: (error) => {
+        console.error(`Error fetching map ${id}:`, error);
+        this.mapasSolicitados.delete(id); // Remover do conjunto para permitir tentar novamente
+      },
     });
   }
 
@@ -505,15 +526,58 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     this.selectedMapsIDS = allMapIds;
 
-    allMapIds.forEach((id) => {
+    // Ativar loading antes de buscar todos os mapas
+    this.selectAllLoading = true;
+
+    // Count for tracking fetched maps
+    let fetchedCount = 0;
+    const totalToFetch = allMapIds.length;
+
+    console.log(`Fetching ${totalToFetch} maps with Select All`);
+
+    // Use Promise.all to ensure all maps are fetched before updating
+    const fetchPromises = allMapIds.map((id) => {
       if (!this.mapasSolicitados.has(id)) {
         this.mapasSolicitados.add(id);
-        this.getSelectedMapValues(id);
+
+        // Return a Promise for each map fetch
+        return new Promise<void>((resolve) => {
+          this.mapasService.getMapById(id).subscribe(
+            (response: Map) => {
+              const responseComId = { ...response, _id: id };
+
+              const index = this.selectedMapValues.findIndex(
+                (valor) => valor._id === id
+              );
+
+              if (index === -1) {
+                this.selectedMapValues.push(responseComId);
+              } else {
+                this.selectedMapValues[index] = responseComId;
+              }
+
+              fetchedCount++;
+              console.log(`Fetched map ${fetchedCount}/${totalToFetch}: ${id}`);
+              resolve();
+            },
+            (error) => {
+              console.error(`Error fetching map ${id}:`, error);
+              resolve(); // Still resolve to continue with other maps
+            }
+          );
+        });
+      } else {
+        return Promise.resolve(); // Already fetched, just resolve
       }
     });
 
-    if (allMapIds.every((id) => this.mapasSolicitados.has(id))) {
+    // Wait for all maps to be fetched before updating UI
+    Promise.all(fetchPromises).then(() => {
+      console.log(`All ${fetchedCount} maps fetched, updating UI`);
+      this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
       this.atualizarGrafico();
-    }
+      // Desativar loading após processar todos os mapas
+      this.selectAllLoading = false;
+    });
   }
 }
