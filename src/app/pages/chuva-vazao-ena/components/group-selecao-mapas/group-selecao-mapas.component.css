@@ -133,7 +133,6 @@ button.mat-mdc-raised-button {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background-color: rgba(0, 0, 0, 0.5);
   z-index: 9999;
 }
 
@@ -141,4 +140,5 @@ button.mat-mdc-raised-button {
   color: white;
   margin-top: 16px;
   font-weight: bold;
+  font-family: "Roboto", sans-serif;
 }

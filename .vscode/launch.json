@@ -4,7 +4,7 @@
   "configurations": [
     {
       "name": "Debug Angular Edge Production",
-      "type": "chrome",
+      "type": "msedge",
       "request": "launch",
       "preLaunchTask": "npm: start:prod:debug",
       "postDebugTask": "Terminate All Tasks",
