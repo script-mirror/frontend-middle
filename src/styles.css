@@ -6,6 +6,8 @@
   -ms-overflow-style: none;
   /* For older Firefox */
   overflow: -moz-scrollbars-none;
+
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 /* Firefox 64+ */
