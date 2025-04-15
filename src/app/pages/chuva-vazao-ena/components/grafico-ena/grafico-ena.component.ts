@@ -1,4 +1,14 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  AfterViewInit,
+  OnDestroy,
+} from '@angular/core';
 import {
   NgxEchartsDirective,
   provideEcharts,
@@ -26,9 +36,27 @@ import type {
   styleUrl: './grafico-ena.component.css',
   providers: [provideEcharts()],
 })
-export class GraficoEnaComponent implements OnChanges {
+export class GraficoEnaComponent
+  implements OnInit, OnChanges, AfterViewInit, OnDestroy
+{
   @Input() dadosGrafico: Map[] = [];
+  @ViewChild('chartContainer') chartContainer?: ElementRef;
+
   chartOptions: EChartsOption = {};
+  initOpts: object = {
+    renderer: 'canvas',
+    width: '100%', // Set to 100% to match container
+    height: '100%', // Set to 100% to match container
+  };
+
+  isUpdating: boolean = false; // Track when chart is updating
+  private previousData: Map[] = []; // Store previous data for comparison
+  private updateTimeout: any = null; // Timeout for update delay
+  private resizeObserver?: ResizeObserver;
+  private chartInstance: any = null;
+  private chartInitialized: boolean = false;
+  private resizeTimeout: any = null;
+
   private readonly defaultColors = [
     '#5470C6',
     '#91CC75',
@@ -46,9 +74,155 @@ export class GraficoEnaComponent implements OnChanges {
     ['ena', 'line'],
   ]);
 
+  ngOnInit() {
+    this.setupResizeHandling();
+  }
+
+  ngAfterViewInit() {
+    // Force chart to initialize with proper dimensions
+    setTimeout(() => {
+      this.updateChartSize();
+    }, 200);
+  }
+
+  ngOnDestroy() {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    }
+
+    window.removeEventListener('resize', this.onWindowResize);
+
+    if (this.resizeTimeout) {
+      clearTimeout(this.resizeTimeout);
+    }
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['dadosGrafico']) {
-      this.atualizarGrafico();
+      // Check if data has actually changed
+      if (this.hasDataChanged(this.previousData, this.dadosGrafico)) {
+        // Trigger the update animation
+        this.isUpdating = true;
+
+        // Store a copy of the current data
+        this.previousData = [...this.dadosGrafico];
+
+        // Use timeout to create a visual transition
+        if (this.updateTimeout) {
+          clearTimeout(this.updateTimeout);
+        }
+
+        this.updateTimeout = setTimeout(() => {
+          this.atualizarGrafico();
+
+          // End the updating state after the chart has been updated
+          setTimeout(() => {
+            this.isUpdating = false;
+          }, 300);
+        }, 200); // Short delay before updating
+      } else {
+        // Data hasn't changed meaningfully, just update without animation
+        this.atualizarGrafico();
+      }
+
+      setTimeout(() => {
+        this.updateChartSize();
+      }, 300);
+    }
+  }
+
+  onChartInit(event: any) {
+    this.chartInstance = event;
+    this.chartInitialized = true;
+
+    // Enable transition animation in the chart
+    this.chartInstance.setOption({
+      transition: ['all'],
+      animationDuration: 500,
+      animationEasing: 'cubicOut',
+      animationThreshold: 2000, // Increase threshold to ensure animation runs
+    });
+
+    // After chart initialization, update its size with a longer delay to ensure container is sized
+    setTimeout(() => {
+      this.updateChartSize();
+    }, 300);
+  }
+
+  private setupResizeHandling() {
+    // Setup window resize listener
+    this.onWindowResize = this.onWindowResize.bind(this);
+    window.addEventListener('resize', this.onWindowResize);
+
+    // Use ResizeObserver if available
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver((entries) => {
+        this.debounceResize();
+      });
+
+      // Wait for view to be initialized
+      setTimeout(() => {
+        if (this.chartContainer?.nativeElement) {
+          this.resizeObserver?.observe(this.chartContainer.nativeElement);
+        }
+
+        // Also observe the parent container
+        const parentElement = document.querySelector('.boxGraphicContent');
+        if (parentElement) {
+          this.resizeObserver?.observe(parentElement);
+        }
+      }, 100);
+    }
+  }
+
+  private onWindowResize() {
+    this.debounceResize();
+  }
+
+  private debounceResize() {
+    if (this.resizeTimeout) {
+      clearTimeout(this.resizeTimeout);
+    }
+
+    this.resizeTimeout = setTimeout(() => {
+      this.updateChartSize();
+    }, 100);
+  }
+
+  private updateChartSize() {
+    if (!this.chartInstance || !this.chartInitialized) {
+      return;
+    }
+
+    try {
+      // Get container dimensions
+      const container = this.chartContainer?.nativeElement;
+      if (container) {
+        const parentElement = document.querySelector('.boxGraphicContent');
+        if (parentElement) {
+          // Use the full available width and height
+          const width = parentElement.clientWidth || 800;
+          const height = parentElement.clientHeight || 600;
+
+          // Set explicit dimensions
+          this.chartInstance.resize({
+            width: width,
+            height: height,
+          });
+
+          // Also ensure the container div has correct dimensions
+          container.style.width = '100%';
+          container.style.height = '100%';
+
+          // Additional force resize of parent containers
+          const graficoDiv = container.closest('.grafico');
+          if (graficoDiv) {
+            graficoDiv.style.height = '100%';
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error resizing chart:', error);
     }
   }
 
@@ -185,7 +359,13 @@ export class GraficoEnaComponent implements OnChanges {
     const mapTypeOrder = ['chuva', 'vazao', 'ena'];
 
     this.chartOptions = {
-      color: seriesColors, // Use the extracted colors array instead of this.colors
+      color: seriesColors,
+      transition: ['all'], // Enable smooth transitions for all properties
+      animationDuration: 500, // Duration of animation in milliseconds
+      animationEasing: 'cubicOut', // Animation easing function
+      animationThreshold: 2000, // Increase threshold to ensure animation runs
+      animationDurationUpdate: 500, // Duration for updates
+      animationEasingUpdate: 'cubicOut', // Easing function for updates
       tooltip: {
         trigger: 'axis',
         axisPointer: {
@@ -310,10 +490,11 @@ export class GraficoEnaComponent implements OnChanges {
         },
       },
       grid: {
-        right: '5%',
         left: '5%',
+        right: '5%',
         top: '80px',
         bottom: '100px',
+        containLabel: true,
       },
       toolbox: {
         feature: {
@@ -466,7 +647,44 @@ export class GraficoEnaComponent implements OnChanges {
         })),
       ],
       series: series,
+      animation: true, // Enable animation for better visual feedback
     };
+
+    // After setting chart options, update chart size
+    if (this.chartInitialized) {
+      setTimeout(() => {
+        this.updateChartSize();
+
+        // If we have a chart instance, apply animation settings
+        if (this.chartInstance) {
+          this.chartInstance.setOption({
+            animation: true,
+            animationDuration: 500,
+            animationEasing: 'cubicOut',
+            animationDurationUpdate: 500,
+            animationEasingUpdate: 'cubicOut',
+          });
+        }
+      }, 100);
+    }
+  }
+
+  // Improved resize chart method
+  private resizeChart() {
+    // Find all echarts instances in the component
+    const chartInstances = document.querySelectorAll('.echarts-for-angular');
+
+    if (chartInstances.length > 0) {
+      // Dispatch resize event to window
+      window.dispatchEvent(new Event('resize'));
+
+      // Also try to explicitly resize any echarts instances
+      // This uses the echarts API if available
+      if ((window as any).echarts) {
+        const echartsAPI = (window as any).echarts;
+        echartsAPI.getInstanceByDom(chartInstances[0])?.resize();
+      }
+    }
   }
 
   /**
@@ -484,5 +702,30 @@ export class GraficoEnaComponent implements OnChanges {
     return (
       titles[mapType] || mapType.charAt(0).toUpperCase() + mapType.slice(1)
     );
+  }
+
+  // Helper method to determine if data has meaningfully changed
+  private hasDataChanged(oldData: Map[], newData: Map[]): boolean {
+    // If lengths differ, data has obviously changed
+    if (oldData.length !== newData.length) {
+      return true;
+    }
+
+    // Compare IDs of maps to quickly check if collection has changed
+    const oldIds = new Set(oldData.map((map) => map._id));
+    const newIds = new Set(newData.map((map) => map._id));
+
+    if (oldIds.size !== newIds.size) {
+      return true;
+    }
+
+    // Check if all IDs in new data exist in old data
+    for (const id of newIds) {
+      if (!oldIds.has(id)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 }

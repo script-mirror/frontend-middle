@@ -1,7 +1,7 @@
 :host {
   --mdc-chip-label-text-color: #ffffff !important;
   --mat-app-on-surface-variant: #ffffff !important;
-  --mdc-outlined-text-field-input-text-color: transparent !important;
+  --mdc-outlined-text-field-input-text-color: #ffffff !important;
 }
 
 .filtersBox {
@@ -12,12 +12,8 @@
   padding: 0 30px 0;
   width: 96%;
   height: 80px;
-  background-color: rgb(36, 36, 36);
+  background-color: rgb(27, 29, 30);
   border-radius: 8px;
-}
-
-.mat-mdc-select {
-  color: #ffffff;
 }
 
 mat-form-field {
@@ -26,10 +22,6 @@ mat-form-field {
   height: 80px;
   cursor: pointer;
   transition: all 0.3s ease;
-}
-
-.mat-mdc-select-arrow svg{
-  fill: #ffffff !important;
 }
 
 .models-mat {
@@ -58,7 +50,7 @@ mat-label {
   max-height: 45px;
   overflow-y: auto;
   overflow-x: hidden;
-  color: transparent;
+  color: #ffffff !important;
 }
 
 .scrollable-dates::-webkit-scrollbar {
@@ -70,14 +62,6 @@ mat-label {
   background-color: #ffffff;
 }
 
-.scrollable-dates::placeholder {
-  color: transparent;
-}
-
-.mat-mdc-form-field:hover .mdc-notched-outline > * {
-  border-color: white !important;
-}
-
 /* Button styling */
 button.mat-mdc-raised-button {
   margin-left: 10px;
@@ -87,11 +71,6 @@ button.mat-mdc-raised-button {
 /* Ensure buttons are aligned with form fields */
 .filtersBox button {
   margin-top: 10px;
-}
-
-.select-search-field {
-  background-color: rgb(238, 238, 238);
-  padding: 4px 8px;
 }
 
 .select-search-field mat-form-field {
@@ -142,3 +121,124 @@ button.mat-mdc-raised-button {
   font-weight: bold;
   font-family: "Roboto", sans-serif;
 }
+
+.filter-buttons-container{
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+
+@media screen and (max-width: 1200px) {
+  .filtersBox {
+    gap: 15px;
+    padding: 0 15px;
+  }
+  
+  mat-form-field {
+    margin-top: 5px;
+  }
+  
+  .models-mat {
+    width: 800px;
+  }
+  
+  .scenes-mat {
+    width: 600px;
+  }
+  
+  .dates-mat {
+    width: 1500px;
+  }
+  
+  .results-mat {
+    width: 1500px;
+  }
+}
+
+@media screen and (max-width: 992px) {
+  .filtersBox {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 15px;
+    justify-content: center;
+  }
+  
+  mat-form-field {
+    width: 100% !important;
+    margin: 5px 0;
+  }
+  
+  .models-mat,
+  .scenes-mat,
+  .dates-mat,
+  .results-mat {
+    width: 100%;
+  }
+  
+  button.mat-mdc-raised-button {
+    margin: 10px 5px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .filtersBox {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+    width: 94%;
+  }
+  
+  mat-form-field {
+    height: 70px;
+  }
+  
+  .dates-mat {
+    height: 75px;
+  }
+  
+  .scrollable-dates {
+    max-height: 35px;
+  }
+  
+  .filtersBox button {
+    margin: 5px;
+    height: 36px;
+  }
+  
+  /* Button container for mobile */
+  .filter-buttons-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@media screen and (max-width: 576px) {
+  .filtersBox {
+    width: 90%;
+  }
+  
+  mat-form-field {
+    height: 65px;
+  }
+  
+  .select-search-field mat-form-field {
+    height: 8%;
+  }
+  
+  ::ng-deep .mat-mdc-select-panel {
+    max-width: 90vw !important;
+  }
+  
+  .loading-overlay {
+    width: 100vw;
+    height: 100vh;
+    top: 0;
+    left: 0;
+    position: fixed;
+  }
+}
+

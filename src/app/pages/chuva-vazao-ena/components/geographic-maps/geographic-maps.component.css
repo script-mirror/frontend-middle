@@ -1,6 +1,6 @@
 mat-card {
     background-color: rgb(43, 43, 43);
-    height: 380px;
+    height: 300px; /* Increase height for better visibility */
     position: relative;
     transition: height 0.3s ease-in-out;
     overflow: hidden;
@@ -21,7 +21,7 @@ mat-card-content.hidden {
 
 mat-card-content {
     transition: all 0.3s ease-in-out;
-    height: 330px;
+    height: 270px; /* Increase content height */
     opacity: 1;
 }
 
@@ -211,9 +211,7 @@ mat-card-header.light-background mat-card-title {
 
 /* Ensure the map container doesn't obscure controls */
 .map-container {
-    height: 300px;
-    position: relative;
-    z-index: 1;
+    height: 270px; /* Increase map height to match content */
     overflow: hidden;
 }
 
@@ -222,4 +220,74 @@ mat-card-header.light-background mat-card-title {
     z-index: 999 !important;
     font-size: 9px !important;
     opacity: 0.7 !important;
+}
+
+/* Add responsive styles for geographic maps */
+@media screen and (max-width: 1200px) {
+  mat-card {
+    height: 280px;
+  }
+  
+  .map-container {
+    height: 250px;
+  }
+}
+
+@media screen and (max-width: 992px) {
+  mat-card {
+    height: 250px;
+  }
+  
+  .map-container {
+    height: 220px;
+  }
+  
+  mat-card-title {
+    font-size: 12px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  mat-card {
+    height: 220px;
+  }
+  
+  .map-container {
+    height: 190px;
+  }
+  
+  mat-card-header {
+    padding: 6px 12px;
+  }
+  
+  /* Make legend controls more touch-friendly */
+  .legend-toggle-btn {
+    width: 24px;
+    height: 24px;
+    margin-left: 5px;
+  }
+  
+  /* Adjust legend for small screens */
+  .leaflet-legend {
+    max-width: 150px !important;
+    font-size: 10px !important;
+    padding: 6px !important;
+  }
+}
+
+@media screen and (max-width: 576px) {
+  /* For very small screens */
+  mat-card {
+    width: 100%;
+    height: auto;
+    margin-bottom: 10px;
+  }
+  
+  mat-card-content {
+    height: 180px;
+  }
+  
+  .map-container {
+    height: 180px;
+  }
 }

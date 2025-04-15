@@ -1,6 +1,6 @@
 .echart {
   width: 100%;
-  height: 400px;
+  height: 200px;
 }
 
 .boxEcharts {
@@ -43,12 +43,47 @@ padding: 15px;
     width: 100%;
     height: 100%;
     position: relative;
-    background-color: rgb(58, 58, 58);
+    background-color: rgb(44, 47, 49);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    padding: 0;
+    margin: 0;
+    transition: opacity 0.3s ease-in-out; /* Add transition for smooth opacity change */
 }
 
 .grafico {
-    width: 100%;
-    height: 100%;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    position: relative;
+    min-height: 300px;
+    padding: 0;
+    margin: 0;
+    transition: all 0.4s ease; /* Add transition for all properties */
+}
+
+/* Fix for echarts container to take full size */
+:host ::ng-deep .grafico > div {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 300px;
+}
+
+:host ::ng-deep echarts {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    min-height: 300px;
+}
+
+/* Add top padding to accommodate legend */
+:host ::ng-deep .echarts-for-angular {
+    width: 100% !important;
+    height: calc(100% - 10px) !important;
+    min-height: 300px;
+    padding-top: 10px; /* Add padding at top to prevent cutting off */
 }
 
 .no-data-message {
@@ -64,12 +99,110 @@ padding: 15px;
 
 .no-data-message h3 {
     font-weight: 100;
-    font-size: 16px;
+    font-size: 20px;
     margin: 0;
 }
 
-.no-data-message h3 {
-  font-weight: 100;
-  font-size: 16px;
-  margin: 0;
+/* Add new fade-in and fade-out animation classes */
+.fade-in {
+    opacity: 1;
+    transition: opacity 0.4s ease;
+}
+
+.fade-out {
+    opacity: 0.3;
+    transition: opacity 0.3s ease;
+}
+
+/* Style for container during chart updates */
+.updating {
+    position: relative;
+}
+
+.updating::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(44, 47, 49, 0.1);
+    z-index: 10;
+    pointer-events: none;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        background-color: rgba(44, 47, 49, 0.1);
+    }
+    50% {
+        background-color: rgba(44, 47, 49, 0.2);
+    }
+    100% {
+        background-color: rgba(44, 47, 49, 0.1);
+    }
+}
+
+/* Responsive styles for chart component */
+@media screen and (max-width: 1200px) {
+  .grafico-container {
+    min-height: 250px;
+  }
+  
+  :host ::ng-deep .grafico > div,
+  :host ::ng-deep echarts,
+  :host ::ng-deep .echarts-for-angular {
+    min-height: 250px;
+  }
+}
+
+@media screen and (max-width: 992px) {
+  .grafico-container {
+    min-height: 220px;
+  }
+  
+  :host ::ng-deep .grafico > div,
+  :host ::ng-deep echarts,
+  :host ::ng-deep .echarts-for-angular {
+    min-height: 220px;
+  }
+  
+  .no-data-message h3 {
+    font-size: 18px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .grafico-container {
+    min-height: 200px;
+  }
+  
+  :host ::ng-deep .grafico > div,
+  :host ::ng-deep echarts,
+  :host ::ng-deep .echarts-for-angular {
+    min-height: 200px;
+  }
+  
+  /* Adjust chart controls for touch */
+  :host ::ng-deep .echarts-for-angular .echarts-tooltip {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+
+@media screen and (max-width: 576px) {
+  .grafico-container {
+    min-height: 180px;
+  }
+  
+  :host ::ng-deep .grafico > div,
+  :host ::ng-deep echarts,
+  :host ::ng-deep .echarts-for-angular {
+    min-height: 180px;
+  }
+  
+  .no-data-message h3 {
+    font-size: 16px;
+  }
 }

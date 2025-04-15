@@ -55,16 +55,15 @@
     </div>
     <div class="boxContent">
       <div class="maps-container" 
-      [class.collapsed]="!showMapsContainer">
+           [class.collapsed]="!showMapsContainer"
+           [class.expanded]="showMapsContainer && isMapPanelExpanded">
         <div
           #mapsContent
           class="boxMapContent"
           [class.expanded]="!showParameters"
-          style="overflow: auto"
         >
           <mat-accordion class="maps-accordion">
-      
-            <mat-expansion-panel [expanded]="false">
+            <mat-expansion-panel [expanded]="isMapPanelExpanded" (opened)="onMapPanelToggle(true)" (closed)="onMapPanelToggle(false)">
               <mat-expansion-panel-header>
                 <mat-panel-title>Mapas Geográficos</mat-panel-title>
               </mat-expansion-panel-header>
@@ -76,23 +75,26 @@
                   </div>
                 </ng-container>
                 <ng-container *ngFor="let map of dadosGraficoAtual">
-                <app-geographic-maps
-                  [mapID]="map._id"
-                  (mapAvailableChange)="map.mapAvailable = $event"
-                  *ngIf="map.mapAvailable !== false"
-                ></app-geographic-maps>
-              </ng-container>
+                  <app-geographic-maps
+                    [mapID]="map._id"
+                    (mapAvailableChange)="map.mapAvailable = $event"
+                    *ngIf="map.mapAvailable !== false"
+                  ></app-geographic-maps>
+                </ng-container>
               </div>
             </mat-expansion-panel>
           </mat-accordion>
         </div>
       </div>
 
-      <div class="graphs-container">
+      <div class="graphs-container"
+           [class.no-maps]="!showMapsContainer"
+           [class.map-expanded]="showMapsContainer && isMapPanelExpanded">
         <div
           #graphicContent
           class="boxGraphicContent"
           [class.expanded]="!showParameters"
+          [class.updating]="chartUpdating"
         >
           <app-grafico-ena [dadosGrafico]="dadosGraficoAtual"></app-grafico-ena>
         </div>
@@ -109,6 +111,61 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+  
+  <!-- Mobile filter menu button -->
+  <button 
+    mat-fab 
+    class="mobile-filter-menu-button" 
+    (click)="toggleMobileFilterMenu()"
+    *ngIf="isMobileView"
+    aria-label="Open filters menu">
+    <mat-icon>tune</mat-icon>
+  </button>
+  
+  <!-- Mobile filter menu -->
+  <div class="mobile-filter-menu" [class.show]="showMobileFilterMenu">
+    <button (click)="toggleMapsContainer(); closeMobileFilterMenu()">
+      <mat-icon>map</mat-icon>
+      <span>{{ showMapsContainer ? 'Ocultar Mapas' : 'Mostrar Mapas' }}</span>
+    </button>
+    <button (click)="toggleComponents(); closeMobileFilterMenu()">
+      <mat-icon>change_circle</mat-icon>
+      <span>Alternar Seleção</span>
+    </button>
+    <button (click)="openFilterModal()">
+      <mat-icon>filter_list</mat-icon>
+      <span>Filtrar Gráficos</span>
+    </button>
+    <button (click)="toggleFullScreen(); closeMobileFilterMenu()">
+      <mat-icon>fullscreen_exit</mat-icon>
+      <span>Tela Cheia</span>
+    </button>
+  </div>
+  
+  <!-- Mobile filter modal backdrop -->
+  <div class="mobile-filter-modal-backdrop" [class.show]="showMobileFilterModal" (click)="closeFilterModal()"></div>
+  
+  <!-- Mobile filter modal -->
+  <div class="mobile-filter-modal" [class.show]="showMobileFilterModal">
+    <div class="mobile-filter-modal-header">
+      <h2>Filtrar Gráficos</h2>
+      <button mat-icon-button (click)="closeFilterModal()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="mobile-filter-modal-content">
+      <div class="mobile-parameters-container">
+        <app-group-filter-mapas
+          [mapasEscolhidos]="mapasEscolhidos"
+          (mapasFiltradosPeloUsuario)="atualizarGrafico($event)"
+        ></app-group-filter-mapas>
+      </div>
+    </div>
+    <div class="mobile-filter-modal-footer">
+      <button mat-raised-button (click)="closeFilterModal()">Fechar</button>
+      <button mat-raised-button color="primary" (click)="applyFilterAndClose()">Aplicar</button>
     </div>
   </div>
 </body>

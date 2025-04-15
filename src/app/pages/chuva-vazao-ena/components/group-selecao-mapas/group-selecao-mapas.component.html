@@ -7,6 +7,8 @@
       [ngModel]="selectedDates"
       class="scrollable-dates"
       readonly
+      style="color: #ffffff !important"
+      placeholder=" "
     >
     </ngx-multiple-dates>
     <mat-datepicker
@@ -22,10 +24,21 @@
       (selectionChange)="onModelsChange($event)"
       disableRipple
     >
-      <mat-option *ngIf="!modelosDisponiveis.length">-- None --</mat-option>
-      <mat-option *ngFor="let modelo of modelosDisponiveis" [value]="modelo">
-        {{ modelo }}
-      </mat-option>
+      <mat-option *ngIf="!modelosObservados.length && !modelosPrevisao.length">-- None --</mat-option>
+      
+      <mat-optgroup label="Observados">
+        <mat-option *ngIf="!modelosObservados.length">-- None --</mat-option>
+        <mat-option *ngFor="let modelo of modelosObservados" [value]="modelo">
+          {{ modelo }}
+        </mat-option>
+      </mat-optgroup>
+      
+      <mat-optgroup label="Previsões">
+        <mat-option *ngIf="!modelosPrevisao.length">-- None --</mat-option>
+        <mat-option *ngFor="let modelo of modelosPrevisao" [value]="modelo">
+          {{ modelo }}
+        </mat-option>
+      </mat-optgroup>
     </mat-select>
   </mat-form-field>
 
@@ -42,6 +55,15 @@
         <mat-option
           *ngFor="let tipo of tiposMapasDisponiveis"
           [value]="{ type: 'tipoMapa', value: tipo }"
+        >
+          {{ tipo | titlecase }}
+        </mat-option>
+      </mat-optgroup>
+      <mat-optgroup label="Propagações">
+        <mat-option *ngIf="!basePropagacoesDisponiveis.length">-- None --</mat-option>
+        <mat-option
+          *ngFor="let tipo of basePropagacoesDisponiveis"
+          [value]="{ type: 'propagacao', value: tipo }"
         >
           {{ tipo | titlecase }}
         </mat-option>
@@ -136,23 +158,29 @@
         </mat-form-field>
       </div>
 
+      <div style="color: #ffffff; margin-left:35px;" *ngIf="!filteredMapasResultados || filteredMapasResultados.length === 0" class="no-results-message">
+        Nenhum resultado disponível para os critérios selecionados
+      </div>
+
       <mat-optgroup
-        *ngFor="let group of filteredMapasResultados"
+        *ngFor="let group of filteredMapasResultados; trackBy: trackByDate"
         [label]="group.dataRodada"
       >
-        <mat-option *ngFor="let mapa of group.mapas" [value]="mapa._id">
+        <mat-option *ngFor="let mapa of group.mapas; trackBy: trackById" [value]="mapa._id">
           {{ mapa.mapName }}
         </mat-option>
       </mat-optgroup>
     </mat-select>
   </mat-form-field>
 
-  <button mat-raised-button color="primary" (click)="selectAllMaps()" [disabled]="selectAllLoading">
-    {{ selectAllLoading ? 'CARREGANDO...' : 'TODOS' }}
-  </button>
-  <button mat-raised-button color="primary" (click)="clearSelections()">
-    LIMPAR
-  </button>
+  <div class="filter-buttons-container">
+    <button mat-raised-button color="primary" (click)="selectAllMaps()">
+      TODOS
+    </button>
+    <button mat-raised-button color="primary" (click)="clearSelections()">
+      LIMPAR
+    </button>
+  </div>
 </div>
 
 <div class="loading-overlay" *ngIf="isLoading || selectAllLoading">

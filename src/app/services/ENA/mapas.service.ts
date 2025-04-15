@@ -60,6 +60,7 @@ export interface ModelMetadata {
   prioridadesDisponiveis: string[];
   tiposMapasDisponiveis: string[];
   geracoesDisponiveis: string[];
+  basePropagacoesDisponiveis: string[];
   agrupamentosDisponiveis: string[];
   mapasDisponiveis: { mapName: string; mapId: string }[];
 }

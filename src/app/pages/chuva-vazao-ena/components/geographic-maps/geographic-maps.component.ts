@@ -52,7 +52,7 @@ export class GeographicMapsComponent
   private legendControl: L.Control | null = null;
 
   showLegend: boolean = false;
-  showMap: boolean = false;
+  showMap: boolean = true;
 
   constructor(
     private mapasService: MapasService,
@@ -62,6 +62,9 @@ export class GeographicMapsComponent
   ngOnInit() {
     this.idLeaflet = 'leaftlet-' + this.mapID;
     this.loadData();
+
+    // Emit that the map is available (but don't change visibility state)
+    this.mapAvailableChange.emit(true);
   }
 
   ngOnDestroy() {
@@ -69,6 +72,8 @@ export class GeographicMapsComponent
       this.map.remove();
       this.map = null;
     }
+    // If the component is destroyed, notify parent
+    this.mapAvailableChange.emit(false);
   }
 
   ngAfterViewInit() {
@@ -86,9 +91,10 @@ export class GeographicMapsComponent
   }
 
   toggleMap(): void {
+    // Toggle visibility without affecting availability
     this.showMap = !this.showMap;
 
-    // If the map is now visible and it hasn't been initialized or needs resizing
+    // If the map is now being shown, make sure it renders properly
     if (this.showMap && this.map) {
       setTimeout(() => {
         this.map?.invalidateSize();
