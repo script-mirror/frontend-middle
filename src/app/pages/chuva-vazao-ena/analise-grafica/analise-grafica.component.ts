@@ -92,6 +92,12 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
   // Add property to track chart updating state
   chartUpdating: boolean = false;
 
+  mapsContainerHeight: number = 40; // Altura inicial do container de mapas (em %)
+  graphsContainerHeight: number = 60; // Altura inicial do container de gráficos (em %)
+  private isResizing: boolean = false; // Estado de redimensionamento
+  private startY: number = 0; // Posição inicial do mouse
+  private startMapsHeight: number = 0; // Altura inicial do container de mapas
+
   constructor(private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
@@ -157,12 +163,31 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
   toggleMapsContainer(): void {
     this.showMapsContainer = !this.showMapsContainer;
 
-    // Reset the panel expansion state when hiding maps
     if (!this.showMapsContainer) {
+      // Ocultar completamente o container de mapas e liberar todo o espaço para o gráfico
       this.isMapPanelExpanded = false;
+      this.mapsContainerHeight = 0;
+      this.graphsContainerHeight = 100;
+
+      // Importante: Definir display: none para maps-container via DOM para garantir que não ocupe espaço
+      const mapsContainer = document.querySelector('.maps-container');
+      if (mapsContainer) {
+        (mapsContainer as HTMLElement).style.display = 'none';
+      }
+    } else {
+      // Exibir o container de mapas com altura padrão
+      this.isMapPanelExpanded = true;
+      this.mapsContainerHeight = 40;
+      this.graphsContainerHeight = 60;
+
+      // Restaurar display para maps-container
+      const mapsContainer = document.querySelector('.maps-container');
+      if (mapsContainer) {
+        (mapsContainer as HTMLElement).style.display = 'block';
+      }
     }
 
-    // Use a short timeout to allow the DOM to update before adjusting the layout
+    // Use setTimeout para garantir que as alterações de DOM sejam aplicadas antes de atualizar o layout
     setTimeout(() => this.updateLayout(), 50);
   }
 
@@ -233,11 +258,18 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
       // Maps container is hidden
       graphsContainer.classList.add('no-maps');
       graphsContainer.classList.remove('map-expanded');
-      mapsContainer.classList.remove('expanded');
 
-      // Make sure graph takes full height
+      // Garantir que o container de mapas não ocupe espaço
+      if (mapsContainer) {
+        mapsContainer.classList.remove('expanded');
+        (mapsContainer as HTMLElement).style.display = 'none';
+        (mapsContainer as HTMLElement).style.height = '0';
+      }
+
+      // Make sure graph takes full height and width
       if (boxGraphicContent) {
         (boxGraphicContent as HTMLElement).style.height = '100%';
+        (boxGraphicContent as HTMLElement).style.width = '100%';
         (boxGraphicContent as HTMLElement).style.minHeight = '400px';
       }
 
@@ -260,6 +292,11 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
       }
     } else {
       // Maps container is visible
+      if (mapsContainer) {
+        (mapsContainer as HTMLElement).style.display = 'block';
+        (mapsContainer as HTMLElement).style.height = '';
+      }
+
       graphsContainer.classList.remove('no-maps');
 
       if (this.isMapPanelExpanded) {
@@ -267,24 +304,27 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
         graphsContainer.classList.add('map-expanded');
         mapsContainer.classList.add('expanded');
 
-        // Calculate max height for maps grid based on map count
+        // Calculate max height for maps grid based on map count and container height
         const mapsGrid = document.querySelector('.geographic-maps-grid');
         if (mapsGrid) {
-          const visibleMapCount = allMapCards.length;
-          let maxHeight = '32vh'; // Default
+          // Calcular altura dinâmica baseada na altura do container
+          const viewportHeight = window.innerHeight;
+          const mapsContainerHeight =
+            document.querySelector('.maps-container')?.clientHeight || 0;
+          const headerHeight =
+            document.querySelector('.mat-expansion-panel-header')
+              ?.clientHeight || 48;
 
-          if (visibleMapCount <= 2) {
-            maxHeight = '320px'; // Fixed height for 1-2 maps
-          } else if (visibleMapCount <= 4) {
-            maxHeight = '28vh'; // Smaller height for 3-4 maps
-          }
+          // Converter para vh
+          const mapsHeightVh = (mapsContainerHeight / viewportHeight) * 100;
+          const headerHeightVh = (headerHeight / viewportHeight) * 100;
 
-          // For mobile devices, use a smaller fixed height
-          if (this.isMobileView) {
-            maxHeight = this.screenWidth <= 576 ? '250px' : '280px';
-          }
+          // Altura disponível para o grid
+          const gridHeightVh = mapsHeightVh - headerHeightVh - 4; // 4vh para margens/padding
 
-          (mapsGrid as HTMLElement).style.maxHeight = maxHeight;
+          // Aplicar altura responsiva
+          (mapsGrid as HTMLElement).style.maxHeight = `${gridHeightVh}vh`;
+          (mapsGrid as HTMLElement).style.height = `${gridHeightVh}vh`;
         }
 
         // Set graph container to appropriate height
@@ -311,6 +351,9 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
             ? '70px'
             : '10px';
         }
+
+        // Ajustar o box de filtros também
+        this.adjustFilterBoxSize(this.mapsContainerHeight);
       } else {
         // Maps panel is collapsed but visible
         graphsContainer.classList.remove('map-expanded');
@@ -356,14 +399,23 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
   onMapPanelToggle(expanded: boolean): void {
     this.isMapPanelExpanded = expanded;
 
-    // Update layout with slightly longer delay to ensure DOM updates
-    setTimeout(() => this.updateLayout(), 100);
+    if (!expanded) {
+      // Quando o painel for contraído, o gráfico ocupa toda a altura
+      this.mapsContainerHeight = 0;
+      this.graphsContainerHeight = 100;
+    } else {
+      // Quando o painel for expandido, restaura os tamanhos padrão
+      this.mapsContainerHeight = 40;
+      this.graphsContainerHeight = 60;
 
-    // Trigger another layout refresh after animations complete
-    setTimeout(() => {
-      this.updateLayout();
-      window.dispatchEvent(new Event('resize'));
-    }, 400);
+      // Ajustar altura do conteúdo do expansion panel quando for expandido
+      setTimeout(() => {
+        this.adjustMapContentHeight(this.mapsContainerHeight);
+      }, 50);
+    }
+
+    // Atualizar o layout após a alteração
+    setTimeout(() => this.updateLayout(), 50);
   }
 
   onMapVisibilityChange(isVisible: boolean, map: any): void {
@@ -413,6 +465,222 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
     }
     this.resizeTimeout = setTimeout(() => {
       this.updateLayout();
+    }, 100);
+  }
+
+  startResizing(event: MouseEvent): void {
+    this.isResizing = true;
+    this.startY = event.clientY;
+    this.startMapsHeight = this.mapsContainerHeight;
+
+    window.addEventListener('mousemove', this.onResizing.bind(this));
+    window.addEventListener('mouseup', this.stopResizing.bind(this));
+  }
+
+  onResizing(event: MouseEvent): void {
+    if (!this.isResizing) return;
+
+    // Impedir seleção de texto durante o redimensionamento
+    event.preventDefault();
+
+    const deltaY = event.clientY - this.startY;
+    const containerHeight =
+      document.querySelector('.boxContent')?.clientHeight || 0;
+    const parametersBHeight =
+      document.querySelector('.parameters-b')?.clientHeight || 0;
+
+    // Calcular a nova altura do container de mapas
+    const newMapsHeight =
+      (((this.startMapsHeight * containerHeight) / 100 + deltaY) /
+        containerHeight) *
+      100;
+
+    // Limite mínimo e máximo para o mapa (10% a 75%)
+    // Limitando a 75% para sempre deixar espaço para o gráfico e parâmetros
+    if (newMapsHeight >= 10 && newMapsHeight <= 75) {
+      this.mapsContainerHeight = newMapsHeight;
+      this.graphsContainerHeight = 100 - newMapsHeight;
+
+      // Ajustar a altura do conteúdo do mat-expansion-panel para acompanhar o redimensionamento
+      this.adjustMapContentHeight(newMapsHeight);
+
+      // Ajustar tamanhos dos componentes de filtro quando o container de mapas fica muito grande
+      this.adjustFilterBoxSize(newMapsHeight);
+
+      this.cdr.detectChanges();
+    }
+
+    // Verificar se o mouse está perto dos limites da tela
+    const viewportHeight = window.innerHeight;
+    const mouseBottomMargin = viewportHeight - event.clientY;
+
+    if (mouseBottomMargin < 50) {
+      // Se o mouse estiver muito próximo da borda inferior, interromper o redimensionamento
+      this.stopResizing();
+      return;
+    }
+  }
+
+  // Adicionar um método para ajustar o tamanho do box de filtros
+  adjustFilterBoxSize(mapsHeightPercent: number): void {
+    const parametersB = document.querySelector('.parameters-b');
+    const boxParametersb = document.querySelector('.boxParametersb');
+
+    if (!parametersB || !boxParametersb) return;
+
+    // Quando o mapa ocupa mais de 50% da altura, começa a ajustar o tamanho dos filtros
+    if (mapsHeightPercent > 50) {
+      const availableHeight = (100 - mapsHeightPercent) * 0.9; // 90% do espaço restante
+      const maxHeight = Math.max(50, availableHeight); // Pelo menos 50% de altura
+
+      // Ajustar altura máxima da boxParametersb
+      (boxParametersb as HTMLElement).style.maxHeight = `${maxHeight}vh`;
+
+      // Adicionar scrolling se necessário
+      (boxParametersb as HTMLElement).style.overflowY = 'auto';
+    } else {
+      // Restabelecer valores padrão
+      (boxParametersb as HTMLElement).style.maxHeight = '';
+      (boxParametersb as HTMLElement).style.height = '80%';
+    }
+  }
+
+  // Modificar o método adjustMapContentHeight para ser mais dinâmico
+  adjustMapContentHeight(mapsHeightPercent: number): void {
+    const mapsGrid = document.querySelector('.geographic-maps-grid');
+    const expansionPanel = document.querySelector(
+      '.maps-accordion mat-expansion-panel'
+    );
+    const expansionPanelContent = document.querySelector(
+      '.maps-accordion .mat-expansion-panel-content'
+    );
+
+    if (!mapsGrid || !expansionPanel || !expansionPanelContent) return;
+
+    // Calcular altura do container de mapas em viewport height
+    const containerHeight =
+      document.querySelector('.boxContent')?.clientHeight || 0;
+    const viewportHeight = window.innerHeight;
+    const mapsContainerPixelHeight =
+      (containerHeight * mapsHeightPercent) / 100;
+    const mapsHeightVh = (mapsContainerPixelHeight / viewportHeight) * 100;
+
+    // Subtrair altura do header do panel
+    const headerHeight = 48; // altura do mat-expansion-panel-header em pixels
+    const headerHeightVh = (headerHeight / viewportHeight) * 100;
+
+    // Calcular altura disponível para o grid
+    const gridHeightVh = mapsHeightVh - headerHeightVh - 4; // 4vh para margens/padding
+
+    // Aplicar altura dinâmica ao grid de mapas
+    (mapsGrid as HTMLElement).style.maxHeight = `${gridHeightVh}vh`;
+    (mapsGrid as HTMLElement).style.height = `${gridHeightVh}vh`;
+
+    // Ajustar a altura do conteúdo do expansion panel
+    (
+      expansionPanelContent as HTMLElement
+    ).style.maxHeight = `${mapsHeightVh}vh`;
+  }
+
+  stopResizing(): void {
+    if (!this.isResizing) return;
+
+    this.isResizing = false;
+
+    // Garantir que a altura do expansion panel content seja ajustada após o término do redimensionamento
+    this.adjustMapContentHeight(this.mapsContainerHeight);
+
+    // Remover listeners após o término do redimensionamento
+    window.removeEventListener('mousemove', this.onResizing.bind(this));
+    window.removeEventListener('mouseup', this.stopResizing.bind(this));
+
+    // Forçar atualização do layout depois do redimensionamento terminar
+    setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 100);
+  }
+
+  startResizingTouch(event: TouchEvent): void {
+    event.preventDefault(); // Prevent scrolling while resizing
+
+    this.isResizing = true;
+
+    // Use the first touch point
+    if (event.touches.length > 0) {
+      this.startY = event.touches[0].clientY;
+      this.startMapsHeight = this.mapsContainerHeight;
+
+      // Add touch event listeners
+      window.addEventListener('touchmove', this.onResizingTouch.bind(this), {
+        passive: false,
+      });
+      window.addEventListener('touchend', this.stopResizingTouch.bind(this));
+      window.addEventListener('touchcancel', this.stopResizingTouch.bind(this));
+    }
+  }
+
+  onResizingTouch(event: TouchEvent): void {
+    if (!this.isResizing) return;
+
+    event.preventDefault(); // Prevent scrolling while resizing
+
+    if (event.touches.length > 0) {
+      const touch = event.touches[0];
+      const deltaY = touch.clientY - this.startY;
+      const containerHeight =
+        document.querySelector('.boxContent')?.clientHeight || 0;
+
+      // Calculate the new height of the maps container
+      const newMapsHeight =
+        (((this.startMapsHeight * containerHeight) / 100 + deltaY) /
+          containerHeight) *
+        100;
+
+      // Ensure heights are within acceptable limits
+      if (newMapsHeight >= 10 && newMapsHeight <= 80) {
+        this.mapsContainerHeight = newMapsHeight;
+        this.graphsContainerHeight = 100 - this.mapsContainerHeight;
+
+        // Adjust the height of the mat-expansion-panel content
+        this.adjustMapContentHeight(newMapsHeight);
+
+        this.cdr.detectChanges();
+      }
+
+      // Check if touch is trying to go beyond container boundaries
+      const boxContentEl = document.querySelector('.boxContent');
+      if (boxContentEl) {
+        const boundingRect = boxContentEl.getBoundingClientRect();
+        const bottomBound = boundingRect.bottom - 30; // safety margin
+
+        if (touch.clientY > bottomBound) {
+          // Stop resizing if touch tries to go beyond the lower limit
+          this.stopResizingTouch();
+          return;
+        }
+      }
+    }
+  }
+
+  stopResizingTouch(): void {
+    if (!this.isResizing) return;
+
+    this.isResizing = false;
+
+    // Ensure expansion panel content height is adjusted after resizing ends
+    this.adjustMapContentHeight(this.mapsContainerHeight);
+
+    // Remove touch event listeners
+    window.removeEventListener('touchmove', this.onResizingTouch.bind(this));
+    window.removeEventListener('touchend', this.stopResizingTouch.bind(this));
+    window.removeEventListener(
+      'touchcancel',
+      this.stopResizingTouch.bind(this)
+    );
+
+    // Force layout update after resizing ends
+    setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
     }, 100);
   }
 }

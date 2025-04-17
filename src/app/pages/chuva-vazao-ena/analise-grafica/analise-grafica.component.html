@@ -19,11 +19,11 @@
         <button 
           mat-mini-fab 
           aria-label="Favorite icon button"
-          matTooltip="Visualizar mapas 2D"
+          matTooltip="{{ showMapsContainer ? 'Ocultar mapas 2D' : 'Visualizar mapas 2D' }}"
           matTooltipPosition="above"
           (click)="toggleMapsContainer()"
         >
-          <mat-icon>map</mat-icon>
+          <mat-icon>{{ showMapsContainer ? 'close' : 'map' }}</mat-icon>
         </button>
         <button
           mat-mini-fab
@@ -54,14 +54,15 @@
       </div>
     </div>
     <div class="boxContent">
-      <div class="maps-container" 
+      <div class="maps-container"
            [class.collapsed]="!showMapsContainer"
-           [class.expanded]="showMapsContainer && isMapPanelExpanded">
+           [class.expanded]="showMapsContainer && isMapPanelExpanded"
+           [style.flex-basis.%]="showMapsContainer && isMapPanelExpanded ? mapsContainerHeight : 0"
+           [style.display]="!showMapsContainer ? 'none' : 'block'">
         <div
           #mapsContent
           class="boxMapContent"
-          [class.expanded]="!showParameters"
-        >
+          [class.expanded]="!showParameters">
           <mat-accordion class="maps-accordion">
             <mat-expansion-panel [expanded]="isMapPanelExpanded" (opened)="onMapPanelToggle(true)" (closed)="onMapPanelToggle(false)">
               <mat-expansion-panel-header>
@@ -87,15 +88,25 @@
         </div>
       </div>
 
+      <!-- Divisor ajustável, visível apenas quando o menu está aberto -->
+      <div 
+        class="resizable-divider" 
+        *ngIf="showMapsContainer && isMapPanelExpanded" 
+        (mousedown)="startResizing($event)"
+        (touchstart)="startResizingTouch($event)"
+        [attr.title]="'Redimensionar painéis'">
+      </div>
+
       <div class="graphs-container"
            [class.no-maps]="!showMapsContainer"
-           [class.map-expanded]="showMapsContainer && isMapPanelExpanded">
+           [class.map-expanded]="showMapsContainer && isMapPanelExpanded"
+           [style.flex-basis.%]="showMapsContainer && isMapPanelExpanded ? graphsContainerHeight : 100"
+           [style.height]="!showMapsContainer ? '100%' : ''">
         <div
           #graphicContent
           class="boxGraphicContent"
           [class.expanded]="!showParameters"
-          [class.updating]="chartUpdating"
-        >
+          [class.updating]="chartUpdating">
           <app-grafico-ena [dadosGrafico]="dadosGraficoAtual"></app-grafico-ena>
         </div>
         <div

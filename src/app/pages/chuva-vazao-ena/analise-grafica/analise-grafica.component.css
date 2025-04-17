@@ -18,9 +18,9 @@ body {
 }
 
 .boxGraphicContent {
-  width: 75%;
+  width: 100%; /* Altere para 100% para ocupar o espaço disponível */
   height: 100%; 
-  transition: width 0.3s ease, background-color 0.3s ease;
+  transition: all 0.3s ease; /* Transição para todas as propriedades */
   display: flex; 
   flex-direction: column;
   justify-content: center;
@@ -55,32 +55,32 @@ body {
   height: 100%;
   justify-content: flex-start;
   align-items: stretch;
-  padding-bottom: 30px;
   overflow: hidden; /* Prevent overflow */
 }
 
-/* Adjust maps container to have proper height */
 .maps-container {
   width: 100%;
   flex: 0 0 auto; 
   margin-bottom: 0; 
-  transition: all 0.3s ease;
+  transition: flex-basis 0.3s ease, opacity 0.3s ease, height 0.3s ease;
   opacity: 1;
-  max-height: 65px; /* Default height for collapsed panel header */
   overflow: hidden;
+  min-height: 0px; /* Permitir que o container encolha totalmente */
 }
 
 .maps-container.expanded {
-  max-height: 40vh; /* Slightly increase max height for better map visibility */
+  flex-basis: 40%; /* Default height when expanded */
 }
 
 .maps-container.collapsed {
-  max-height: 0;
+  flex-basis: 0;
   opacity: 0;
-  padding: 0;
-  margin: 0;
-  border: none;
-  height: 0;
+  height: 0 !important; /* Forçar altura zero quando colapsado */
+  min-height: 0 !important; /* Garantir que não há altura mínima */
+  padding: 0 !important; /* Remover padding */
+  margin: 0 !important; /* Remover margin */
+  overflow: hidden;
+  display: none !important; /* Garantir que não ocupa espaço no DOM */
 }
 
 /* Ensure graphs container takes remaining space */
@@ -91,18 +91,19 @@ body {
   flex-direction: row;
   justify-content: center;
   align-items: center;
-  min-height: 400px; /* Minimum height */
-  height: calc(100% - 65px); 
-  overflow: hidden;
-  transition: height 0.3s ease; 
+  transition: all 0.3s ease; /* Transição para todas as propriedades */
+  min-height: 300px; /* Evitar que o gráfico desapareça */
 }
 
 .graphs-container.map-expanded {
-  height: calc(100% - 42vh); /* When maps panel is expanded, leave 58% for graph */
+  flex-basis: 60%; /* Default height when maps are expanded */
+  width: 100%;
 }
 
 .graphs-container.no-maps {
-  height: 100%; 
+  flex-basis: 100% !important; /* Ocupar 100% quando os mapas estão ocultos */
+  height: 100% !important;
+  width: 100% !important;
 }
 
 .boxMapContent {
@@ -124,6 +125,7 @@ body {
   padding-left: 30px;
   padding-right: 10px;
   transition: width 0.3s ease;
+  overflow: hidden; /* Ensure content doesn't spill out */
 }
 
 .parameters-b.hidden {
@@ -183,10 +185,11 @@ body {
   background-color: rgb(27, 29, 30);
   box-shadow: 0px 5px 8px -4px rgba(0, 0, 0, 0.75);
   height: 80%; /* Default height */
-  min-height: 300px; /* Ensure it doesn't get too small */
+  min-height: 200px; /* Reduzido para melhor adaptação */
   display: flex;
   flex-direction: column;
   overflow-y: auto; /* Enable scrolling if needed */
+  transition: max-height 0.3s ease, height 0.3s ease;
 }
 
 /* Ensure the filter component inside parameters box takes appropriate space */
@@ -292,6 +295,8 @@ body {
 
 .maps-accordion .mat-expansion-panel-content {
   background-color: rgb(39, 39, 39);
+  transition: max-height 0.3s ease;
+  height: auto !important;
 }
 
 .rainfall-maps-grid,
@@ -303,8 +308,10 @@ body {
   padding: 16px;
   background-color: rgb(46, 46, 46);
   width: 100%;
-  max-height: 32vh; /* Slightly increase */
+  height: 30vh; /* Default height */
+  max-height: 30vh; /* Default max height */
   overflow: auto; /* Allow scrolling inside the grid */
+  transition: max-height 0.3s ease, height 0.3s ease;
 }
 
 .rainfall-map-container,
@@ -604,6 +611,11 @@ body {
   .standard-maps-grid,
   .geographic-maps-grid {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    max-height: 25vh; /* Smaller on medium screens */
+  }
+  
+  .boxParametersb {
+    min-height: 180px;
   }
 }
 
@@ -659,10 +671,23 @@ body {
   .standard-maps-grid,
   .geographic-maps-grid {
     grid-template-columns: 1fr;
+    max-height: 22vh; /* Smaller on mobile */
   }
   
   .parametersBtn {
     justify-content: center;
+  }
+
+  .maps-container {
+    flex-basis: 50%; /* Ajustar altura para telas menores */
+  }
+
+  .graphs-container {
+    flex-basis: 50%; /* Ajustar altura para telas menores */
+  }
+
+  .resizable-divider {
+    height: 10px; /* Larger touch target on mobile */
   }
 }
 
@@ -682,4 +707,56 @@ body {
   .boxContent {
     padding-bottom: 70px; /* Make room for floating action button */
   }
+}
+
+.resizable-divider {
+  height: 8px; /* Aumente o tamanho para facilitar a seleção */
+  background-color: #666;
+  cursor: row-resize;
+  transition: background-color 0.2s ease, height 0.2s ease;
+  z-index: 200; /* Much higher z-index to always be on top */
+  position: relative; /* Adicionar posicionamento relativo */
+  margin: 0;
+  width: 100%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.resizable-divider:hover,
+.resizable-divider:active {
+  background-color: #82309f;
+  height: 10px; /* Aumentar altura ao passar o mouse para maior facilidade de uso */
+}
+
+/* Adicionando pseudo-elementos para tornar a área de clique maior */
+.resizable-divider::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 0;
+  right: 0;
+  height: 5px;
+  cursor: row-resize;
+}
+
+.resizable-divider::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  right: 0;
+  height: 5px;
+  cursor: row-resize;
+}
+
+/* Melhorando o estilo do manipulador para dar feedback visual */
+.resizable-divider::before {
+  content: '\2022 \2022 \2022';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  letter-spacing: 3px;
+  pointer-events: none; /* Não interferir com eventos de mouse */
 }

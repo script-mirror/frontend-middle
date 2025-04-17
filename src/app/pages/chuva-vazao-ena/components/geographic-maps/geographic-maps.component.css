@@ -21,7 +21,7 @@ mat-card-content.hidden {
 
 mat-card-content {
     transition: all 0.3s ease-in-out;
-    height: 270px; /* Increase content height */
+    height: 350px; /* Increase content height */
     opacity: 1;
 }
 
@@ -196,7 +196,8 @@ mat-card-header.light-background mat-card-title {
     color: white !important;
     border-radius: 4px !important;
     padding: 8px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 2p
+x 8px rgba(0, 0, 0, 0.5) !important;
     font-size: 12px !important;
     z-index: 1000 !important;
 }
