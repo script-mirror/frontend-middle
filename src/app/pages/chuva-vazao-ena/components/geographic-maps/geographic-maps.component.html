@@ -6,9 +6,6 @@
                 <button class="legend-toggle-btn" (click)="toggleMap()" [matTooltip]="showMap ? 'Ocultar Mapa' : 'Mostrar Mapa'">
                     <i class="material-icons">remove_red_eye</i>
                 </button>
-                <button class="legend-toggle-btn" (click)="toggleLegend()" [matTooltip]="showLegend ? 'Ocultar Legenda' : 'Mostrar Legenda'">
-                    <i class="material-icons">question_mark</i>
-                </button>
             </div>
         </mat-card-header>
         <mat-card-content [class.hidden]="!showMap">

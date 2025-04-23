@@ -289,3 +289,16 @@ mat-label{
   }
 }
 
+/* Make sure filter buttons are always accessible */
+.filter-buttons-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background-color: rgb(27, 29, 30);
+  z-index: 10;
+}
+

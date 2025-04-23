@@ -46,7 +46,7 @@ mat-card-header.light-background mat-card-title {
     color: #333333;
 }
 
-/* Legend toggle button */
+/* Simplified legend control with just the eye button */
 .legend-control {
     margin-left: auto;
 }
@@ -74,7 +74,7 @@ mat-card-header.light-background mat-card-title {
     font-size: 16px;
 }
 
-/* Legend styling - improved for visibility */
+/* Keep legend styling for consistency but it will now be used in the global panel */
 .info {
     padding: 8px 10px;
     font: 14px/16px Arial, Helvetica, sans-serif;
@@ -196,8 +196,7 @@ mat-card-header.light-background mat-card-title {
     color: white !important;
     border-radius: 4px !important;
     padding: 8px !important;
-    box-shadow: 0 2p
-x 8px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
     font-size: 12px !important;
     z-index: 1000 !important;
 }

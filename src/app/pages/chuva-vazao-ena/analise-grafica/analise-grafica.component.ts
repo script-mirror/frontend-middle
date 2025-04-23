@@ -25,6 +25,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { NgxEchartsModule } from 'ngx-echarts';
 import { GeographicMapsComponent } from '../components/geographic-maps/geographic-maps.component';
 import { Map } from '../../../services/ENA/mapas.service';
+
 @Component({
   selector: 'app-analises-ena',
   standalone: true,
@@ -97,6 +98,26 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
   private isResizing: boolean = false; // Estado de redimensionamento
   private startY: number = 0; // Posição inicial do mouse
   private startMapsHeight: number = 0; // Altura inicial do container de mapas
+
+  // Add these properties
+  showGlobalLegend = false;
+  legendItems = [
+    { color: '#e1ffff', label: '0 - 1 mm' },
+    { color: '#b3f0fb', label: '1 - 5 mm' },
+    { color: '#95d2f9', label: '5 - 10 mm' },
+    { color: '#2585f0', label: '10 - 15 mm' },
+    { color: '#0c68ce', label: '15 - 20 mm' },
+    { color: '#73fd8b', label: '20 - 25 mm' },
+    { color: '#39d52b', label: '25 - 30 mm' },
+    { color: '#3ba933', label: '30 - 40 mm' },
+    { color: '#ffe67b', label: '40 - 50 mm' },
+    { color: '#FFBD4A', label: '50 - 75 mm' },
+    { color: '#fd5c22', label: '75 - 100 mm' },
+    { color: '#B91D22', label: '100 - 150 mm' },
+    { color: '#F7596F', label: '150 - 200 mm' },
+    { color: '#a9a9a9', label: '> 200 mm' },
+    { color: 'transparent', label: 'Sem dados' },
+  ]; // Default legend items
 
   constructor(private cdr: ChangeDetectorRef) {}
 
@@ -175,10 +196,11 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
         (mapsContainer as HTMLElement).style.display = 'none';
       }
     } else {
-      // Exibir o container de mapas com altura padrão
-      this.isMapPanelExpanded = true;
-      this.mapsContainerHeight = 40;
-      this.graphsContainerHeight = 60;
+      // Exibir o container de mapas com altura padrão e o painel inicialmente fechado
+      // Alterando para que o painel inicie fechado, diferentemente do comportamento anterior
+      this.isMapPanelExpanded = false; // Iniciar com o painel fechado
+      this.mapsContainerHeight = 10; // Altura reduzida quando fechado
+      this.graphsContainerHeight = 90;
 
       // Restaurar display para maps-container
       const mapsContainer = document.querySelector('.maps-container');
@@ -356,8 +378,22 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
         this.adjustFilterBoxSize(this.mapsContainerHeight);
       } else {
         // Maps panel is collapsed but visible
-        graphsContainer.classList.remove('map-expanded');
-        mapsContainer.classList.remove('expanded');
+        // Não remover a classe map-expanded para manter o espaço reservado para o cabeçalho do painel
+        // graphsContainer?.classList.remove('map-expanded');
+
+        // Ao invés disso, aplicar uma classe específica para o estado contraído
+        graphsContainer?.classList.add('map-collapsed');
+        mapsContainer?.classList.remove('expanded');
+        mapsContainer?.classList.add('collapsed-header-only');
+
+        // Ajustar altura para manter apenas o cabeçalho visível
+        const header = document.querySelector('.mat-expansion-panel-header');
+        if (header && mapsContainer) {
+          const headerHeight = header.clientHeight;
+          (mapsContainer as HTMLElement).style.height = `${
+            headerHeight + 16
+          }px`; // Header height + padding
+        }
 
         // Restore normal display for components
         if (boxGraphicContent) {
@@ -390,6 +426,23 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
     }, 200);
+
+    const resizableDivider = document.querySelector('.resizable-divider');
+
+    if (resizableDivider && this.showMapsContainer && this.isMapPanelExpanded) {
+      // Ensure divider is visible and positioned correctly
+      (resizableDivider as HTMLElement).style.display = 'flex';
+      (resizableDivider as HTMLElement).style.zIndex = '500';
+    }
+
+    if (this.showMapsContainer && this.isMapPanelExpanded) {
+      // Ensure parameters box never collapses below the size needed for buttons
+      const filterButtons = document.querySelector('.filter-buttons-container');
+      if (filterButtons && boxParametersb) {
+        const minHeight = filterButtons.clientHeight + 60; // Add space for padding
+        (boxParametersb as HTMLElement).style.minHeight = `${minHeight}px`;
+      }
+    }
   }
 
   hasAvailableMaps(): boolean {
@@ -400,9 +453,23 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
     this.isMapPanelExpanded = expanded;
 
     if (!expanded) {
-      // Quando o painel for contraído, o gráfico ocupa toda a altura
-      this.mapsContainerHeight = 0;
-      this.graphsContainerHeight = 100;
+      // Quando o painel for contraído, apenas esconda o conteúdo do mapa,
+      // mas mantenha o container visível para que o usuário possa expandir novamente
+      const mapsGrid = document.querySelector('.geographic-maps-grid');
+      if (mapsGrid) {
+        (mapsGrid as HTMLElement).style.maxHeight = '0';
+        (mapsGrid as HTMLElement).style.height = '0';
+      }
+
+      // Reduzir o tamanho do container de mapas, mas não zerar completamente
+      this.mapsContainerHeight = 10; // Altura mínima para manter o cabeçalho visível
+      this.graphsContainerHeight = 90;
+
+      // Garantir que o container de mapas permanece visível, apenas contraído
+      const mapsContainer = document.querySelector('.maps-container');
+      if (mapsContainer) {
+        (mapsContainer as HTMLElement).style.display = 'block';
+      }
     } else {
       // Quando o painel for expandido, restaura os tamanhos padrão
       this.mapsContainerHeight = 40;
@@ -682,5 +749,13 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
     }, 100);
+  }
+
+  // Add this method to toggle the global legend
+  toggleGlobalLegend(event?: any) {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.showGlobalLegend = !this.showGlobalLegend;
   }
 }

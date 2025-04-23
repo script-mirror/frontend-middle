@@ -83,6 +83,14 @@ body {
   display: none !important; /* Garantir que não ocupa espaço no DOM */
 }
 
+/* Novo estilo para quando o painel está contraído mas ainda visível */
+.maps-container.collapsed-header-only {
+  flex-basis: 10%; /* Altura suficiente para mostrar o cabeçalho */
+  min-height: 48px; /* Altura mínima para o cabeçalho do painel */
+  opacity: 1;
+  overflow: hidden;
+}
+
 /* Ensure graphs container takes remaining space */
 .graphs-container {
   width: 100%;
@@ -93,10 +101,20 @@ body {
   align-items: center;
   transition: all 0.3s ease; /* Transição para todas as propriedades */
   min-height: 300px; /* Evitar que o gráfico desapareça */
+  position: relative;
+  overflow: visible; /* Allow elements to be visible outside container */
+  padding-top: 0; /* Remove padding at top for resizable-divider */
+  margin-top: 0; /* Reset the margin */
 }
 
 .graphs-container.map-expanded {
   flex-basis: 60%; /* Default height when maps are expanded */
+  width: 100%;
+}
+
+/* Novo estilo para quando o painel de mapas está contraído */
+.graphs-container.map-collapsed {
+  flex-basis: 90%; /* Mais espaço para o gráfico quando o painel está contraído */
   width: 100%;
 }
 
@@ -190,6 +208,9 @@ body {
   flex-direction: column;
   overflow-y: auto; /* Enable scrolling if needed */
   transition: max-height 0.3s ease, height 0.3s ease;
+  /* Add property to prevent internal collapse */
+  contain: content; /* Contain the internal layout */
+  min-width: 200px; /* Ensure minimum width */
 }
 
 /* Ensure the filter component inside parameters box takes appropriate space */
@@ -198,6 +219,17 @@ body {
   min-height: 0; /* Allow it to shrink if needed */
   display: flex;
   flex-direction: column;
+}
+
+/* Ensure filter buttons remain visible */
+.boxParametersb app-group-filter-mapas ::ng-deep .filter-buttons-container {
+  position: sticky;
+  bottom: 0;
+  background-color: rgb(27, 29, 30); /* Match parent background */
+  padding: 10px 0;
+  margin-top: auto; /* Push to bottom */
+  z-index: 10; /* Ensure it stays on top */
+  box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.2); /* Add shadow for visual separation */
 }
 
 .no-data-message {
@@ -275,6 +307,8 @@ body {
   min-height: 48px; /* Ensure header has consistent height */
   height: auto;
   flex-wrap: wrap; /* Allow header to wrap on small screens */
+  border-radius: 8px;
+  transition: background-color 0.3s ease;
 }
 
 .maps-accordion .mat-expansion-panel-header-title {
@@ -290,7 +324,7 @@ body {
 }
 
 .maps-accordion .mat-expansion-panel-header:hover {
-  background-color: rgb(39, 39, 39) !important;
+  background-color: rgb(45, 45, 45) !important; /* Hover um pouco mais claro */
 }
 
 .maps-accordion .mat-expansion-panel-content {
@@ -714,49 +748,168 @@ body {
   background-color: #666;
   cursor: row-resize;
   transition: background-color 0.2s ease, height 0.2s ease;
-  z-index: 200; /* Much higher z-index to always be on top */
-  position: relative; /* Adicionar posicionamento relativo */
+  z-index: 1500; /* Increased z-index to be higher than all other elements */
+  position: relative; /* Change to relative positioning */
   margin: 0;
   width: 100%;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  display: flex; /* Add flex display */
+  justify-content: center; /* Center dots horizontally */
+  align-items: center; /* Center dots vertically */
+  pointer-events: auto; /* Ensure it receives mouse events */
 }
 
 .resizable-divider:hover,
 .resizable-divider:active {
   background-color: #82309f;
   height: 10px; /* Aumentar altura ao passar o mouse para maior facilidade de uso */
+  z-index: 1500; /* Maintain high z-index when active */
 }
 
-/* Adicionando pseudo-elementos para tornar a área de clique maior */
-.resizable-divider::before {
-  content: '';
-  position: absolute;
-  top: -5px;
-  left: 0;
-  right: 0;
-  height: 5px;
-  cursor: row-resize;
-}
-
-.resizable-divider::after {
-  content: '';
-  position: absolute;
-  bottom: -5px;
-  left: 0;
-  right: 0;
-  height: 5px;
-  cursor: row-resize;
-}
-
-/* Melhorando o estilo do manipulador para dar feedback visual */
+/* Remove pseudo-element approach and use a direct content */
 .resizable-divider::before {
   content: '\2022 \2022 \2022';
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  letter-spacing: 4px;
+}
+
+/* When maps height gets too large, ensure filter area minimum size */
+@media (min-height: 600px) {
+  .parameters-b {
+    min-height: 250px;
+  }
+}
+
+/* Global legend button in panel header */
+.global-legend-control {
+  margin-left: auto;
+  margin-right: 16px; /* Space between button and expansion indicator */
+  z-index: 5;
+}
+
+.global-legend-toggle-btn {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s ease;
+}
+
+.global-legend-toggle-btn:hover {
+  background-color: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Global legend panel that slides in */
+.global-legend-panel {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: rgba(255, 255, 255, 0.5);
+  top: 48px; /* Position below the header */
+  right: 0;
+  width: 0;
+  height: auto;
+  max-height: calc(100% - 48px);
+  background-color: rgba(40, 40, 40, 0.95);
+  overflow: hidden;
+  transition: width 0.3s ease;
+  z-index: 1000;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.3);
+  border-radius: 4px 0 0 4px;
+}
+
+.global-legend-panel.visible {
+  width: 200px;
+}
+
+.global-legend-content {
+  width: 200px; /* Match the width from original legends */
+  padding: 10px;
+  color: #ffffff;
+}
+
+.global-legend-content h4 {
+  margin: 0 0 8px;
   font-size: 14px;
-  letter-spacing: 3px;
-  pointer-events: none; /* Não interferir com eventos de mouse */
+  font-weight: bold;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 5px;
+}
+
+/* Style for legend items in global panel - match the original legend styling */
+.global-legend-content .legend-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.global-legend-content .legend-item {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.global-legend-content .color-box {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  opacity: 0.9;
+}
+
+.global-legend-content .legend-label {
+  font-size: 12px;
+}
+
+/* Ensure expansion panel header has space for the legend button */
+.maps-accordion .mat-expansion-panel-header {
+  padding-right: 16px;
+}
+
+.maps-accordion .mat-expansion-panel-header-title {
+  flex: 1;
+}
+
+/* Responsive styles for the global legend */
+@media screen and (max-width: 768px) {
+  .global-legend-panel.visible {
+    width: 200px;
+  }
+  
+  .global-legend-content {
+    width: 200px;
+    padding: 12px;
+  }
+  
+  .global-legend-content h4 {
+    font-size: 14px;
+  }
+  
+  .global-legend-content .legend-label {
+    font-size: 12px;
+  }
+}
+
+@media screen and (max-width: 576px) {
+  .global-legend-panel.visible {
+    width: 180px;
+  }
+  
+  .global-legend-content {
+    width: 180px;
+    padding: 10px;
+  }
+  
+  .global-legend-toggle-btn {
+    width: 28px;
+    height: 28px;
+  }
 }

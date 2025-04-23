@@ -57,7 +57,8 @@
       <div class="maps-container"
            [class.collapsed]="!showMapsContainer"
            [class.expanded]="showMapsContainer && isMapPanelExpanded"
-           [style.flex-basis.%]="showMapsContainer && isMapPanelExpanded ? mapsContainerHeight : 0"
+           [class.collapsed-header-only]="showMapsContainer && !isMapPanelExpanded"
+           [style.flex-basis.%]="showMapsContainer ? (isMapPanelExpanded ? mapsContainerHeight : 10) : 0"
            [style.display]="!showMapsContainer ? 'none' : 'block'">
         <div
           #mapsContent
@@ -67,7 +68,26 @@
             <mat-expansion-panel [expanded]="isMapPanelExpanded" (opened)="onMapPanelToggle(true)" (closed)="onMapPanelToggle(false)">
               <mat-expansion-panel-header>
                 <mat-panel-title>Mapas Geográficos</mat-panel-title>
+                <div class="global-legend-control">
+                  <button class="global-legend-toggle-btn" (click)="toggleGlobalLegend($event)" [matTooltip]="showGlobalLegend ? 'Ocultar Legenda' : 'Mostrar Legenda'">
+                    <i class="material-icons">question_mark</i>
+                  </button>
+                </div>
               </mat-expansion-panel-header>
+
+              <!-- Global legend panel that slides in from the right -->
+              <div class="global-legend-panel" [class.visible]="showGlobalLegend">
+                <div class="global-legend-content">
+                  <h4>Precipitação (mm)</h4>
+                  <div class="legend-items">
+                    <!-- Updated to match original card legend format -->
+                    <div *ngFor="let item of legendItems" class="legend-item">
+                      <div class="color-box" [style.background-color]="item.color"></div>
+                      <span class="legend-label">{{item.label}}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <div class="geographic-maps-grid">
                 <ng-container *ngIf="dadosGraficoAtual.length === 0 || !hasAvailableMaps()">
@@ -88,19 +108,21 @@
         </div>
       </div>
 
-      <!-- Divisor ajustável, visível apenas quando o menu está aberto -->
+      <!-- Divisor ajustável, visível apenas quando o menu está aberto E expandido -->
       <div 
         class="resizable-divider" 
         *ngIf="showMapsContainer && isMapPanelExpanded" 
         (mousedown)="startResizing($event)"
         (touchstart)="startResizingTouch($event)"
-        [attr.title]="'Redimensionar painéis'">
+        [attr.title]="'Redimensionar painéis'"
+        style="z-index: 1500;">
       </div>
 
       <div class="graphs-container"
            [class.no-maps]="!showMapsContainer"
            [class.map-expanded]="showMapsContainer && isMapPanelExpanded"
-           [style.flex-basis.%]="showMapsContainer && isMapPanelExpanded ? graphsContainerHeight : 100"
+           [class.map-collapsed]="showMapsContainer && !isMapPanelExpanded"
+           [style.flex-basis.%]="showMapsContainer ? (isMapPanelExpanded ? graphsContainerHeight : 90) : 100"
            [style.height]="!showMapsContainer ? '100%' : ''">
         <div
           #graphicContent
