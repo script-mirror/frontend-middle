@@ -8,7 +8,7 @@ export const environment = {
     redirectUrl: window.location.origin,
     postLogoutRedirectUri: window.location.origin,
     clientId: '3denpv25d03iaets6fq904mi11',
-    scope: 'default/token email openid phone profile', // 'openid profile ' + your scopes
+    scope: 'openid email profile phone', // 'openid profile ' + your scopes
     responseType: 'code',
     silentRenew: true,
     silentRenewUrl: window.location.origin + '/silent-renew.html',
