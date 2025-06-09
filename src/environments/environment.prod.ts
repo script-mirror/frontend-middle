@@ -4,7 +4,7 @@ export const environment = {
   apiWebhookSintegre: 'https://tradingenergiarz.com/new-webhook/api',
   auth: {
     authority:
-      'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_3EttGXcjo/.well-known/jwks.json',
+      'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_3EttGXcjo',
     redirectUrl: window.location.origin,
     postLogoutRedirectUri: window.location.origin,
     clientId: '3denpv25d03iaets6fq904mi11',
