@@ -4,11 +4,11 @@ export const environment = {
   apiWebhookSintegre: 'https://tradingenergiarz.com/new-webhook/api',
   auth: {
     authority:
-      'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_5jRBLDhSd',
+      'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_3EttGXcjo',
     redirectUrl: window.location.origin,
     postLogoutRedirectUri: window.location.origin,
-    clientId: 'kbb78l8066bvahc1lkhuhlmeh',
-    scope: 'default/token email openid phone profile', // 'openid profile ' + your scopes
+    clientId: '2ckmro8bh5c9p78vlpibmhnit4',
+    scope: 'email openid phone', // 'openid profile ' + your scopes
     responseType: 'code',
     silentRenew: true,
     silentRenewUrl: window.location.origin + '/silent-renew.html',
