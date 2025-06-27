@@ -209,7 +209,7 @@
         <ng-container matColumnDef="createdAt">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Created At</th>
           <td mat-cell *matCellDef="let element">
-            {{ element.createdAt | date : "medium" }}
+            {{ formatDate(element.createdAt) }}
           </td>
         </ng-container>
 
@@ -231,7 +231,7 @@
             Data Produto
           </th>
           <td mat-cell *matCellDef="let element">
-            {{ element.dataProduto | date }}
+            {{ element.dataProduto }}
           </td>
         </ng-container>
 
@@ -251,7 +251,7 @@
             Periodicidade
           </th>
           <td mat-cell *matCellDef="let element">
-            {{ element.periodicidade }}
+            {{ formatPeriodicidade(element.periodicidade) }}
           </td>
         </ng-container>
 
@@ -261,7 +261,7 @@
             Periodicidade Final
           </th>
           <td mat-cell *matCellDef="let element">
-            {{ element.periodicidadeFinal }}
+            {{ formatPeriodicidade(element.periodicidadeFinal) }}
           </td>
         </ng-container>
 
@@ -317,7 +317,7 @@
         <ng-container matColumnDef="updatedAt">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Updated At</th>
           <td mat-cell *matCellDef="let element">
-            {{ element.updatedAt | date : "medium" }}
+            {{ formatDate(element.updatedAt) }}
           </td>
         </ng-container>
 
