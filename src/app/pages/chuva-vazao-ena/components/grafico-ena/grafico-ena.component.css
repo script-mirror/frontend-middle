@@ -1,21 +1,22 @@
+/* Chart Container */
 .echart {
   width: 100%;
   height: 200px;
 }
 
 .boxEcharts {
-    width: 90%;
-    height: 80%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background-color: rgb(36, 36, 36);
-    border-radius: 10px;
-    box-shadow: 0px 5px 8px -4px rgba(0,0,0,0.75);
+  width: 90%;
+  height: 80%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--secondary-dark);
+  border-radius: 10px;
+  box-shadow: var(--shadow-heavy);
 }
 
-.boxBtnView{
+.boxBtnView {
   width: 100%;
   height: 1%;
   padding-left: 50px;
@@ -25,131 +26,110 @@
   right: 5px;
 }
 
-button{
-  background-color: rgb(255, 255, 255);
-  border: 2px solid #781e771c;
-  color: #ffffff;
+button {
+  background-color: var(--text-primary);
+  border: 2px solid var(--accent-purple-light);
+  color: var(--text-primary);
   box-shadow: none;
 }
 
+/* Graphic Container */
 .grafico-item {
-background: white;
-border-radius: 8px;
-box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-padding: 15px;
+  background: var(--text-primary);
+  border-radius: 8px;
+  box-shadow: var(--shadow-light);
+  padding: 15px;
 }
 
 .grafico-container {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    background-color: rgb(44, 47, 49);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 300px;
-    padding: 0;
-    margin: 0;
-    transition: opacity 0.3s ease-in-out; /* Add transition for smooth opacity change */
+  @extend .graphic-container;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  padding: 0;
+  margin: 0;
+  transition: opacity 0.3s ease-in-out;
 }
 
 .grafico {
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-    position: relative;
-    min-height: 300px;
-    padding: 0;
-    margin: 0;
-    transition: all 0.4s ease; /* Add transition for all properties */
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  position: relative;
+  min-height: 300px;
+  padding: 0;
+  margin: 0;
+  transition: all 0.4s ease;
 }
 
-/* Fix for echarts container to take full size */
-:host ::ng-deep .grafico > div {
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 300px;
-}
-
-:host ::ng-deep echarts {
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-    min-height: 300px;
-}
-
-/* Add top padding to accommodate legend */
+/* ECharts Specific Overrides */
+:host ::ng-deep .grafico > div,
+:host ::ng-deep echarts,
 :host ::ng-deep .echarts-for-angular {
-    width: 100% !important;
-    height: calc(100% - 10px) !important;
-    min-height: 300px;
-    padding-top: 10px; /* Add padding at top to prevent cutting off */
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 300px;
 }
 
+:host ::ng-deep .echarts-for-angular {
+  padding-top: 10px;
+  height: calc(100% - 10px) !important;
+}
+
+/* No Data State */
 .no-data-message {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    color: #ffffff73;
-    font-weight: 100;
-    font-family: 'Roboto', sans-serif;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--text-muted);
+  font-weight: 100;
+  font-family: 'Roboto', sans-serif;
 }
 
 .no-data-message h3 {
-    font-weight: 100;
-    font-size: 20px;
-    margin: 0;
+  font-weight: 100;
+  font-size: 20px;
+  margin: 0;
 }
 
-/* Add new fade-in and fade-out animation classes */
+/* Animation States */
 .fade-in {
-    opacity: 1;
-    transition: opacity 0.4s ease;
+  opacity: 1;
+  transition: opacity 0.4s ease;
 }
 
 .fade-out {
-    opacity: 0.3;
-    transition: opacity 0.3s ease;
+  opacity: 0.3;
+  transition: opacity 0.3s ease;
 }
 
-/* Style for container during chart updates */
 .updating {
-    position: relative;
+  position: relative;
 }
 
 .updating::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(44, 47, 49, 0.1);
-    z-index: 10;
-    pointer-events: none;
-    animation: pulse 1.5s infinite;
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(44, 47, 49, 0.1);
+  z-index: 10;
+  pointer-events: none;
+  animation: pulse 1.5s infinite;
 }
 
 @keyframes pulse {
-    0% {
-        background-color: rgba(44, 47, 49, 0.1);
-    }
-    50% {
-        background-color: rgba(44, 47, 49, 0.2);
-    }
-    100% {
-        background-color: rgba(44, 47, 49, 0.1);
-    }
+  0%, 100% { background-color: var(--secondary-light); }
+  50% { background-color: var(--secondary-medium); }
 }
 
-/* Responsive styles for chart component */
+/* Responsive Design */
 @media screen and (max-width: 1200px) {
-  .grafico-container {
-    min-height: 250px;
-  }
-  
+  .grafico-container,
   :host ::ng-deep .grafico > div,
   :host ::ng-deep echarts,
   :host ::ng-deep .echarts-for-angular {
@@ -158,10 +138,7 @@ padding: 15px;
 }
 
 @media screen and (max-width: 992px) {
-  .grafico-container {
-    min-height: 220px;
-  }
-  
+  .grafico-container,
   :host ::ng-deep .grafico > div,
   :host ::ng-deep echarts,
   :host ::ng-deep .echarts-for-angular {
@@ -174,17 +151,13 @@ padding: 15px;
 }
 
 @media screen and (max-width: 768px) {
-  .grafico-container {
-    min-height: 200px;
-  }
-  
+  .grafico-container,
   :host ::ng-deep .grafico > div,
   :host ::ng-deep echarts,
   :host ::ng-deep .echarts-for-angular {
     min-height: 200px;
   }
   
-  /* Adjust chart controls for touch */
   :host ::ng-deep .echarts-for-angular .echarts-tooltip {
     padding: 8px;
     font-size: 12px;
@@ -192,10 +165,7 @@ padding: 15px;
 }
 
 @media screen and (max-width: 576px) {
-  .grafico-container {
-    min-height: 180px;
-  }
-  
+  .grafico-container,
   :host ::ng-deep .grafico > div,
   :host ::ng-deep echarts,
   :host ::ng-deep .echarts-for-angular {

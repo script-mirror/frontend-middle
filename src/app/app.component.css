@@ -1,10 +1,181 @@
+:host {
+  /* Primary Color Palette */
+  --primary-bg: #0F1419;
+  --primary-dark: #1C2128;
+  --primary-medium: #262C36;
+  --primary-light: #2F3642;
+  
+  /* Secondary Backgrounds */
+  --secondary-bg: #181818;
+  --secondary-dark: #1B1D1E;
+  --secondary-medium: #272A2C;
+  --secondary-light: #2C2F32;
+  
+  /* Accent Colors */
+  --contrast-primary: #5B8CC8;
+  --contrast-dark: #2D3748;
+  --contrast-medium: #718096;
+  --accent-purple: #82309f;
+  --accent-purple-light: #82309f30;
+  --accent-purple-medium: #82309f4d;
+  
+  /* Text Colors */
+  --text-primary: #F7FAFC;
+  --text-secondary: #A0AEC0;
+  --text-muted: #ffffff73;
+  --text-disabled: #ffffff9f;
+  
+  /* Status Colors */
+  --success-color: #4CAF50;
+  --success-bg: #4caf4fa6;
+  --warning-color: #FF9800;
+  --warning-bg: #ff9800a6;
+  --error-color: #F44336;
+  --error-bg: #f44336a6;
+  
+  /* Interactive States */
+  --hover-overlay: #ffffff1a;
+  --focus-overlay: #ffffff33;
+  --selected-overlay: rgba(103, 58, 183, 0.3);
+  
+  /* Borders and Shadows */
+  --border-color: #333;
+  --border-light: #ffffff1a;
+  --shadow-light: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-medium: 0 4px 8px rgba(0, 0, 0, 0.2);
+  --shadow-heavy: 0px 5px 8px -4px rgba(0, 0, 0, 0.75);
+}
+
+/* Global background styles */
+::ng-deep html {
+  background-color: var(--secondary-bg) !important;
+  height: 100%;
+}
+
+::ng-deep body {
+  background-color: var(--secondary-bg) !important;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  min-height: 100vh;
+}
+
+:host {
+  display: block;
+  height: 100%;
+  min-height: 100vh;
+  background-color: var(--secondary-bg);
+}
+
+.main-content{
+  background-color: var(--secondary-bg);
+}
+.body{
+  background-color: var(--secondary-bg);
+}
+/* Base Card Classes */
+.base-card {
+  background-color: var(--secondary-medium);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-medium);
+  transition: all 0.3s ease;
+}
+
+.base-card:hover {
+  border-color: var(--contrast-primary);
+  box-shadow: var(--shadow-heavy);
+}
+
+.base-card-dark {
+  background-color: var(--secondary-dark);
+  border: 1px solid var(--accent-purple-medium);
+  border-radius: 10px;
+  box-shadow: var(--shadow-heavy);
+}
+
+/* Content Container Classes */
+.content-container {
+  background-color: var(--secondary-light);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.graphic-container {
+  background-color: var(--secondary-medium);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  transition: all 0.3s ease;
+}
+
+/* Text Classes */
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.text-disabled { color: var(--text-disabled); }
+
+/* Button Base Classes */
+.btn-base {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  border-radius: 10px;
+}
+
+.btn-base:hover {
+  background-color: var(--accent-purple-light);
+  color: var(--accent-purple);
+}
+
+.btn-primary {
+  background-color: var(--contrast-primary);
+  color: var(--primary-bg);
+  font-weight: 600;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--contrast-medium);
+  transform: scale(1.05);
+}
+
+/* Status Classes */
+.status-success {
+  background-color: var(--success-bg);
+  color: var(--success-color);
+}
+
+.status-warning {
+  background-color: var(--warning-bg);
+  color: var(--warning-color);
+}
+
+.status-error {
+  background-color: var(--error-bg);
+  color: var(--error-color);
+}
+
+
 .sidenav-container {
   height: 100%;
+  background-color: var(--secondary-bg);
 }
 
 .sidenav {
   width: 250px;
-  background-color: rgb(24, 24, 24);
+  background-color: var(--secondary-bg);
   padding-top: 70px;
 }
 
@@ -13,16 +184,21 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 2;
-  background-color: #781e77;
+  z-index: 1000;
+  background: var(--primary-medium);
+  border-bottom: 1px solid var(--primary-medium);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-light);
+  color: var(--text-primary);
 }
 
 .menu-btn {
-  color: white;
+  color: var(--text-primary);
 }
 
 .btnLogout {
-  color: white;
+  color: var(--text-primary);
   margin-left: 10px;
 }
 
@@ -32,7 +208,7 @@
 }
 
 .mat-nav-list a {
-  color: white !important;
+  color: var(--text-primary) !important;
   font-size: 16px;
   padding: 8px 8px 8px 32px;
   text-decoration: none;
@@ -42,7 +218,7 @@
 
 .iconNav {
   padding: 11px;
-  color: rgb(25, 206, 49) !important;
+  color: var(--contrast-primary) !important;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -57,24 +233,431 @@
 }
 
 .boxBtnNav:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: var(--hover-overlay);
   border-radius: 10px;
 }
 
 .boxBtnNav a {
-  color: white !important;
+  color: var(--text-primary) !important;
   font-size: 16px;
   text-decoration: none;
   padding: 8px;
 }
 
 .boxBtnNav.active {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: var(--hover-overlay);
   border-radius: 10px;
 }
 
 .main-content {
-  padding-top: 64px; /* Height of the toolbar */
+  padding-top: 64px;
   min-height: calc(100vh - 64px);
   box-sizing: border-box;
 }
+
+/* Form Field Overrides */
+::ng-deep .mat-mdc-text-field-wrapper {
+  background-color: var(--secondary-dark) !important;
+}
+
+::ng-deep .mat-mdc-option {
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-option:hover:not(.mdc-list-item--disabled),
+::ng-deep .mat-mdc-option.mat-mdc-option-active {
+  background-color: var(--hover-overlay) !important;
+}
+
+::ng-deep .mat-mdc-select-value-text {
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-select-placeholder {
+  color: var(--text-disabled) !important;
+}
+
+::ng-deep input.mat-input-element {
+  color: var(--text-primary) !important;
+}
+
+::ng-deep mat-label {
+  color: var(--text-disabled) !important;
+}
+/* Material Table Overrides */
+::ng-deep .mat-mdc-table {
+  background-color: var(--secondary-medium) !important;
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-header-row {
+  background-color: var(--secondary-dark) !important;
+}
+
+::ng-deep .mat-mdc-header-cell {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+::ng-deep .mat-mdc-row {
+  background-color: var(--secondary-medium) !important;
+  border-bottom: 1px solid var(--border-light) !important;
+}
+
+::ng-deep .mat-mdc-row:hover {
+  background-color: var(--hover-overlay) !important;
+}
+
+::ng-deep .mat-mdc-cell {
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid var(--border-light) !important;
+}
+
+::ng-deep .mat-mdc-row:nth-child(even) {
+  background-color: var(--secondary-light) !important;
+}
+
+::ng-deep .mat-mdc-row:nth-child(even):hover {
+  background-color: var(--hover-overlay) !important;
+}
+
+/* Material Paginator */
+::ng-deep .mat-mdc-paginator {
+  background-color: var(--secondary-dark) !important;
+  color: var(--text-primary) !important;
+  border-top: 1px solid var(--border-color) !important;
+}
+
+::ng-deep .mat-mdc-paginator .mat-mdc-select-value {
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-paginator .mat-mdc-icon-button {
+  color: var(--text-secondary) !important;
+}
+
+::ng-deep .mat-mdc-paginator .mat-mdc-icon-button:not([disabled]):hover {
+  background-color: var(--hover-overlay) !important;
+}
+
+/* Material Sort Headers */
+::ng-deep .mat-sort-header-arrow {
+  color: var(--contrast-primary) !important;
+}
+
+::ng-deep .mat-sort-header-sorted {
+  color: var(--contrast-primary) !important;
+}
+
+::ng-deep .mat-sort-header:hover {
+  color: var(--contrast-primary) !important;
+}
+
+
+/* Styles for dark select dropdowns */
+::ng-deep .mat-mdc-select-panel {
+  background-color: #242729 !important;
+}
+
+::ng-deep .mat-mdc-option {
+  color: #ffffff !important;
+}
+
+::ng-deep .mat-mdc-option:hover:not(.mdc-list-item--disabled),
+::ng-deep .mat-mdc-option.mat-mdc-option-active {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+::ng-deep .mat-mdc-optgroup-label {
+  color: #ffffff !important;
+  font-weight: bold !important;
+}
+
+::ng-deep .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background-color: rgba(103, 58, 183, 0.3) !important;
+}
+
+/* White text for all select elements */
+::ng-deep .mat-mdc-select-value-text {
+  color: #ffffff !important;
+}
+
+::ng-deep .mat-mdc-select-placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Style for date picker fields */
+::ng-deep .ngx-multiple-dates {
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .ngx-multiple-dates input {
+  color: var(--text-primary) !important;
+  background-color: transparent !important;
+}
+
+/* Fix for the date picker placeholder */
+::ng-deep .ngx-multiple-dates::placeholder {
+  color: var(--text-disabled) !important;
+  opacity: 1 !important;
+}
+
+/* Fix for all date picker text */
+::ng-deep .mat-calendar {
+  background-color: #242729 !important;
+  color: #ffffff !important;
+}
+
+::ng-deep .mat-calendar-table-header,
+::ng-deep .mat-calendar-body-label {
+  color: #ffffff !important;
+}
+
+::ng-deep .mat-calendar-body-cell {
+  color: #ffffff !important;
+}
+
+::ng-deep .mat-calendar-body-today:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical) {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+::ng-deep .mat-calendar-arrow {
+  border-top-color: #ffffff !important;
+}
+
+::ng-deep .mat-datepicker-content .mat-calendar-next-button,
+::ng-deep .mat-datepicker-content .mat-calendar-previous-button {
+  color: #ffffff !important;
+}
+
+/* Fix for all dropdown selection text */
+::ng-deep .mat-mdc-select-panel .mat-mdc-option .mdc-list-item__primary-text {
+  color: #ffffff !important;
+}
+
+::ng-deep .mat-mdc-optgroup .mat-mdc-optgroup-label .mdc-list-item__primary-text {
+  color: #ffffff !important;
+}
+
+/* Fix for calendar period text */
+::ng-deep .mat-calendar-period-button {
+  color: #ffffff !important;
+}
+
+/* Fix for calendar month/year selection panel */
+::ng-deep .mat-calendar-body-cell-content {
+  color: #ffffff !important;
+}
+
+::ng-deep .mat-calendar-table {
+  color: #ffffff !important;
+}
+
+/* Style for input field backgrounds */
+::ng-deep .mat-mdc-text-field-wrapper {
+  background-color: var(--secondary-dark) !important;
+}
+
+/* Ensure input text is visible */
+::ng-deep input.mat-input-element {
+  color: var(--text-primary) !important;
+}
+
+/* Date picker input text visibility */
+::ng-deep .mat-datepicker-input {
+  color: var(--text-primary) !important;
+  opacity: 1 !important;
+  font-size: inherit !important;
+}
+
+/* Override previous hidden styles for normal date inputs */
+::ng-deep input.mat-datepicker-input:not([ng-reflect-value*="Jan 01 0000"]):not([value*="Jan 01 0000"]) {
+  color: var(--text-primary) !important;
+  opacity: 1 !important;
+  font-size: inherit !important;
+}
+
+/* Multiple dates component input visibility */
+::ng-deep ngx-multiple-dates input.mat-datepicker-input:not([ng-reflect-value*="Jan 01 0000"]) {
+  color: var(--text-primary) !important;
+  opacity: 1 !important;
+  font-size: inherit !important;
+}
+
+/* Show inputs when they have actual date values */
+::ng-deep ngx-multiple-dates.has-value input,
+::ng-deep ngx-multiple-dates input[value]:not([value=""]):not([value*="Jan 01 0000"]) {
+  color: var(--text-primary) !important;
+  opacity: 1 !important;
+  font-size: inherit !important;
+}
+
+/* Targeted fix for ONLY the hidden input with 1/1/1 value */
+::ng-deep .mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
+::ng-deep .mat-datepicker-input[value*="Jan 01 0000"] {
+  color: transparent !important;
+  opacity: 0 !important;
+  font-size: 0 !important;
+}
+
+/* Target ONLY the specific hidden input inside ngx-multiple-dates with default values */
+::ng-deep ngx-multiple-dates input.mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
+::ng-deep ngx-multiple-dates input.mat-datepicker-input[value*="Jan 01 0000"] {
+  color: transparent !important;
+  opacity: 0 !important;
+  font-size: 0 !important;
+}
+
+/* Hide ONLY inputs when no dates are selected AND they have default values */
+::ng-deep ngx-multiple-dates:not(.has-value) input[ng-reflect-value*="Jan 01 0000"],
+::ng-deep ngx-multiple-dates:not(.has-value) input[value*="Jan 01 0000"] {
+  color: transparent !important;
+  opacity: 0 !important;
+  font-size: 0 !important;
+}
+
+/* Target ONLY the specific chip input with default values */
+::ng-deep input.mat-mdc-chip-input.mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
+::ng-deep input.mat-mdc-chip-input.mat-datepicker-input[value*="Jan 01 0000"] {
+  color: transparent !important;
+  opacity: 0 !important;
+  font-size: 0 !important;
+}
+
+/* Material Button Overrides */
+::ng-deep .mat-mdc-button,
+::ng-deep .mat-mdc-outlined-button,
+::ng-deep .mat-mdc-raised-button,
+::ng-deep .mat-mdc-unelevated-button {
+  color: var(--text-secondary) !important;
+  background-color: var(--secondary-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+::ng-deep .mat-mdc-button:hover,
+::ng-deep .mat-mdc-outlined-button:hover,
+::ng-deep .mat-mdc-raised-button:hover,
+::ng-deep .mat-mdc-unelevated-button:hover {
+  background-color: var(--secondary-medium) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-light) !important;
+}
+
+::ng-deep .mat-mdc-button:focus,
+::ng-deep .mat-mdc-outlined-button:focus,
+::ng-deep .mat-mdc-raised-button:focus,
+::ng-deep .mat-mdc-unelevated-button:focus {
+  background-color: var(--secondary-light) !important;
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-button[disabled],
+::ng-deep .mat-mdc-outlined-button[disabled],
+::ng-deep .mat-mdc-raised-button[disabled],
+::ng-deep .mat-mdc-unelevated-button[disabled] {
+  color: var(--text-disabled) !important;
+  background-color: var(--primary-dark) !important;
+  border-color: var(--border-light) !important;
+  opacity: 0.5 !important;
+}
+
+/* Material Primary Buttons - Using neutral contrast */
+::ng-deep .mat-mdc-raised-button.mat-primary,
+::ng-deep .mat-mdc-unelevated-button.mat-primary {
+  background-color: var(--contrast-dark) !important;
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-raised-button.mat-primary:hover,
+::ng-deep .mat-mdc-unelevated-button.mat-primary:hover {
+  background-color: var(--contrast-medium) !important;
+}
+
+/* Material Accent Buttons - Using neutral tones */
+::ng-deep .mat-mdc-raised-button.mat-accent,
+::ng-deep .mat-mdc-unelevated-button.mat-accent {
+  background-color: var(--secondary-light) !important;
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-raised-button.mat-accent:hover,
+::ng-deep .mat-mdc-unelevated-button.mat-accent:hover {
+  background-color: var(--primary-light) !important;
+}
+
+/* Material Warn Buttons - Keep error color for warnings */
+::ng-deep .mat-mdc-raised-button.mat-warn,
+::ng-deep .mat-mdc-unelevated-button.mat-warn {
+  background-color: var(--error-color) !important;
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-raised-button.mat-warn:hover,
+::ng-deep .mat-mdc-unelevated-button.mat-warn:hover {
+  background-color: var(--error-bg) !important;
+}
+
+/* Material FAB Buttons - Neutral styling */
+::ng-deep .mat-mdc-fab,
+::ng-deep .mat-mdc-mini-fab {
+  background-color: var(--secondary-dark) !important;
+  color: var(--text-secondary) !important;
+  box-shadow: var(--shadow-medium) !important;
+}
+
+::ng-deep .mat-mdc-fab:hover,
+::ng-deep .mat-mdc-mini-fab:hover {
+  background-color: var(--secondary-medium) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-heavy) !important;
+}
+
+::ng-deep .mat-mdc-fab.mat-primary,
+::ng-deep .mat-mdc-mini-fab.mat-primary {
+  background-color: var(--contrast-dark) !important;
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-fab.mat-accent,
+::ng-deep .mat-mdc-mini-fab.mat-accent {
+  background-color: var(--secondary-light) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Material Icon Buttons - Neutral colors */
+::ng-deep .mat-mdc-icon-button {
+  color: var(--text-muted) !important;
+}
+
+::ng-deep .mat-mdc-icon-button:hover {
+  background-color: var(--hover-overlay) !important;
+  color: var(--text-secondary) !important;
+}
+
+::ng-deep .mat-mdc-icon-button[disabled] {
+  color: var(--text-disabled) !important;
+}
+
+/* Material Button Toggle - Neutral styling */
+::ng-deep .mat-mdc-button-toggle {
+  background-color: var(--secondary-dark) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+::ng-deep .mat-mdc-button-toggle:hover {
+  background-color: var(--secondary-medium) !important;
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-button-toggle.mat-mdc-button-toggle-checked {
+  background-color: var(--secondary-light) !important;
+  color: var(--text-primary) !important;
+}
+
+::ng-deep .mat-mdc-button-toggle-group {
+  border: 1px solid var(--border-color) !important;
+}
+
+

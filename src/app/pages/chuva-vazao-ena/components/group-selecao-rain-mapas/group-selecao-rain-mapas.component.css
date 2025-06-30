@@ -1,77 +1,66 @@
 :host {
-    --mdc-chip-label-text-color: #ffffff!important;
-    --mat-app-on-surface-variant: #ffffff!important; 
-    --mdc-outlined-text-field-input-text-color: transparent !important;
+  --mdc-chip-label-text-color: var(--text-primary) !important;
+  --mat-app-on-surface-variant: var(--text-primary) !important; 
+  --mdc-outlined-text-field-input-text-color: transparent !important;
 }
 
-.filtersBox{
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 30px;
-    padding: 0 30px 0;
-    width: 96%;
-    height: 80px;
-    background-color: rgb(36, 36, 36);
-    border-radius: 8px;
+/* Filter Container */
+.filtersBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 30px;
+  padding: 0 30px;
+  width: 96%;
+  height: 80px;
+  background-color: var(--secondary-dark);
+  border-radius: 8px;
 }
 
-.mat-mdc-select {
-    color: #ffffff;
+/* Form Fields */
+mat-form-field {
+  margin-top: 10px;
+  width: 2000px;
+  height: 80px;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-mat-form-field{
-    margin-top: 10px;
-    width: 2000px;
-    height: 80px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+.models-mat { width: 1300px; }
+.scenes-mat { width: 1000px; }
+.dates-mat { 
+  width: 2800px;
+  height: 90px;
 }
+.results-mat { width: 3000px; }
 
-.models-mat{
-    width: 1300px;
-}
-
-
-.scenes-mat{
-    width: 1000px;
-}
-
-.dates-mat{
-    width: 2800px;
-    height: 90px;
-}
-
-mat-label{
-    color: #ffffff9f;
+mat-label {
+  color: var(--text-disabled);
 }   
 
-.results-mat{
-    width: 3000px;
-}
-
+/* Scrollable Dates */
 .scrollable-dates {
-    max-height: 45px; 
-    max-height: 45px; 
-    overflow-y: auto;
-    overflow-x: hidden;
-    color: transparent;
+  max-height: 45px; 
+  overflow-y: auto;
+  overflow-x: hidden;
+  color: transparent;
 }
 
 .scrollable-dates::-webkit-scrollbar {
-    width: 8px;
-    background-color: #747474;
-  }
+  width: 8px;
+  background-color: var(--contrast-medium);
+}
 
 .scrollable-dates::-webkit-scrollbar-thumb {
-    background-color: #ffffff;
+  background-color: var(--text-primary);
 }
 
 .scrollable-dates::placeholder {
-    color: transparent;
+  color: transparent;
 }
 
+/* Form Field Hover */
 .mat-mdc-form-field:hover .mdc-notched-outline > * {
-    border-color: white !important;
+  border-color: var(--text-primary) !important;
 }
 

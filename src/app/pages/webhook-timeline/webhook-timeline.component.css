@@ -10,7 +10,7 @@
 .filters-card {
   width: 100%;
   border-radius: 8px;
-  background: #1a1a1a;
+  background: var(--secondary-dark);
 }
 
 .filter-container {
@@ -38,7 +38,7 @@
 }
 
 .timeline-content {
-  background: #1a1a1a;
+  background: var(--secondary-dark);
   border-radius: 8px;
   padding: 16px;
 }
@@ -48,7 +48,7 @@
   grid-template-columns: 120px 1fr;
   gap: 16px;
   margin-bottom: 16px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--border-color);
   padding-bottom: 8px;
 }
 
@@ -59,7 +59,7 @@
 }
 
 .hour-marker {
-  color: #888888;
+  color: var(--text-muted);
   font-size: 0.75rem;
   flex: 1;
   text-align: center;
@@ -73,7 +73,7 @@
   left: 50%;
   height: 4px;
   width: 1px;
-  background: #4a4a4a;
+  background: var(--border-light);
 }
 
 .timeline-groups {
@@ -82,6 +82,7 @@
   gap: 4px;
 }
 
+/* Content States */
 .loading-container,
 .error-container,
 .no-data-container {
@@ -95,10 +96,10 @@
 }
 
 .error-container {
-  color: #f44336;
+  color: var(--error-color);
 }
 
-/* Responsive adjustments */
+/* Responsive Design */
 @media (max-width: 768px) {
   .container {
     padding: 12px;

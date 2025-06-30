@@ -1,32 +1,37 @@
+
+/* Main Layout */
 body {
   padding-top: 20px;
-  background-color: rgb(27, 29, 30);
+  background-color: var(--secondary-dark);
   height: 95vh;
   margin: 0;
-  overflow: hidden; /* Prevent scrolling on the body */
+  overflow: hidden;
 }
 
 .boxGraphic {
-  background-color: rgb(39, 42, 44);
-  border-radius: 8px;
+  background-color: var(--secondary-dark);
+  border: 1px solid var(--accent-purple-medium);
+  border-radius: 10px;
+  box-shadow: var(--shadow-heavy);
   width: 99%;
   height: 85%;
   display: flex;
   margin-top: 10px;
   flex-direction: column;
-  overflow: hidden; /* Contain everything within this box */
+  overflow: hidden;
 }
 
+/* Content Areas */
 .boxGraphicContent {
-  width: 100%; /* Altere para 100% para ocupar o espaço disponível */
-  height: 100%; 
-  transition: all 0.3s ease; /* Transição para todas as propriedades */
-  display: flex; 
+  width: 100%;
+  height: 100%;
+  transition: all 0.3s ease;
+  display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 600px; 
-  background-color: rgb(44, 47, 49);
-  overflow: hidden; 
+  min-height: 600px;
+  background-color: var(--secondary-light);
+  overflow: hidden;
   position: relative;
 }
 
@@ -36,17 +41,12 @@ body {
 }
 
 .boxGraphicContent.updating {
-  /* Subtle background pulse when updating */
   animation: bg-pulse 1s infinite alternate;
 }
 
 @keyframes bg-pulse {
-  from {
-    background-color: rgb(44, 47, 49);
-  }
-  to {
-    background-color: rgb(48, 51, 54);
-  }
+  from { background-color: var(--secondary-light); }
+  to { background-color: var(--secondary-medium); }
 }
 
 .boxContent {
@@ -55,103 +55,67 @@ body {
   height: 100%;
   justify-content: flex-start;
   align-items: stretch;
-  overflow: hidden; /* Prevent overflow */
+  overflow: hidden;
 }
 
+/* Maps Container States */
 .maps-container {
   width: 100%;
-  flex: 0 0 auto; 
-  margin-bottom: 0; 
+  flex: 0 0 auto;
+  margin-bottom: 0;
   transition: flex-basis 0.3s ease, opacity 0.3s ease, height 0.3s ease;
   opacity: 1;
   overflow: hidden;
-  min-height: 0px; /* Permitir que o container encolha totalmente */
+  min-height: 0px;
 }
 
 .maps-container.expanded {
-  flex-basis: 40%; /* Default height when expanded */
+  flex-basis: 40%;
 }
 
 .maps-container.collapsed {
   flex-basis: 0;
   opacity: 0;
-  height: 0 !important; /* Forçar altura zero quando colapsado */
-  min-height: 0 !important; /* Garantir que não há altura mínima */
-  padding: 0 !important; /* Remover padding */
-  margin: 0 !important; /* Remover margin */
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
   overflow: hidden;
-  display: none !important; /* Garantir que não ocupa espaço no DOM */
+  display: none !important;
 }
 
-/* Novo estilo para quando o painel está contraído mas ainda visível */
 .maps-container.collapsed-header-only {
-  flex-basis: 10%; /* Altura suficiente para mostrar o cabeçalho */
-  min-height: 48px; /* Altura mínima para o cabeçalho do painel */
+  flex-basis: 10%;
+  min-height: 48px;
   opacity: 1;
   overflow: hidden;
 }
 
-/* Ensure graphs container takes remaining space */
+/* Graphs Container States */
 .graphs-container {
   width: 100%;
-  flex: 1 1 auto; /* Take all remaining space */
+  flex: 1 1 auto;
   display: flex;
   flex-direction: row;
   justify-content: center;
   align-items: center;
-  transition: all 0.3s ease; /* Transição para todas as propriedades */
-  min-height: 300px; /* Evitar que o gráfico desapareça */
+  transition: all 0.3s ease;
+  min-height: 300px;
   position: relative;
-  overflow: visible; /* Allow elements to be visible outside container */
-  padding-top: 0; /* Remove padding at top for resizable-divider */
-  margin-top: 0; /* Reset the margin */
+  overflow: visible;
+  padding-top: 0;
+  margin-top: 0;
 }
 
-.graphs-container.map-expanded {
-  flex-basis: 60%; /* Default height when maps are expanded */
-  width: 100%;
-}
-
-/* Novo estilo para quando o painel de mapas está contraído */
-.graphs-container.map-collapsed {
-  flex-basis: 90%; /* Mais espaço para o gráfico quando o painel está contraído */
-  width: 100%;
-}
-
-.graphs-container.no-maps {
-  flex-basis: 100% !important; /* Ocupar 100% quando os mapas estão ocultos */
+.graphs-container.map-expanded { flex-basis: 60%; }
+.graphs-container.map-collapsed { flex-basis: 90%; }
+.graphs-container.no-maps { 
+  flex-basis: 100% !important;
   height: 100% !important;
   width: 100% !important;
 }
 
-.boxMapContent {
-  width: 100%;
-  height: auto;
-  transition: all 0.3s ease;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.boxMapContent.expanded {
-  height: auto;
-}
-
-.parameters-b {
-  width: 25%;
-  display: flex;
-  flex-direction: column;
-  padding-left: 30px;
-  padding-right: 10px;
-  transition: width 0.3s ease;
-  overflow: hidden; /* Ensure content doesn't spill out */
-}
-
-.parameters-b.hidden {
-  width: 0;
-  overflow: hidden;
-  padding: 0;
-}
-
+/* Parameters Sections */
 .parameters-a {
   width: 100%;
   transition: height 0.3s ease, opacity 0.3s ease;
@@ -164,11 +128,56 @@ body {
   opacity: 0;
 }
 
-/* Ensure the boxContent can expand vertically when parameters are hidden */
-.boxGraphic.full-expanded .boxContent {
-  height: 100%;
+.parameters-b {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  padding-left: 30px;
+  padding-right: 10px;
+  transition: width 0.3s ease;
+  overflow: hidden;
 }
 
+.parameters-b.hidden {
+  width: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.boxParametersb {
+  padding: 12px;
+  border: 1px solid var(--accent-purple-medium);
+  border-radius: 10px;
+  background-color: var(--secondary-dark);
+  box-shadow: var(--shadow-heavy);
+  height: 80%;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  transition: max-height 0.3s ease, height 0.3s ease;
+  contain: content;
+  min-width: 200px;
+}
+
+.boxParametersb app-group-filter-mapas {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.boxParametersb app-group-filter-mapas ::ng-deep .filter-buttons-container {
+  position: sticky;
+  bottom: 0;
+  background-color: var(--secondary-dark);
+  padding: 10px 0;
+  margin-top: auto;
+  z-index: 10;
+  box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Parameter Controls */
 .parametersBtn {
   display: flex;
   flex-direction: row;
@@ -178,69 +187,40 @@ body {
 .parametersBtn button {
   background: none;
   border: none;
-  color: #b3b3b3; /* Cor do ícone */
-  height: 45px;
+  color: var(--text-secondary);
   cursor: pointer;
-  margin-right: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: none;
-}
-
-.parametersBtn button:hover {
-  background-color: #82309f30;
+  transition: all 0.3s ease;
   border-radius: 10px;
-  transition: 0.4s;
-  color: #82309f;
+  height: 45px;
+  margin-right: 10px;
 }
 
-/* Fix boxParametersb to avoid squashing in expanded mode */
-.boxParametersb {
-  padding: 12px;
-  border: 1px solid #82309f4d;
-  border-radius: 10px;
-  background-color: rgb(27, 29, 30);
-  box-shadow: 0px 5px 8px -4px rgba(0, 0, 0, 0.75);
-  height: 80%; /* Default height */
-  min-height: 200px; /* Reduzido para melhor adaptação */
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto; /* Enable scrolling if needed */
-  transition: max-height 0.3s ease, height 0.3s ease;
-  /* Add property to prevent internal collapse */
-  contain: content; /* Contain the internal layout */
-  min-width: 200px; /* Ensure minimum width */
+/* Map Content */
+.boxMapContent {
+  width: 100%;
+  height: auto;
+  transition: all 0.3s ease;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-/* Ensure the filter component inside parameters box takes appropriate space */
-.boxParametersb app-group-filter-mapas {
-  flex: 1;
-  min-height: 0; /* Allow it to shrink if needed */
-  display: flex;
-  flex-direction: column;
+.boxMapContent.expanded {
+  height: auto;
 }
 
-/* Ensure filter buttons remain visible */
-.boxParametersb app-group-filter-mapas ::ng-deep .filter-buttons-container {
-  position: sticky;
-  bottom: 0;
-  background-color: rgb(27, 29, 30); /* Match parent background */
-  padding: 10px 0;
-  margin-top: auto; /* Push to bottom */
-  z-index: 10; /* Ensure it stays on top */
-  box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.2); /* Add shadow for visual separation */
-}
-
+/* State Messages */
 .no-data-message {
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
-  color: #ffffff73;
+  color: var(--text-muted);
   font-weight: 100;
   width: 100%;
-  height: 100%; /* Make it take the full height */
+  height: 100%;
   font-family: "Roboto", sans-serif;
   padding: 20px;
 }
@@ -252,6 +232,9 @@ body {
 }
 
 .no-maps-message {
+  background-color: var(--secondary-light);
+  border-radius: 8px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -260,20 +243,18 @@ body {
   height: 100%;
   min-height: 100px;
   text-align: center;
-  color: #ffffff;
+  color: var(--text-primary);
   font-size: 16px;
   line-height: 1.5;
-  background-color: rgb(52, 52, 52);
-  border-radius: 4px;
-  padding: 20px;
   margin: 0 auto;
-  transition: all 0.3s ease; /* Add smooth transition */
+  transition: all 0.3s ease;
 }
 
 .no-maps-message p {
   margin: 5px 0;
 }
 
+/* Component Layout */
 .component-container {
   position: relative;
   width: 100%;
@@ -289,79 +270,96 @@ body {
   width: 100%;
 }
 
-/* Add appropriate styles for the maps-accordion */
+/* Maps Accordion */
 .maps-accordion {
   width: 100%;
   background-color: transparent;
 }
 
 .maps-accordion .mat-expansion-panel {
-  background-color: rgb(52, 52, 52);
+  background-color: var(--secondary-medium);
   margin-bottom: 8px;
-  color: #ffffff;
+  color: var(--text-primary);
   overflow: hidden;
 }
 
 .maps-accordion .mat-expansion-panel-header {
-  background-color: rgb(37, 37, 37);
-  min-height: 48px; /* Ensure header has consistent height */
+  background-color: var(--secondary-dark);
+  min-height: 48px;
   height: auto;
-  flex-wrap: wrap; /* Allow header to wrap on small screens */
+  flex-wrap: wrap;
   border-radius: 8px;
   transition: background-color 0.3s ease;
+  padding-right: 16px;
 }
 
 .maps-accordion .mat-expansion-panel-header-title {
-  color: #ffffff;
+  color: var(--text-primary);
+  flex: 1;
 }
 
 .maps-accordion .mat-expansion-panel-header-description {
-  color: #b3b3b3;
+  color: var(--text-secondary);
 }
 
 .maps-accordion .mat-expansion-indicator::after {
-  color: #b3b3b3;
+  color: var(--text-secondary);
 }
 
 .maps-accordion .mat-expansion-panel-header:hover {
-  background-color: rgb(45, 45, 45) !important; /* Hover um pouco mais claro */
+  background-color: var(--secondary-light) !important;
 }
 
 .maps-accordion .mat-expansion-panel-content {
-  background-color: rgb(39, 39, 39);
+  background-color: var(--secondary-dark);
   transition: max-height 0.3s ease;
   height: auto !important;
 }
 
+.maps-accordion mat-expansion-panel.expanded .mat-expansion-panel-content {
+  max-height: 50vh;
+  overflow: auto;
+}
+
+/* Grid Layouts */
 .rainfall-maps-grid,
 .standard-maps-grid,
 .geographic-maps-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); /* Wider cells */
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 16px;
   padding: 16px;
-  background-color: rgb(46, 46, 46);
+  background-color: var(--secondary-light);
   width: 100%;
-  height: 30vh; /* Default height */
-  max-height: 30vh; /* Default max height */
-  overflow: auto; /* Allow scrolling inside the grid */
+  height: 30vh;
+  max-height: 30vh;
+  overflow: auto;
   transition: max-height 0.3s ease, height 0.3s ease;
 }
 
+/* Map Containers */
 .rainfall-map-container,
 .standard-map-container {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-  border-radius: 4px;
+  background-color: var(--secondary-medium);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-medium);
+  transition: all 0.3s ease;
   overflow: hidden;
-  background-color: rgb(29, 29, 29);
+  background-color: var(--secondary-dark);
+}
+
+.geographic-map-container {
+  height: auto;
+  max-height: 350px;
 }
 
 .map-title {
   padding: 8px;
   margin: 0;
-  background-color: rgb(42, 42, 42);
-  border-bottom: 1px solid #444;
-  color: #ffffff;
+  background-color: var(--secondary-medium);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
 }
 
 .leaflet-map {
@@ -374,6 +372,7 @@ body {
   width: 100%;
 }
 
+/* Loading States */
 .loading-indicator {
   display: flex;
   flex-direction: column;
@@ -382,7 +381,7 @@ body {
   padding: 20px;
 }
 
-/* Map legend controls */
+/* Legend Controls */
 .map-legend-controls {
   display: flex;
   align-items: flex-start;
@@ -392,13 +391,13 @@ body {
 }
 
 .legend-button {
-  background-color: #444;
-  color: white;
+  background-color: var(--border-color);
+  color: var(--text-primary);
   z-index: 5;
 }
 
 .legend-button:hover {
-  background-color: #555;
+  background-color: var(--secondary-medium);
 }
 
 .map-legend-container {
@@ -410,9 +409,9 @@ body {
 
 .legend-card {
   background-color: rgba(40, 40, 40, 0.9);
-  color: white;
+  color: var(--text-primary);
   border-radius: 4px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-medium);
   width: 200px;
   max-height: 400px;
   overflow-y: auto;
@@ -423,7 +422,7 @@ body {
   font-size: 16px;
   margin-bottom: 10px;
   text-align: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid var(--border-light);
   padding-bottom: 5px;
 }
 
@@ -443,53 +442,44 @@ body {
   width: 18px;
   height: 18px;
   margin-right: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--border-light);
 }
 
 .legend-label {
   font-size: 14px;
+  color: var(--text-primary);
 }
 
-/* New style for mat-expansion-panel to control height */
-.maps-accordion mat-expansion-panel.expanded .mat-expansion-panel-content {
-  max-height: 50vh;
-  overflow: auto;
-}
-
-/* Ensure the height of individual map containers is controlled */
-.geographic-map-container {
-  height: auto;
-  max-height: 350px; /* Increase max height */
-}
-
-/* Fix for the no-data-message */
+/* Grafico Container */
 .grafico-container {
+  background-color: var(--secondary-medium);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  transition: all 0.3s ease;
   width: 100%;
   height: 100%;
   position: relative;
-  background-color: rgb(44, 47, 49);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease-in-out;
-  flex: 1; /* Take up all available space */
-  min-height: 300px; /* Ensure minimum height */
-  padding: 0; /* Remove padding */
+  flex: 1;
+  padding: 0;
 }
 
-/* Mobile menu button that appears on smaller screens */
+/* Mobile Elements */
 .mobile-filter-menu-button {
   display: none;
   position: fixed;
   bottom: 20px;
   right: 20px;
   z-index: 1000;
-  background-color: #82309f;
-  color: white;
+  background-color: var(--accent-purple);
+  color: var(--text-primary);
   border-radius: 50%;
   width: 56px;
   height: 56px;
-  box-shadow: 0 3px 5px -1px rgba(0,0,0,.2), 0 6px 10px 0 rgba(0,0,0,.14), 0 1px 18px 0 rgba(0,0,0,.12);
+  box-shadow: var(--shadow-heavy);
 }
 
 .mobile-filter-menu {
@@ -497,10 +487,10 @@ body {
   bottom: 80px;
   right: 20px;
   z-index: 999;
-  background-color: rgb(27, 29, 30);
+  background-color: var(--secondary-dark);
   border-radius: 4px;
   padding: 8px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-heavy);
   display: none;
   flex-direction: column;
   gap: 8px;
@@ -521,277 +511,55 @@ body {
   align-items: center;
   padding: 8px 12px;
   border-radius: 4px;
-  background-color: rgba(130, 48, 159, 0.2);
-  color: white;
+  background-color: var(--accent-purple-light);
+  color: var(--text-primary);
   border: none;
   width: 100%;
   text-align: left;
 }
 
-.mobile-filter-menu button mat-icon {
-  margin-right: 8px;
-}
-
-/* Mobile filter modal */
-.mobile-filter-modal-backdrop {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 1100;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.mobile-filter-modal-backdrop.show {
-  display: block;
-  opacity: 1;
-}
-
-.mobile-filter-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1200;
-  display: flex;
-  flex-direction: column;
-  transform: translateX(-100%);
-  transition: transform 0.3s ease-out;
-}
-
-.mobile-filter-modal.show {
-  transform: translateX(0);
-}
-
-.mobile-filter-modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px;
-  background-color: rgb(39, 42, 44);
-  border-bottom: 1px solid #333;
-}
-
-.mobile-filter-modal-header h2 {
-  margin: 0;
-  color: white;
-  font-size: 18px;
-}
-
-.mobile-filter-modal-content {
-  flex: 1;
-  background-color: rgb(27, 29, 30);
-  overflow-y: auto;
-  padding: 16px;
-}
-
-.mobile-filter-modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding: 16px;
-  background-color: rgb(39, 42, 44);
-  border-top: 1px solid #333;
-  gap: 8px;
-}
-
-.mobile-parameters-container {
-  display: none;
-}
-
-/* Responsive styles */
-@media screen and (max-width: 1200px) {
-  .boxGraphicContent {
-    width: 70%;
-  }
-  
-  .parameters-b {
-    width: 30%;
-    padding-left: 15px;
-  }
-  
-  .boxParametersb {
-    min-height: 250px;
-  }
-}
-
-@media screen and (max-width: 992px) {
-  .filtersBox {
-    flex-direction: column;
-    height: auto;
-    padding: 15px;
-    align-items: stretch;
-    gap: 10px;
-  }
-  
-  .parameters-a {
-    max-height: 400px;
-    overflow-y: auto;
-  }
-  
-  .boxGraphicContent {
-    width: 65%;
-  }
-  
-  .parameters-b {
-    width: 35%;
-  }
-  
-  .rainfall-maps-grid,
-  .standard-maps-grid,
-  .geographic-maps-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    max-height: 25vh; /* Smaller on medium screens */
-  }
-  
-  .boxParametersb {
-    min-height: 180px;
-  }
-}
-
-@media screen and (max-width: 768px) {
-  body {
-    padding-top: 10px;
-    overflow-y: auto;
-    height: auto;
-  }
-  
-  .boxGraphic {
-    height: calc(100vh - 20px);
-    width: 98%;
-  }
-  
-  .parameters-a:not(.hidden) {
-    max-height: 350px;
-    overflow-y: auto;
-  }
-  
-  .boxGraphicContent {
-    width: 100%;
-    min-height: 400px;
-  }
-  
-  /* Move parameters-b to a modal for mobile */
-  .parameters-b:not(.hidden) {
-    display: none !important; /* Hide the default parameters box on mobile */
-  }
-  
-  /* Show the mobile parameters container instead */
-  .mobile-parameters-container {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  
-  .boxParametersb {
-    width: 100%;
-    height: 100%;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  
-  .mobile-filter-menu-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .rainfall-maps-grid,
-  .standard-maps-grid,
-  .geographic-maps-grid {
-    grid-template-columns: 1fr;
-    max-height: 22vh; /* Smaller on mobile */
-  }
-  
-  .parametersBtn {
-    justify-content: center;
-  }
-
-  .maps-container {
-    flex-basis: 50%; /* Ajustar altura para telas menores */
-  }
-
-  .graphs-container {
-    flex-basis: 50%; /* Ajustar altura para telas menores */
-  }
-
-  .resizable-divider {
-    height: 10px; /* Larger touch target on mobile */
-  }
-}
-
-@media screen and (max-width: 576px) {
-  .boxGraphic {
-    height: calc(100vh - 10px);
-  }
-  
-  .maps-container.expanded {
-    max-height: 50vh;
-  }
-  
-  .geographic-map-container {
-    max-height: 250px;
-  }
-  
-  .boxContent {
-    padding-bottom: 70px; /* Make room for floating action button */
-  }
-}
-
+/* Resizable Divider */
 .resizable-divider {
-  height: 8px; /* Aumente o tamanho para facilitar a seleção */
-  background-color: #666;
+  height: 8px;
+  background-color: var(--secondary-medium);
   cursor: row-resize;
   transition: background-color 0.2s ease, height 0.2s ease;
-  z-index: 1500; /* Increased z-index to be higher than all other elements */
-  position: relative; /* Change to relative positioning */
+  z-index: 1500;
+  position: relative;
   margin: 0;
   width: 100%;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-  display: flex; /* Add flex display */
-  justify-content: center; /* Center dots horizontally */
-  align-items: center; /* Center dots vertically */
-  pointer-events: auto; /* Ensure it receives mouse events */
+  box-shadow: var(--shadow-light);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: auto;
 }
 
 .resizable-divider:hover,
 .resizable-divider:active {
-  background-color: #82309f;
-  height: 10px; /* Aumentar altura ao passar o mouse para maior facilidade de uso */
-  z-index: 1500; /* Maintain high z-index when active */
+  background-color: var(--accent-purple);
+  height: 10px;
+  z-index: 1500;
 }
 
-/* Remove pseudo-element approach and use a direct content */
 .resizable-divider::before {
   content: '\2022 \2022 \2022';
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--border-light);
   font-size: 16px;
   letter-spacing: 4px;
 }
 
-/* When maps height gets too large, ensure filter area minimum size */
-@media (min-height: 600px) {
-  .parameters-b {
-    min-height: 250px;
-  }
-}
-
-/* Global legend button in panel header */
+/* Global Legend Control */
 .global-legend-control {
   margin-left: auto;
-  margin-right: 16px; /* Space between button and expansion indicator */
+  margin-right: 16px;
   z-index: 5;
 }
 
 .global-legend-toggle-btn {
   background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #ffffff;
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
   cursor: pointer;
   width: 24px;
   height: 24px;
@@ -804,13 +572,12 @@ body {
 
 .global-legend-toggle-btn:hover {
   background-color: rgba(0, 0, 0, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--text-secondary);
 }
 
-/* Global legend panel that slides in */
 .global-legend-panel {
   position: absolute;
-  top: 48px; /* Position below the header */
+  top: 48px;
   right: 0;
   width: 0;
   height: auto;
@@ -828,9 +595,9 @@ body {
 }
 
 .global-legend-content {
-  width: 200px; /* Match the width from original legends */
+  width: 200px;
   padding: 10px;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .global-legend-content h4 {
@@ -838,11 +605,10 @@ body {
   font-size: 14px;
   font-weight: bold;
   text-align: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid var(--border-light);
   padding-bottom: 5px;
 }
 
-/* Style for legend items in global panel - match the original legend styling */
 .global-legend-content .legend-items {
   display: flex;
   flex-direction: column;
@@ -861,7 +627,7 @@ body {
   width: 18px;
   height: 18px;
   margin-right: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--border-light);
   opacity: 0.9;
 }
 
@@ -869,47 +635,131 @@ body {
   font-size: 12px;
 }
 
-/* Ensure expansion panel header has space for the legend button */
-.maps-accordion .mat-expansion-panel-header {
-  padding-right: 16px;
-}
-
-.maps-accordion .mat-expansion-panel-header-title {
-  flex: 1;
-}
-
-/* Responsive styles for the global legend */
-@media screen and (max-width: 768px) {
-  .global-legend-panel.visible {
-    width: 200px;
+/* Responsive Design */
+@media screen and (max-width: 1200px) {
+  .boxGraphicContent { width: 70%; }
+  .parameters-b { 
+    width: 30%;
+    padding-left: 15px;
   }
+  .boxParametersb { min-height: 250px; }
+}
+
+@media screen and (max-width: 992px) {
+  .filtersBox {
+    flex-direction: column;
+    height: auto;
+    padding: 15px;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .parameters-a { 
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .boxGraphicContent { width: 65%; }
+  .parameters-b { width: 35%; }
+
+  .rainfall-maps-grid,
+  .standard-maps-grid,
+  .geographic-maps-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    max-height: 25vh;
+  }
+
+  .boxParametersb { min-height: 180px; }
+}
+
+@media screen and (max-width: 768px) {
+  body {
+    padding-top: 10px;
+    overflow-y: auto;
+    height: auto;
+  }
+
+  .boxGraphic {
+    height: calc(100vh - 20px);
+    width: 98%;
+  }
+
+  .parameters-a:not(.hidden) {
+    max-height: 350px;
+    overflow-y: auto;
+  }
+
+  .boxGraphicContent {
+    width: 100%;
+    min-height: 400px;
+  }
+
+  .parameters-b:not(.hidden) {
+    display: none !important;
+  }
+
+  .mobile-parameters-container {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .boxParametersb {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mobile-filter-menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rainfall-maps-grid,
+  .standard-maps-grid,
+  .geographic-maps-grid {
+    grid-template-columns: 1fr;
+    max-height: 22vh;
+  }
+
+  .parametersBtn {
+    justify-content: center;
+  }
+
+  .maps-container { flex-basis: 50%; }
+  .graphs-container { flex-basis: 50%; }
+  .resizable-divider { height: 10px; }
   
-  .global-legend-content {
+  .global-legend-panel.visible { width: 200px; }
+  .global-legend-content { 
     width: 200px;
     padding: 12px;
   }
-  
-  .global-legend-content h4 {
-    font-size: 14px;
-  }
-  
-  .global-legend-content .legend-label {
-    font-size: 12px;
-  }
+  .global-legend-content h4 { font-size: 14px; }
+  .global-legend-content .legend-label { font-size: 12px; }
 }
 
 @media screen and (max-width: 576px) {
-  .global-legend-panel.visible {
-    width: 180px;
-  }
+  .boxGraphic { height: calc(100vh - 10px); }
   
-  .global-legend-content {
+  .maps-container.expanded { max-height: 50vh; }
+  .geographic-map-container { max-height: 250px; }
+  .boxContent { padding-bottom: 70px; }
+  
+  .global-legend-panel.visible { width: 180px; }
+  .global-legend-content { 
     width: 180px;
     padding: 10px;
   }
-  
-  .global-legend-toggle-btn {
+  .global-legend-toggle-btn { 
     width: 28px;
     height: 28px;
   }
+}
+
+@media (min-height: 600px) {
+  .parameters-b { min-height: 250px; }
 }

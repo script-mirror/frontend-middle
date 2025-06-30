@@ -1,262 +1,98 @@
 :host {
-    --mdc-chip-label-text-color: #ffffff!important;
-    --mat-app-on-surface-variant: #ffffff!important; 
-    --mdc-outlined-text-field-input-text-color: #ffffff !important;
+  --mdc-chip-label-text-color: var(--text-primary) !important;
+  --mat-app-on-surface-variant: var(--text-primary) !important; 
+  --mdc-outlined-text-field-input-text-color: var(--text-primary) !important;
 }
 
-.parametersBtn{
-    border-radius: 2px solid #000000;
-    width: 100%;
-    height: 10%;
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    gap: 20px;
-    padding-top: 10px;
+/* Parameters Layout */
+.parametersBtn {
+  border-radius: 2px solid var(--border-color);
+  width: 100%;
+  height: 10%;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 20px;
+  padding-top: 10px;
 }
 
-.parametersInputs{
-    width: 100%;
-    height: 60%;
-    display: flex;
-    flex-direction: column;
+.parametersInputs {
+  width: 100%;
+  height: 60%;
+  display: flex;
+  flex-direction: column;
 }
 
-.parametersGroups{
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
+.parametersGroups {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
 }
 
-.boxBtns{
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.boxBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-mat-label{
-    color: #ffffff88;
+/* Form Elements */
+mat-label {
+  color: var(--text-muted);
 }
 
-.mat-mdc-slide-toggle .mdc-switch:enabled+.mdc-label{
-    color: #ffffff88;
+.mat-mdc-slide-toggle .mdc-switch:enabled+.mdc-label {
+  color: var(--text-muted);
 }
 
+/* Scrollable Dates */
 .scrollable-dates {
-    max-height: 55px; 
-    overflow-y: auto;
-    overflow-x: hidden;
-    color: #ffffff !important;
+  max-height: 55px; 
+  overflow-y: auto;
+  overflow-x: hidden;
+  color: var(--text-primary) !important;
 }
 
 .scrollable-dates::-webkit-scrollbar {
-    width: 10px;
-    background-color: #80387c;
-  }
+  width: 10px;
+  background-color: var(--accent-purple);
+}
 
 .scrollable-dates::-webkit-scrollbar-thumb {
-    background-color: #ffffff;
+  background-color: var(--text-primary);
+}
 
-  }
+.scrollable-dates::placeholder {
+  color: transparent;
+}
 
-  .scrollable-dates::placeholder {
-    color: transparent;
-  }
-
+/* Loading States */
 .loading-blur {
-  filter: blur(3px);
-  pointer-events: none;
-  user-select: none;
-  opacity: 0.7;
+  @extend .loading-blur;
 }
 
 .loading-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-  background-color: #00000027;
+  @extend .loading-overlay;
+  background-color: rgba(0, 0, 0, 0.15);
 }
 
 .loading-text {
-  color: white;
-  margin-top: 16px;
-  font-weight: bold;
-  font-family: "Roboto", sans-serif;
+  @extend .loading-text;
 }
 
-/* Styles for dark select dropdowns */
-::ng-deep .mat-mdc-select-panel {
-  background-color: #242729 !important;
+/* Filter Buttons */
+.filter-buttons-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background-color: var(--secondary-dark);
+  z-index: 10;
 }
 
-::ng-deep .mat-mdc-option {
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-mdc-option:hover:not(.mdc-list-item--disabled),
-::ng-deep .mat-mdc-option.mat-mdc-option-active {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-::ng-deep .mat-mdc-optgroup-label {
-  color: #ffffff !important;
-  font-weight: bold !important;
-}
-
-::ng-deep .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
-  background-color: rgba(103, 58, 183, 0.3) !important;
-}
-
-/* White text for all select elements */
-::ng-deep .mat-mdc-select-value-text {
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-mdc-select-placeholder {
-  color: rgba(255, 255, 255, 0.6) !important;
-}
-
-/* Style for date picker fields */
-::ng-deep .ngx-multiple-dates {
-  color: #ffffff !important;
-}
-
-/* Fix for the date picker placeholder */
-::ng-deep .ngx-multiple-dates::placeholder {
-  color: transparent !important;
-  opacity: 0 !important;
-}
-
-/* Comprehensive fix for all date picker text */
-::ng-deep .mat-calendar {
-  background-color: #242729 !important;
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-calendar-table-header,
-::ng-deep .mat-calendar-body-label {
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-calendar-body-cell {
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-calendar-body-today:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical) {
-  border-color: rgba(255, 255, 255, 0.5) !important;
-}
-
-::ng-deep .mat-calendar-arrow {
-  border-top-color: #ffffff !important;
-}
-
-::ng-deep .mat-datepicker-content .mat-calendar-next-button,
-::ng-deep .mat-datepicker-content .mat-calendar-previous-button {
-  color: #ffffff !important;
-}
-
-/* Fix for all dropdown selection text */
-::ng-deep .mat-mdc-select-panel .mat-mdc-option .mdc-list-item__primary-text {
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-mdc-optgroup .mat-mdc-optgroup-label .mdc-list-item__primary-text {
-  color: #ffffff !important;
-}
-
-/* Fix for calendar period text */
-::ng-deep .mat-calendar-period-button {
-  color: #ffffff !important;
-}
-
-/* Fix for calendar month/year selection panel */
-::ng-deep .mat-calendar-body-cell-content {
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-calendar-table {
-  color: #ffffff !important;
-}
-
-/* Style for input field backgrounds */
-::ng-deep .mat-mdc-text-field-wrapper {
-  background-color: #242729 !important;
-}
-
-/* Ensure input text is visible */
-::ng-deep input.mat-input-element {
-  color: #ffffff !important;
-}
-
-/* Date picker panel styling */
-::ng-deep .mat-datepicker-content {
-  background-color: #242729 !important;
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-calendar-body-cell-content {
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-calendar-body-selected {
-  background-color: rgba(103, 58, 183, 0.7) !important;
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-calendar-header {
-  color: #ffffff !important;
-}
-
-::ng-deep .mat-calendar-controls .mat-icon-button {
-  color: #ffffff !important;
-}
-
-/* Targeted fix for the hidden input with 1/1/1 value */
-::ng-deep .mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
-::ng-deep .mat-datepicker-input[value*="Jan 01 0000"],
-::ng-deep input.mat-datepicker-input {
-  color: transparent !important;
-  opacity: 0 !important;
-  font-size: 0 !important; /* Reduce font size to 0 */
-}
-
-/* Target the specific hidden input inside ngx-multiple-dates */
-::ng-deep ngx-multiple-dates input.mat-datepicker-input {
-  color: transparent !important;
-  opacity: 0 !important;
-  font-size: 0 !important;
-}
-
-/* Hide all inputs when no dates are selected */
-::ng-deep ngx-multiple-dates:not(.has-value) input {
-  color: transparent !important;
-  opacity: 0 !important;
-  font-size: 0 !important;
-}
-
-/* Force transparent text for specific inputs */
-::ng-deep input[ng-reflect-value*="Jan 01 0000"],
-::ng-deep input[value*="Jan 01 0000"] {
-  color: transparent !important;
-  opacity: 0 !important;
-  font-size: 0 !important;
-}
-
-/* Target the specific element identified in the inspection */
-::ng-deep input.mat-mdc-chip-input.mat-datepicker-input {
-  color: transparent !important;
-  opacity: 0 !important;
-  font-size: 0 !important;
-}
-
-/* Add responsive styles */
+/* Responsive Design */
 @media screen and (max-width: 768px) {
   .parametersBtn {
     padding-top: 5px;
@@ -287,18 +123,5 @@ mat-label{
     width: 100vw;
     height: 100vh;
   }
-}
-
-/* Make sure filter buttons are always accessible */
-.filter-buttons-container {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-  position: sticky;
-  bottom: 0;
-  padding: 10px 0;
-  background-color: rgb(27, 29, 30);
-  z-index: 10;
 }
 

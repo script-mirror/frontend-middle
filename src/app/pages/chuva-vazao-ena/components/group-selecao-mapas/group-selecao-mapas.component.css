@@ -1,21 +1,23 @@
 :host {
-  --mdc-chip-label-text-color: #ffffff !important;
-  --mat-app-on-surface-variant: #ffffff !important;
-  --mdc-outlined-text-field-input-text-color: #ffffff !important;
+  --mdc-chip-label-text-color: var(--text-primary) !important;
+  --mat-app-on-surface-variant: var(--text-primary) !important;
+  --mdc-outlined-text-field-input-text-color: var(--text-primary) !important;
 }
 
+/* Filter Container */
 .filtersBox {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 30px;
-  padding: 0 30px 0;
+  padding: 0 30px;
   width: 96%;
   height: 80px;
-  background-color: rgb(27, 29, 30);
+  background-color: var(--secondary-dark);
   border-radius: 8px;
 }
 
+/* Form Fields Base */
 mat-form-field {
   margin-top: 10px;
   width: 2000px;
@@ -24,62 +26,53 @@ mat-form-field {
   transition: all 0.3s ease;
 }
 
-.models-mat {
-  width: 1300px;
-}
-
-.scenes-mat {
-  width: 1000px;
-}
-
-.dates-mat {
+/* Form Field Variants */
+.models-mat { width: 1300px; }
+.scenes-mat { width: 1000px; }
+.dates-mat { 
   width: 2800px;
   height: 90px;
 }
+.results-mat { width: 3000px; }
 
 mat-label {
-  color: #ffffff9f;
+  color: var(--text-disabled);
 }
 
-.results-mat {
-  width: 3000px;
-}
-
+/* Scrollable Dates */
 .scrollable-dates {
-  max-height: 45px;
   max-height: 45px;
   overflow-y: auto;
   overflow-x: hidden;
-  color: #ffffff !important;
+  color: var(--text-primary) !important;
 }
 
 .scrollable-dates::-webkit-scrollbar {
   width: 8px;
-  background-color: #747474;
+  background-color: var(--contrast-medium);
 }
 
 .scrollable-dates::-webkit-scrollbar-thumb {
-  background-color: #ffffff;
+  background-color: var(--text-primary);
 }
 
-/* Button styling */
+/* Button Styling */
 button.mat-mdc-raised-button {
   margin-left: 10px;
   height: 40px;
 }
 
-/* Ensure buttons are aligned with form fields */
 .filtersBox button {
   margin-top: 10px;
 }
 
+/* Select Search Field */
 .select-search-field mat-form-field {
   width: 100%;
   height: 10%;
   margin: 0;
 }
 
-/* Reduce the height of the search field */
 .select-search-field .mat-form-field-appearance-outline .mat-form-field-wrapper {
   margin: 0;
   padding: 0;
@@ -90,18 +83,12 @@ button.mat-mdc-raised-button {
   min-height: 30px;
 }
 
-/* Reduce the size of the search input */
 .select-search-field .mat-form-field-appearance-outline .mat-form-field-infix {
   padding: 8px 0;
 }
 
-.loading-blur {
-  filter: blur(3px);
-  pointer-events: none;
-  user-select: none;
-  opacity: 0.7;
-}
 
+/* Loading States */
 .loading-overlay {
   position: absolute;
   top: 0;
@@ -116,20 +103,29 @@ button.mat-mdc-raised-button {
 }
 
 .loading-text {
-  color: white;
+  color: var(--text-primary);
   margin-top: 16px;
   font-weight: bold;
   font-family: "Roboto", sans-serif;
 }
 
-.filter-buttons-container{
+.loading-blur {
+  filter: blur(3px);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.7;
+}
+
+
+/* Filter Buttons */
+.filter-buttons-container {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   margin-bottom: 20px;
 }
 
-
+/* Responsive Design */
 @media screen and (max-width: 1200px) {
   .filtersBox {
     gap: 15px;
@@ -140,21 +136,10 @@ button.mat-mdc-raised-button {
     margin-top: 5px;
   }
   
-  .models-mat {
-    width: 800px;
-  }
-  
-  .scenes-mat {
-    width: 600px;
-  }
-  
-  .dates-mat {
-    width: 1500px;
-  }
-  
-  .results-mat {
-    width: 1500px;
-  }
+  .models-mat { width: 800px; }
+  .scenes-mat { width: 600px; }
+  .dates-mat { width: 1500px; }
+  .results-mat { width: 1500px; }
 }
 
 @media screen and (max-width: 992px) {
@@ -207,7 +192,6 @@ button.mat-mdc-raised-button {
     height: 36px;
   }
   
-  /* Button container for mobile */
   .filter-buttons-container {
     display: flex;
     justify-content: center;

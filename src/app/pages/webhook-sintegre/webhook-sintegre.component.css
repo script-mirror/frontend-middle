@@ -1,8 +1,9 @@
 .container {
-  margin-top: 20px;
+  margin: 20px auto 0;
   padding: 20px;
   max-width: 95%;
-  margin: 0 auto;
+  background-color: var(--primary-bg);
+  color: var(--text-primary);
 }
 
 .metrics-container {
@@ -13,59 +14,82 @@
 }
 
 .metric-card {
+  background-color: var(--secondary-medium);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-medium);
+  transition: all 0.3s ease;
   text-align: center;
   padding: 15px;
+}
+
+.metric-card:hover {
+  border-color: var(--contrast-primary);
+  box-shadow: var(--shadow-heavy);
 }
 
 .metric-value {
   font-size: 2em;
   font-weight: bold;
   margin-bottom: 5px;
+  color: var(--text-primary);
 }
 
 .metric-label {
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--text-secondary);
 }
 
 .metric-card.success {
-  background-color: rgba(76, 175, 80, 0.1);
+  background-color: var(--success-bg);
+  color: var(--success-color);
 }
 
 .metric-card.pending {
-  background-color: rgba(255, 152, 0, 0.1);
+  background-color: var(--warning-bg);
+  color: var(--warning-color);
 }
 
 .metric-card.failed {
-  background-color: rgba(244, 67, 54, 0.1);
+  background-color: var(--error-bg);
+  color: var(--error-color);
 }
 
 .filters-card {
+  background-color: var(--secondary-medium);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-medium);
+  transition: all 0.3s ease;
   margin-bottom: 20px;
 }
 
-.filters-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.filters-card:hover {
+  border-color: var(--contrast-primary);
+  box-shadow: var(--shadow-heavy);
 }
 
 .filter-section {
-  background-color: #f5f5f5;
+  background-color: var(--secondary-light);
   border-radius: 4px;
   padding: 16px;
+  margin-bottom: 16px;
+}
+
+.filter-section:last-child {
+  margin-bottom: 0;
 }
 
 .section-title {
   font-size: 16px;
   font-weight: 500;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--text-primary);
   margin-bottom: 16px;
 }
 
 .filter-row {
   display: flex;
-  flex-wrap: wrap;
   gap: 16px;
+  align-items: flex-start;
   margin-bottom: 16px;
 }
 
@@ -80,70 +104,32 @@
 
 .filter-actions {
   display: flex;
-  gap: 16px;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.filter-actions button {
-  display: flex;
+  gap: 12px;
+  justify-content: flex-start;
   align-items: center;
-  gap: 8px;
+  padding-top: 8px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border-color);
 }
 
 .table-card {
+  background-color: var(--secondary-medium);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-medium);
+  transition: all 0.3s ease;
   margin-bottom: 20px;
   overflow-x: auto;
 }
 
-table {
-  width: 100%;
-  min-width: 1500px;
-}
-
-.mat-column-actions {
-  width: 80px;
-  text-align: center;
-}
-
-.mat-column-downloadStatus {
-  width: 120px;
-}
-
-.mat-column-createdAt,
-.mat-column-updatedAt,
-.mat-column-dataProduto {
-  width: 160px;
-}
-
-.mat-column-filesize {
-  width: 100px;
-}
-
-.mat-column-errorMessage {
-  max-width: 200px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mat-column-errorMessage td {
-  position: relative;
-}
-
-.mat-column-errorMessage td:hover {
-  overflow: visible;
-  white-space: normal;
-  height: auto;
+.table-card:hover {
+  border-color: var(--contrast-primary);
+  box-shadow: var(--shadow-heavy);
 }
 
 mat-chip {
-  color: white;
+  color: var(--text-primary);
   font-weight: 500;
-}
-
-.mat-paginator {
-  margin-top: 20px;
 }
 
 /* Responsive adjustments */
