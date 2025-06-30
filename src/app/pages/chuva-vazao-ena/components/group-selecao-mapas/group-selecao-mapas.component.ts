@@ -17,20 +17,51 @@ import { MatSelect } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 
 interface MapaResultado {
-  dataRodada: string;
-  modelo: string;
-  rodada: string;
-  grupo: string;
-  viez: boolean;
-  membro?: string;
   mapName: string;
-  _id: string;
+  mapId: string;
+  createdAt: string;
+  dataFinal: string;
+  dataRodada: string;
+  generationProcess: string;
+  graphType: string;
+  grupo: string;
+  idType: string;
+  mapType: string;
+  measuringUnit: string;
+  membro: string;
+  modelo: string;
+  priority: string;
+  propagationBase: string;
+  rodada: string;
+  updatedAt: string;
+  viez: string;
 }
-
 interface MapaResultadoGroup {
   dataRodada: string;
   mapas: MapaResultado[];
 }
+
+interface MapaInput {
+  mapName: string;
+  mapId: string;
+  createdAt: string;
+  dataFinal: string;
+  dataRodada: string;
+  generationProcess: string;
+  graphType: string;
+  grupo: string;
+  idType: string;
+  mapType: string;
+  measuringUnit: string;
+  membro: string;
+  modelo: string;
+  priority: string;
+  propagationBase: string;
+  rodada: string;
+  updatedAt: string;
+  viez: string;
+}
+
 interface MetadadosDisponiveisResponse {
   modelosDisponiveis: string[];
   rodadasDisponiveis: string[];
@@ -43,10 +74,7 @@ interface MetadadosDisponiveisResponse {
   geracoesDisponiveis: string[];
   basePropagacoesDisponiveis: string[];
   agrupamentosDisponiveis: string[];
-  mapasDisponiveis: Array<{
-    mapName: string;
-    mapId: string;
-  }>;
+  mapasDisponiveis: MapaInput[];
 }
 export interface DadoProcessado {
   data: string;
@@ -60,6 +88,10 @@ export interface dadosGrafico {
   mapType: string;
   graphColor: string;
 }
+
+
+
+interface MapaProcessado extends MapaInput { }
 
 @Component({
   selector: 'app-group-selecao-mapas',
@@ -112,7 +144,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
   mapasResultados: any[] = [];
   mapasResultadosGrouped: MapaResultadoGroup[] = [];
   private mapasSolicitados: Set<string> = new Set();
-  private originalMapas: any[] = [];
+  private originalMapas: MapaInput[] = [];
 
   // Adicionar variável de controle de loading
   isLoading: boolean = false;
@@ -142,7 +174,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
         mapas: group.mapas.filter(
           (mapa) =>
             mapa.mapName.toLowerCase().includes(searchTerm) ||
-            selectedMapIds.has(mapa._id)
+            selectedMapIds.has(mapa.mapId)
         ),
       }))
       .filter((group) => group.mapas.length > 0);
@@ -178,21 +210,14 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     this.isLoading = true;
 
-    this.mapasService.findAllMetaDataByDataRodada(formattedDates).subscribe({
+    this.mapasService.findAllMetadataByDataRodada(formattedDates).subscribe({
       next: (response) => {
-        console.log('Metadata loaded:', response);
         this.fillSelects(response);
         this.isLoading = false;
 
         // Add timeout to check for results after metadata is processed
         setTimeout(() => {
-          if (this.mapasResultadosGrouped.length === 0) {
-            console.warn('No map results available after metadata loaded');
-          } else {
-            console.log(
-              `Available ${this.mapasResultadosGrouped.length} groups`
-            );
-          }
+
         }, 0);
       },
       error: (error) => {
@@ -227,25 +252,16 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.tiposMapasDisponiveis =
       response.tiposMapasDisponiveis.map((tipo) => tipo.toUpperCase()) || [];
 
-    console.log(
-      `Received ${response.mapasDisponiveis?.length || 0} mapas disponíveis`
-    );
 
     // Create a completely new array for originalMapas
     this.originalMapas = [];
     if (response.mapasDisponiveis && response.mapasDisponiveis.length > 0) {
-      this.originalMapas = response.mapasDisponiveis.map((mapa) => {
-        return this.parseMapName(mapa.mapName, mapa.mapId);
-      });
+      this.originalMapas = response.mapasDisponiveis
     }
 
-    console.log(`Parsed ${this.originalMapas.length} mapas`);
 
     // Create new groupings
     this.mapasResultadosGrouped = this.groupMapasByDate(this.originalMapas);
-    console.log(
-      `Grouped into ${this.mapasResultadosGrouped.length} date groups`
-    );
 
     // Ensure a new reference is created for Angular change detection
     this.filteredMapasResultados = JSON.parse(
@@ -253,95 +269,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
     );
   }
 
-  private parseMapName(mapName: string, mapId: string): any {
-    const result: any = {
-      _id: mapId,
-      mapName: mapName,
-      modelo: '',
-      viez: false,
-      grupo: '',
-      rodada: '',
-      membro: '',
-      dataRodada: '',
-      tipo: '',
-      prioridade: '',
-    };
-
-    try {
-      const parts = mapName.split('-');
-      const viesIndex = parts.findIndex(
-        (part) =>
-          part.toLowerCase() === 'comvies' || part.toLowerCase() === 'semvies'
-      );
-
-      if (viesIndex === -1) {
-        result.modelo = parts[0];
-        result.viez = false;
-
-        const datePartIndex = parts.findIndex((part) => /^\d{8}$/.test(part));
-        if (datePartIndex !== -1) {
-          const datePart = parts[datePartIndex];
-          const ano = datePart.substring(0, 4);
-          const mes = datePart.substring(4, 6);
-          const dia = datePart.substring(6, 8);
-          result.dataRodada = `${ano}-${mes}-${dia}`;
-
-          if (datePartIndex + 1 < parts.length) {
-            result.tipo = parts[datePartIndex + 1];
-          }
-
-          if (datePartIndex + 2 < parts.length) {
-            result.prioridade = parts[datePartIndex + 2]?.toLowerCase();
-          }
-        }
-
-        return result;
-      }
-
-      result.modelo = parts.slice(0, viesIndex).join('-');
-      result.viez = parts[viesIndex].toLowerCase() === 'comvies';
-      result.grupo = parts[viesIndex + 1] || '';
-
-      const rodadaIndex = parts.findIndex((part) =>
-        /^r\d+$/.test(part.toLowerCase())
-      );
-      if (rodadaIndex !== -1) {
-        result.rodada = parts[rodadaIndex].substring(1);
-      }
-
-      const membroIndex = parts.findIndex((part) =>
-        /^m\d+$/.test(part.toLowerCase())
-      );
-      if (membroIndex !== -1) {
-        result.membro = parts[membroIndex].substring(1);
-      }
-
-      const datePartIndex = parts.findIndex((part) => /^\d{8}$/.test(part));
-      if (datePartIndex !== -1) {
-        const datePart = parts[datePartIndex];
-        const ano = datePart.substring(0, 4);
-        const mes = datePart.substring(4, 6);
-        const dia = datePart.substring(6, 8);
-        result.dataRodada = `${ano}-${mes}-${dia}`;
-
-        if (datePartIndex + 1 < parts.length) {
-          result.tipo = parts[datePartIndex + 1];
-        }
-
-        if (datePartIndex + 2 < parts.length) {
-          result.prioridade = parts[datePartIndex + 2]?.toLowerCase();
-        }
-      }
-    } catch (error) {
-      console.error('Error parsing map name:', mapName, error);
-    }
-
-    return result;
-  }
-
   onModelsChange(event: any) {
     this.selectedModels = event.value;
-    console.log('Selected models changed:', this.selectedModels);
     this.fillMapasDisponiveis();
   }
 
@@ -356,7 +285,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
     };
 
     const selectedValues = event.value || [];
-    console.log('Selected categorias:', selectedValues);
 
     selectedValues.forEach((item: any) => {
       switch (item.type) {
@@ -381,19 +309,16 @@ export class GroupSelecaoMapasComponent implements OnInit {
       }
     });
 
-    console.log('Updated categorias:', this.selectedCategorias);
     this.fillMapasDisponiveis();
   }
 
   onMembersChange(event: any): void {
     this.selectedMembers = event.value || [];
-    console.log('Selected members changed:', this.selectedMembers);
     this.fillMapasDisponiveis();
   }
 
   fillMapasDisponiveis(): void {
     if (!this.originalMapas?.length) {
-      console.log('No original mapas available for filtering');
       this.mapasResultadosGrouped = [];
       this.filteredMapasResultados = [];
       return;
@@ -410,8 +335,12 @@ export class GroupSelecaoMapasComponent implements OnInit {
       membros: this.selectedMembers,
     });
 
-    const filteredMapas = this.originalMapas.filter((mapa) => {
+    console.log('Original mapas count:', this.originalMapas.length);
+    console.log('Sample original mapa:', this.originalMapas[0]);
+
+    const filteredMapas = this.originalMapas.filter((mapa, index) => {
       // Model match - compare case-insensitively to avoid uppercase/lowercase issues
+      console.log(mapa)
       const modelMatch =
         this.selectedModels.length === 0 ||
         this.selectedModels.some(
@@ -431,7 +360,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
         this.selectedCategorias.prioridadesSelecionadas.length === 0 ||
         this.selectedCategorias.prioridadesSelecionadas.some(
           (p: string) =>
-            p.toLowerCase() === (mapa.prioridade || '').toLowerCase()
+            p.toLowerCase() === (mapa.priority || '').toLowerCase()
         );
 
       // Grupo match - compare case-insensitively
@@ -441,11 +370,12 @@ export class GroupSelecaoMapasComponent implements OnInit {
           (grupo: string) =>
             grupo.toLowerCase() === (mapa.grupo || '').toLowerCase()
         );
+      
 
       // Viés match - Fix the comparison logic
       const viesLabel = mapa.viez
-        ? 'Com remoção de viés (Sem viés)'
-        : 'Sem remoção de viés (Original)';
+        ? 'Com remoção de viés'
+        : '';
       const viesMatch =
         this.selectedCategorias.viesesSelecionados.length === 0 ||
         this.selectedCategorias.viesesSelecionados.includes(viesLabel);
@@ -460,10 +390,10 @@ export class GroupSelecaoMapasComponent implements OnInit {
         this.selectedCategorias.tiposMapasSelecionados.length === 0 ||
         this.selectedCategorias.tiposMapasSelecionados.some(
           (tipo: string) =>
-            tipo.toLowerCase() === (mapa.tipo || '').toLowerCase()
+            tipo.toLowerCase() === (mapa.mapType || '').toLowerCase()
         );
 
-      return (
+      const finalMatch = (
         modelMatch &&
         rodadaMatch &&
         propagacaoMatch &&
@@ -473,16 +403,43 @@ export class GroupSelecaoMapasComponent implements OnInit {
         membroMatch &&
         tipoMapaMatch
       );
+
+      // Log detailed info for first few items or failed matches
+      if (index < 3 || !finalMatch) {
+        // console.log(`Mapa ${index} (${mapa.mapName}):`, {
+        //   mapa: {
+        //     modelo: mapa.modelo,
+        //     rodada: mapa.rodada,
+        //     prioridade: mapa.prioridade,
+        //     grupo: mapa.grupo,
+        //     viez: mapa.viez,
+        //     viesLabel,
+        //     membro: mapa.membro,
+        //     tipo: mapa.tipo
+        //   },
+        //   matches: {
+        //     modelMatch,
+        //     rodadaMatch,
+        //     propagacaoMatch,
+        //     prioridadeMatch,
+        //     grupoMatch,
+        //     viesMatch,
+        //     membroMatch,
+        //     tipoMapaMatch,
+        //     finalMatch
+        //   }
+        // });
+      }
+
+      return finalMatch;
     });
 
-    console.log(
-      `Filtered from ${this.originalMapas.length} to ${filteredMapas.length} mapas`
-    );
+    console.log('Filtered mapas count:', filteredMapas.length);
+    if (filteredMapas.length === 0) {
+      console.log('⚠️ No mapas passed the filter! Check the filter conditions above.');
+    }
 
     this.mapasResultadosGrouped = this.groupMapasByDate(filteredMapas);
-    console.log(
-      `After filtering: ${this.mapasResultadosGrouped.length} groups with ${filteredMapas.length} total mapas`
-    );
 
     // Create completely new reference for Angular change detection
     this.filteredMapasResultados = JSON.parse(
@@ -495,9 +452,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
     }
   }
 
-  groupMapasByDate(mapas: any[]): MapaResultadoGroup[] {
+  groupMapasByDate(mapas: MapaInput[]): MapaResultadoGroup[] {
     if (!mapas || mapas.length === 0) {
-      console.log('No mapas to group');
       return [];
     }
 
@@ -516,9 +472,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
     });
 
     const result = Object.values(groupedObj);
-    console.log(
-      `Grouped ${mapas.length} mapas into ${result.length} date groups`
-    );
     return result;
   }
 
@@ -623,7 +576,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     this.filteredMapasResultados.forEach((group) => {
       group.mapas.forEach((mapa) => {
-        allMapIds.push(mapa._id);
+        allMapIds.push(mapa.mapId);
       });
     });
 
@@ -639,8 +592,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
     // Count for tracking fetched maps
     let fetchedCount = 0;
     const totalToFetch = allMapIds.length;
-
-    console.log(`Fetching ${totalToFetch} maps with Select All`);
 
     // Use Promise.all to ensure all maps are fetched before updating
     const fetchPromises = allMapIds.map((id) => {
@@ -660,7 +611,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
                 this.selectedMapValues[index] = responseComId;
               }
               fetchedCount++;
-              console.log(`Fetched map ${fetchedCount}/${totalToFetch}: ${id}`);
               resolve();
             },
             (error) => {
@@ -678,7 +628,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     // Wait for all maps to be fetched before updating UI
     Promise.all(fetchPromises).then(() => {
-      console.log(`All ${fetchedCount} maps fetched, updating UI`);
       this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
       this.atualizarGrafico();
       // Desativar loading após processar todos os mapas

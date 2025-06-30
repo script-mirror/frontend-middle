@@ -167,7 +167,7 @@
         *ngFor="let group of filteredMapasResultados; trackBy: trackByDate"
         [label]="group.dataRodada"
       >
-        <mat-option *ngFor="let mapa of group.mapas; trackBy: trackById" [value]="mapa._id">
+        <mat-option *ngFor="let mapa of group.mapas; trackBy: trackById" [value]="mapa.mapId">
           {{ mapa.mapName }}
         </mat-option>
       </mat-optgroup>

@@ -73,7 +73,7 @@ onDatePickerClosed() {
     return;
   }
   console.log('formattedDates: ', formattedDates);
-  this.mapasService.findAllMetaDataByDataRodada(formattedDates).subscribe(response => {
+  this.mapasService.findAllMetadataByDataRodada(formattedDates).subscribe(response => {
     // this.fillSelects(response);
     // this.fillMapasDisponiveis();
   });

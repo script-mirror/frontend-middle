@@ -50,6 +50,26 @@ export interface MapaContent {
   agrupamento: string;
 }
 
+interface MapaInput {
+  mapName: string;
+  mapId: string;
+  createdAt: string;
+  dataFinal: string;
+  dataRodada: string;
+  generationProcess: string;
+  graphType: string;
+  grupo: string;
+  idType: string;
+  mapType: string;
+  measuringUnit: string;
+  membro: string;
+  modelo: string;
+  priority: string;
+  propagationBase: string;
+  rodada: string;
+  updatedAt: string;
+  viez: string;
+}
 export interface ModelMetadata {
   modelosDisponiveis: string[];
   rodadasDisponiveis: string[];
@@ -62,7 +82,7 @@ export interface ModelMetadata {
   geracoesDisponiveis: string[];
   basePropagacoesDisponiveis: string[];
   agrupamentosDisponiveis: string[];
-  mapasDisponiveis: { mapName: string; mapId: string }[];
+  mapasDisponiveis: MapaInput[];
 }
 
 // Interface for subbacias.json GeoJSON file
@@ -163,7 +183,7 @@ export class MapasService extends Service {
     this.agrupamentosSubject.next(agrupamentosUnicos);
   }
 
-  findAllMetaDataByDataRodada(
+  findAllMetadataByDataRodada(
     datasEscolhidas: string[]
   ): Observable<ModelMetadata> {
     const params = datasEscolhidas
