@@ -1,4 +1,4 @@
-import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +9,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { Router } from '@angular/router';
 
 interface Commit {
   id: string;
@@ -32,7 +33,8 @@ interface Commit {
     MatChipsModule,
   ],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css']
+  styleUrls: ['./home.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent implements OnInit {
   
@@ -63,6 +65,8 @@ export class HomeComponent implements OnInit {
       { id: 'yza567', message: 'Implementação de cache para endpoints críticos', author: 'Rafael Santos', date: '2023-07-11', repository: 'api' }
     ]
   };
+
+  private router = inject(Router);
 
   constructor(
     private oidcSecurityService: OidcSecurityService,
@@ -112,5 +116,9 @@ export class HomeComponent implements OnInit {
       panelClass:
         type === 'success' ? ['success-snackbar'] : ['error-snackbar'],
     });
+  }
+
+  navigateToAnalises(): void {
+    this.router.navigate(['/analises-ena']);
   }
 }
