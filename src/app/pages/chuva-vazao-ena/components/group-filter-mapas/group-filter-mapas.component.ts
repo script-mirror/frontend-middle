@@ -80,6 +80,9 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
   // Adicionar variável de loading
   isLoading: boolean = false;
 
+  // Novo: array para armazenar valores de agrupamento selecionados
+  selectedAgrupamentoValores: string[] = []; // Changed to array for multi-select
+
   constructor() {}
 
   ngOnInit(): void {
@@ -92,12 +95,10 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['mapasEscolhidos']) {
       const mapas = changes['mapasEscolhidos'].currentValue;
-      console.log('mapasEscolhidos changed:', mapas?.length || 0, 'mapas');
 
       // Ativa loading quando recebe novos mapas
       if (mapas && Array.isArray(mapas) && mapas.length > 0) {
         this.isLoading = true;
-        console.log('Preenchendo filtros com', mapas.length, 'mapas');
 
         // Adiciona timeout para dar tempo ao processamento
         setTimeout(() => {
@@ -105,24 +106,17 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
           this.isLoading = false;
         }, 0);
       } else {
-        console.log('Limpando filtros');
         this.limparFiltros();
       }
     }
   }
 
   private preencherFiltroAgrupamentos(mapas: Map[]): void {
-    console.log(
-      'Iniciando preenchimento de agrupamentos com',
-      mapas.length,
-      'mapas'
-    );
     const agrupamentosSet = new Set<string>();
 
     // Make sure we handle empty or invalid map data
     mapas.forEach((mapa, index) => {
       if (mapa && mapa.data && Array.isArray(mapa.data)) {
-        console.log(`Mapa ${index} tem ${mapa.data.length} itens de data`);
         mapa.data.forEach((item: MapaContent) => {
           if (item && item.agrupamento) {
             agrupamentosSet.add(item.agrupamento);
@@ -133,18 +127,15 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
       }
     });
 
-    console.log('Agrupamentos encontrados:', agrupamentosSet.size);
 
     this.agrupamentos = Array.from(agrupamentosSet).map((ag) => ({
       value: ag.toLowerCase(),
       viewValue: ag.charAt(0).toUpperCase() + ag.slice(1),
     }));
 
-    console.log('Agrupamentos processados:', this.agrupamentos.length);
 
     if (this.agrupamentos.length > 0) {
       this.selectedAgrupamento = this.agrupamentos[0].value;
-      console.log('Selecionando agrupamento:', this.selectedAgrupamento);
       this.atualizarAgrupamentoValores();
     } else {
       console.warn('Nenhum agrupamento disponível para seleção');
@@ -176,10 +167,6 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
       return;
     }
 
-    console.log(
-      'Atualizando valores para agrupamento:',
-      this.selectedAgrupamento
-    );
     const agrupamentoValores = new Set<string>();
 
     this.mapasEscolhidos.forEach((mapa, index) => {
@@ -203,27 +190,15 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
       });
     });
 
-    console.log('Valores de agrupamento encontrados:', agrupamentoValores.size);
 
     this.agrupamentoValores = Array.from(agrupamentoValores).map((valor) => ({
       value: valor,
       viewValue: valor,
     }));
 
-    console.log(
-      'Valores de agrupamento processados:',
-      this.agrupamentoValores.length
-    );
 
-    if (this.agrupamentoValores.length > 0) {
-      this.selectedAgrupamentoValor = this.agrupamentoValores[0].value;
-      console.log(
-        'Selecionando valor de agrupamento:',
-        this.selectedAgrupamentoValor
-      );
-    } else {
-      console.warn('Nenhum valor de agrupamento disponível para seleção');
-    }
+    // Reset selection when agrupamento changes
+    this.selectedAgrupamentoValores = [];
   }
 
   plotGraph(): void {
@@ -237,6 +212,16 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
       this.atualizarAgrupamentoValores();
     }
 
+    // If no agrupamento valores are selected, select all
+    if (
+      this.selectedAgrupamentoValores.length === 0 &&
+      this.agrupamentoValores.length > 0
+    ) {
+      this.selectedAgrupamentoValores = this.agrupamentoValores.map(
+        (item) => item.value
+      );
+    }
+
     this.isLoading = true;
     setTimeout(() => {
       this.processAndEmitData();
@@ -245,34 +230,43 @@ export class GroupFilterMapasComponent implements OnInit, OnChanges {
   }
 
   private processAndEmitData() {
-    const dadosProcessados: Map[] = this.mapasEscolhidos
-      .map((mapa) => {
-        // Clone the map to avoid modifying the original input
-        const mapaProcessado: Map = JSON.parse(JSON.stringify(mapa));
+    // Create an array of chart data, one for each selected agrupamento valor
+    const chartsData = this.selectedAgrupamentoValores
+      .map((agrupamentoValor) => {
+        const dadosProcessados: Map[] = this.mapasEscolhidos
+          .map((mapa) => {
+            // Clone the map to avoid modifying the original input
+            const mapaProcessado: Map = JSON.parse(JSON.stringify(mapa));
 
-        // Filter data to only include items with the selected agrupamento
-        mapaProcessado.data = mapaProcessado.data.filter(
-          (item: MapaContent) =>
-            item.agrupamento.toLowerCase() ===
-            this.selectedAgrupamento.toLowerCase()
-        );
+            // Filter data to only include items with the selected agrupamento
+            mapaProcessado.data = mapaProcessado.data.filter(
+              (item: MapaContent) =>
+                item.agrupamento.toLowerCase() ===
+                this.selectedAgrupamento.toLowerCase()
+            );
 
-        // For each filtered item, filter the valoresMapa to only include values with the selected agrupamento
-        mapaProcessado.data.forEach((item: MapaContent) => {
-          item.valoresMapa = item.valoresMapa.filter(
-            (valor: ValorMapa) =>
-              valor.valorAgrupamento.trim() === this.selectedAgrupamentoValor
+            // For each filtered item, filter the valoresMapa to only include values with the selected agrupamento
+            mapaProcessado.data.forEach((item: MapaContent) => {
+              item.valoresMapa = item.valoresMapa.filter(
+                (valor: ValorMapa) => valor.valorAgrupamento.trim() === agrupamentoValor
+              );
+            });
+
+            return mapaProcessado;
+          })
+          .filter(
+            (mapa) =>
+              mapa.data.length > 0 &&
+              mapa.data.some((item) => item.valoresMapa.length > 0)
           );
-        });
 
-        return mapaProcessado;
+        return {
+          agrupamentoValor,
+          dadosGrafico: dadosProcessados,
+        };
       })
-      .filter(
-        (mapa) =>
-          mapa.data.length > 0 &&
-          mapa.data.some((item) => item.valoresMapa.length > 0)
-      );
+      .filter((chart) => chart.dadosGrafico.length > 0);
 
-    this.mapasFiltradosPeloUsuario.emit(dadosProcessados);
+    this.mapasFiltradosPeloUsuario.emit(chartsData);
   }
 }

@@ -1,8 +1,8 @@
-<div class="grafico-container" [class.updating]="isUpdating">
+<div class="grafico-container debug-chart-container" [class.updating]="isUpdating">
     <div *ngIf="!dadosGrafico || dadosGrafico.length === 0" class="no-data-message">
         <h3>Nenhum resultado foi selecionado</h3>
     </div>
-    <div *ngIf="dadosGrafico && dadosGrafico.length > 0" class="grafico" [class.fade-in]="!isUpdating" [class.fade-out]="isUpdating">
-        <div #chartContainer echarts [options]="chartOptions" [initOpts]="initOpts" (chartInit)="onChartInit($event)" style="width: 100%; height: 100%;"></div>
+    <div *ngIf="dadosGrafico && dadosGrafico.length > 0" class="grafico debug-chart-content" [class.fade-in]="!isUpdating" [class.fade-out]="isUpdating">
+        <div #chartContainer echarts [options]="chartOptions" [initOpts]="initOpts" (chartInit)="onChartInit($event)" class="chart-element debug-echarts"></div>
     </div>
 </div>

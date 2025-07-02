@@ -129,7 +129,26 @@
           class="boxGraphicContent"
           [class.expanded]="!showParameters"
           [class.updating]="chartUpdating">
-          <app-grafico-ena [dadosGrafico]="dadosGraficoAtual"></app-grafico-ena>
+          
+          <!-- Multiple charts container -->
+          <div class="multiple-charts-container" *ngIf="chartsData.length > 0; else singleChart">
+            <div 
+              *ngFor="let chartData of chartsData; let i = index" 
+              class="chart-wrapper"
+              [attr.data-chart-index]="i">
+              <div class="chart-header">
+                <h3>{{ chartData.agrupamentoValor }}</h3>
+              </div>
+              <div class="chart-content">
+                <app-grafico-ena [dadosGrafico]="chartData.dadosGrafico"></app-grafico-ena>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Single chart template (fallback) -->
+          <ng-template #singleChart>
+            <app-grafico-ena [dadosGrafico]="dadosGraficoAtual"></app-grafico-ena>
+          </ng-template>
         </div>
         <div
           #parametersBox

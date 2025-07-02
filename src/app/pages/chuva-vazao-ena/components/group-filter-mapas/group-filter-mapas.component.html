@@ -41,7 +41,8 @@
       <mat-label>Agrupamentos</mat-label>
       <mat-select
         style="color: #ffffff"
-        [(ngModel)]="selectedAgrupamentoValor"
+        multiple
+        [(ngModel)]="selectedAgrupamentoValores"
       >
         <mat-option
           *ngFor="let option of agrupamentoValores"

@@ -71,6 +71,10 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
   dadosGraficoAtual: Map[] = [];
   mapasEscolhidos: Map[] = [];
   showMapsContainer: boolean = false; // New property to control maps visibility
+
+  // New property to handle multiple charts
+  chartsData: Array<{ agrupamentoValor: string; dadosGrafico: Map[] }> = [];
+
   @ViewChild('parametersBox') parametersBox!: ElementRef;
   @ViewChild('graphicContent') graphicContent!: ElementRef;
   @ViewChild('mapsContent') mapsContent!: ElementRef;
@@ -131,13 +135,19 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  atualizarGrafico(mapas: Map[]) {
+  atualizarGrafico(
+    chartsData: Array<{ agrupamentoValor: string; dadosGrafico: Map[] }>
+  ) {
     // Signal that we're starting an update
     this.chartUpdating = true;
 
-    // Small delay for visual feedback before updating the chart
+    // Small delay for visual feedback before updating the charts
     setTimeout(() => {
-      this.dadosGraficoAtual = mapas;
+      this.chartsData = chartsData;
+
+      // Keep the old dadosGraficoAtual for backward compatibility with maps
+      this.dadosGraficoAtual =
+        chartsData.length > 0 ? chartsData[0].dadosGrafico : [];
 
       // Signal the end of updating after a short delay
       setTimeout(() => {
@@ -147,7 +157,6 @@ export class AnaliseGraficaComponent implements OnInit, AfterViewInit {
   }
 
   defineMapasEscolhidos(mapas: Map[]) {
-    console.log('defineMapasEscolhidos recebeu', mapas?.length || 0, 'mapas');
     // Ensure we're creating a new array reference to trigger change detection
     this.mapasEscolhidos = [...mapas];
   }

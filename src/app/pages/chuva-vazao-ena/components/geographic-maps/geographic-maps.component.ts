@@ -64,7 +64,7 @@ export class GeographicMapsComponent
     this.loadData();
 
     // Emit that the map is available (but don't change visibility state)
-    this.mapAvailableChange.emit(true);
+    // this.mapAvailableChange.emit(true);
   }
 
   ngOnDestroy() {

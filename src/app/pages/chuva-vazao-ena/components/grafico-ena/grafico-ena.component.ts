@@ -8,6 +8,7 @@ import {
   ElementRef,
   AfterViewInit,
   OnDestroy,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   NgxEchartsDirective,
@@ -26,6 +27,7 @@ import type {
 @Component({
   selector: 'app-grafico-ena',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     NgxEchartsDirective,
@@ -99,6 +101,7 @@ export class GraficoEnaComponent
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['dadosGrafico']) {
+      
       // Check if data has actually changed
       if (this.hasDataChanged(this.previousData, this.dadosGrafico)) {
         // Trigger the update animation
@@ -135,20 +138,26 @@ export class GraficoEnaComponent
     this.chartInstance = event;
     this.chartInitialized = true;
 
+
     // Enable transition animation in the chart
     this.chartInstance.setOption({
       transition: ['all'],
       animationDuration: 500,
       animationEasing: 'cubicOut',
-      animationThreshold: 2000, // Increase threshold to ensure animation runs
+      animationThreshold: 2000,
     });
 
-    // After chart initialization, update its size with a longer delay to ensure container is sized
+    // Ensure loading state is cleared
+    this.isUpdating = false;
+
+    // After chart initialization, update its size
     setTimeout(() => {
       this.updateChartSize();
     }, 300);
   }
-
+  trackByGraficoId(index: number, grafico: any): string {
+    return grafico.id;
+  }
   private setupResizeHandling() {
     // Setup window resize listener
     this.onWindowResize = this.onWindowResize.bind(this);
@@ -195,29 +204,32 @@ export class GraficoEnaComponent
     }
 
     try {
-      // Get container dimensions
       const container = this.chartContainer?.nativeElement;
       if (container) {
-        const parentElement = document.querySelector('.boxGraphicContent');
+        // Get the actual container dimensions
+        const containerRect = container.getBoundingClientRect();
+        const parentElement = container.closest('.chart-container') || 
+                             container.closest('.boxGraphicContent') ||
+                             container.parentElement;
+        
         if (parentElement) {
-          // Use the full available width and height
-          const width = parentElement.clientWidth || 800;
-          const height = parentElement.clientHeight || 600;
+          const parentRect = parentElement.getBoundingClientRect();
+          const width = Math.max(parentRect.width - 32, 400); // Account for padding
+          const height = Math.max(parentRect.height - 32, 450); // Account for padding
 
-          // Set explicit dimensions
           this.chartInstance.resize({
             width: width,
             height: height,
           });
 
-          // Also ensure the container div has correct dimensions
-          container.style.width = '100%';
-          container.style.height = '100%';
-
-          // Additional force resize of parent containers
-          const graficoDiv = container.closest('.grafico');
-          if (graficoDiv) {
-            graficoDiv.style.height = '100%';
+          // Apply CSS classes for better styling
+          container.classList.add('echarts-container');
+          if (this.isUpdating) {
+            container.classList.add('chart-updating');
+            container.classList.remove('chart-ready');
+          } else {
+            container.classList.add('chart-ready');
+            container.classList.remove('chart-updating');
           }
         }
       }
@@ -242,18 +254,35 @@ export class GraficoEnaComponent
   }
 
   private atualizarGrafico() {
+
     if (!this.dadosGrafico || this.dadosGrafico.length === 0) {
       this.chartOptions = {};
       return;
     }
 
-    // Get unique dates
+    // Get unique dates - improved data extraction
     const todasDatas = new Set<string>();
     this.dadosGrafico.forEach((serie) => {
-      serie.data[0].valoresMapa.forEach((ponto: ValorMapa) => {
-        todasDatas.add(ponto.dataReferente.toString().split('T')[0]);
-      });
+      if (serie.data && Array.isArray(serie.data)) {
+        serie.data.forEach((item) => {
+          if (item.valoresMapa && Array.isArray(item.valoresMapa)) {
+            item.valoresMapa.forEach((ponto: ValorMapa) => {
+              if (ponto.dataReferente) {
+                const dateStr = ponto.dataReferente.toString().split('T')[0];
+                todasDatas.add(dateStr);
+              }
+            });
+          }
+        });
+      }
     });
+
+    if (todasDatas.size === 0) {
+      console.warn('⚠️ No valid dates found in data');
+      this.chartOptions = {};
+      return;
+    }
+
     const datas = Array.from(todasDatas).sort();
 
     const unidadesUnicas = new Set(
@@ -308,39 +337,39 @@ export class GraficoEnaComponent
       )
       .filter((index) => index !== -1);
 
-    // Create series with corresponding yAxisIndex and type based on mapType
-    const series = this.dadosGrafico.map((serie, index) => ({
-      name: serie.mapName,
-      type:
-        this.defaultTypeByMapType.get(serie.mapType?.toLowerCase() || '') ||
-        'line',
-      yAxisIndex: unidadeToIndex.get(serie.measuringUnit),
-      // Use the color from the Map object or fall back to default color
-      color:
-        serie.color || this.defaultColors[index % this.defaultColors.length],
-      graphType: serie.graphType,
-      data: datas.map((data) => {
-        const ponto = serie.data.find((p: MapaContent) => {
-          if (p.valoresMapa && p.valoresMapa.length > 0) {
-            return p.valoresMapa.some(
-              (v: ValorMapa) =>
-                v.dataReferente && v.dataReferente.toString().includes(data)
-            );
+    // Create series with improved data extraction
+    const series = this.dadosGrafico.map((serie, index) => {
+      const serieData = datas.map((data) => {
+        let value = null;
+        
+        // Search through all data items for this serie
+        if (serie.data && Array.isArray(serie.data)) {
+          for (const item of serie.data) {
+            if (item.valoresMapa && Array.isArray(item.valoresMapa)) {
+              const valorMapa = item.valoresMapa.find((v: ValorMapa) => 
+                v.dataReferente && v.dataReferente.toString().split('T')[0] === data
+              );
+              if (valorMapa && valorMapa.valor !== undefined && valorMapa.valor !== null) {
+                value = Number(valorMapa.valor);
+                break;
+              }
+            }
           }
-          return false;
-        });
-        if (ponto && ponto.valoresMapa && ponto.valoresMapa.length > 0) {
-          // Find the valor from valoresMapa that matches the date
-          const valorMapa = ponto.valoresMapa.find(
-            (v: ValorMapa) =>
-              v.dataReferente &&
-              v.dataReferente.toString().split('T')[0].includes(data)
-          );
-          return valorMapa ? Number(valorMapa.valor) : null;
         }
-        return null;
-      }),
-    }));
+        
+        return value;
+      });
+
+
+      return {
+        name: serie.mapName,
+        type: this.defaultTypeByMapType.get(serie.mapType?.toLowerCase() || '') || 'line',
+        yAxisIndex: unidadeToIndex.get(serie.measuringUnit),
+        color: serie.color || this.defaultColors[index % this.defaultColors.length],
+        graphType: serie.graphType,
+        data: serieData,
+      };
+    });
 
     const magicTypeConfig = {
       show: seriesIndicesChuva.length > 0,
@@ -490,10 +519,10 @@ export class GraficoEnaComponent
         },
       },
       grid: {
-        left: '5%',
-        right: '5%',
-        top: '80px',
-        bottom: '100px',
+        left: '10%',
+        right: '10%',
+        top: '120px',
+        bottom: '120px',
         containLabel: true,
       },
       toolbox: {
@@ -573,11 +602,13 @@ export class GraficoEnaComponent
         iconStyle: {
           borderColor: '#FFFFFF',
         },
+        top: '10px',
+        right: '20px',
       },
       legend: {
         type: 'scroll',
         data: this.dadosGrafico.map((serie) => serie.mapName),
-        top: '30px',
+        top: '60px',
         textStyle: {
           color: '#FFFFFF',
         },
@@ -595,6 +626,7 @@ export class GraficoEnaComponent
         width: '80%',
         left: 'center',
         backgroundColor: 'transparent',
+        padding: [10, 20, 10, 20],
       },
       xAxis: {
         type: 'category',
@@ -602,6 +634,7 @@ export class GraficoEnaComponent
         axisLabel: {
           rotate: 45,
           color: '#FFFFFF',
+          margin: 15,
         },
         axisLine: {
           lineStyle: {
@@ -610,15 +643,25 @@ export class GraficoEnaComponent
         },
         axisTick: {
           alignWithLabel: true,
+          length: 8,
         },
       },
-      yAxis: yAxes,
+      yAxis: yAxes.map((axis, index) => ({
+        ...axis,
+        nameGap: 50,
+        axisLabel: {
+          ...axis.axisLabel,
+          margin: 15,
+        },
+      })),
       dataZoom: [
         {
           type: 'slider',
           start: 0,
           end: 100,
           xAxisIndex: 0,
+          height: 30,
+          bottom: '60px',
         },
         {
           type: 'inside',
@@ -650,22 +693,26 @@ export class GraficoEnaComponent
       animation: true, // Enable animation for better visual feedback
     };
 
-    // After setting chart options, update chart size
-    if (this.chartInitialized) {
-      setTimeout(() => {
-        this.updateChartSize();
 
-        // If we have a chart instance, apply animation settings
-        if (this.chartInstance) {
-          this.chartInstance.setOption({
-            animation: true,
-            animationDuration: 500,
-            animationEasing: 'cubicOut',
-            animationDurationUpdate: 500,
-            animationEasingUpdate: 'cubicOut',
-          });
+    // Force chart update if already initialized
+    if (this.chartInitialized && this.chartInstance) {
+      setTimeout(() => {
+        try {
+          this.chartInstance.setOption(this.chartOptions, true);
+          this.chartInstance.resize();
+          
+          // Ensure loading overlay is hidden after chart update
+          this.isUpdating = false;
+        } catch (error) {
+          console.error('❌ Error updating chart:', error);
+          this.isUpdating = false;
         }
-      }, 100);
+      }, 50);
+    } else {
+      // If chart is not initialized yet, ensure loading state is cleared
+      setTimeout(() => {
+        this.isUpdating = false;  
+      }, 1000);
     }
   }
 
