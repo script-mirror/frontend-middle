@@ -1,4 +1,4 @@
-import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { MatCardModule } from '@angular/material/card';
@@ -8,8 +8,10 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { Router } from '@angular/router';
+import { TokenRefreshService } from '../../services/token-refresh.service';
 
 interface Commit {
   id: string;
@@ -31,6 +33,7 @@ interface Commit {
     MatTabsModule,
     MatDividerModule,
     MatChipsModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
@@ -67,6 +70,21 @@ export class HomeComponent implements OnInit {
   };
 
   private router = inject(Router);
+  private tokenRefreshService = inject(TokenRefreshService);
+  
+  // Signals for reactive state management
+  isRefreshing = signal(false);
+  tokenInfo = signal<any>(null);
+  
+  // Computed properties
+  tokenStatus = computed(() => {
+    const info = this.tokenInfo();
+    if (!info) return 'No token';
+    
+    if (info.isExpired) return 'Expired';
+    if (info.timeUntilExpiry < 300) return 'Expiring soon';
+    return 'Valid';
+  });
 
   constructor(
     private oidcSecurityService: OidcSecurityService,
@@ -74,6 +92,15 @@ export class HomeComponent implements OnInit {
     private http: HttpClient) {}
 
   ngOnInit() {
+    // Subscribe to token refresh service
+    this.tokenRefreshService.getTokenInfo().subscribe(info => {
+      this.tokenInfo.set(info);
+    });
+
+    this.tokenRefreshService.isRefreshInProgress().subscribe(isRefreshing => {
+      this.isRefreshing.set(isRefreshing);
+    });
+
     // Aqui você pode implementar a chamada para API que busca commits reais
     // this.loadCommits();
   }
@@ -108,6 +135,26 @@ export class HomeComponent implements OnInit {
         console.error('No access token available');
       }
     });
+  }
+
+  refreshTokenManually(): void {
+    this.tokenRefreshService.refreshToken().subscribe({
+      next: (success) => {
+        if (success) {
+          this.showToast('Token refreshed successfully', 'success');
+        } else {
+          this.showToast('Failed to refresh token', 'error');
+        }
+      },
+      error: (error) => {
+        console.error('Token refresh error:', error);
+        this.showToast('Error refreshing token', 'error');
+      }
+    });
+  }
+
+  getTokenTimeDisplay(): string {
+    return this.tokenRefreshService.formatTimeUntilExpiry();
   }
 
   private showToast(message: string, type: 'success' | 'error'): void {

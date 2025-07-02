@@ -324,23 +324,8 @@ export class GroupSelecaoMapasComponent implements OnInit {
       return;
     }
 
-    // Log current filter criteria for debugging
-    console.log('Filtering with criteria:', {
-      models: this.selectedModels,
-      rodadas: this.selectedCategorias.rodadasSelecionadas,
-      prioridades: this.selectedCategorias.prioridadesSelecionadas,
-      grupos: this.selectedCategorias.gruposSelecionados,
-      vieses: this.selectedCategorias.viesesSelecionados,
-      tiposMapas: this.selectedCategorias.tiposMapasSelecionados,
-      membros: this.selectedMembers,
-    });
-
-    console.log('Original mapas count:', this.originalMapas.length);
-    console.log('Sample original mapa:', this.originalMapas[0]);
-
     const filteredMapas = this.originalMapas.filter((mapa, index) => {
       // Model match - compare case-insensitively to avoid uppercase/lowercase issues
-      console.log(mapa)
       const modelMatch =
         this.selectedModels.length === 0 ||
         this.selectedModels.some(
@@ -406,7 +391,6 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
       // Log detailed info for first few items or failed matches
       if (index < 3 || !finalMatch) {
-        // console.log(`Mapa ${index} (${mapa.mapName}):`, {
         //   mapa: {
         //     modelo: mapa.modelo,
         //     rodada: mapa.rodada,
@@ -434,9 +418,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       return finalMatch;
     });
 
-    console.log('Filtered mapas count:', filteredMapas.length);
     if (filteredMapas.length === 0) {
-      console.log('⚠️ No mapas passed the filter! Check the filter conditions above.');
     }
 
     this.mapasResultadosGrouped = this.groupMapasByDate(filteredMapas);

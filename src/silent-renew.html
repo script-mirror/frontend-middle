@@ -10,11 +10,29 @@
   <body>
     <script>
       window.onload = function () {
-        /* The parent window hosts the Angular application */
-        var parent = window.parent;
-        /* Send the id_token information to the oidc message handler */
-        var event = new CustomEvent('oidc-silent-renew-message', { detail: window.location });
-        parent.dispatchEvent(event);
+        try {
+          let parent = window.parent;
+          
+          let event = new CustomEvent('oidc-silent-renew-message', { 
+            detail: window.location 
+          });
+          
+          parent.dispatchEvent(event);
+          
+          
+          setTimeout(function() {
+            if (window.parent !== window) {
+              parent.postMessage('silent-renew-success', window.location.origin);
+            }
+          }, 10000);
+          
+        } catch (error) {
+          
+          // Send error message to parent
+          if (window.parent !== window) {
+            window.parent.postMessage('silent-renew-error', window.location.origin);
+          }
+        }
       };
     </script>
   </body>
