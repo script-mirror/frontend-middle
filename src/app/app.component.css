@@ -449,14 +449,8 @@
 }
 
 /* Show inputs when they have actual date values */
-::ng-deep ngx-multiple-dates.has-value input,
-::ng-deep ngx-multiple-dates {
-  color: var(--text-primary) !important;
-  opacity: 1 !important;
-  font-size: inherit !important;
-}
 
-/* Targeted fix for ONLY the hidden input with 1/1/1 value */
+
 ::ng-deep .mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
 ::ng-deep .mat-datepicker-input[value*="Jan 01 0000"] {
   color: transparent !important;
