@@ -450,13 +450,21 @@
 
 /* Show inputs when they have actual date values */
 
-
-::ng-deep .mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
-::ng-deep .mat-datepicker-input[value*="Jan 01 0000"] {
+::ng-deep ngx-multiple-dates input {
   color: transparent !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  text-indent: -9999px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  width: 0 !important;
+  height: 0 !important;
   opacity: 0 !important;
-  font-size: 0 !important;
+  position: absolute !important;
+  left: -9999px !important;
 }
+
 
 /* Material Button Overrides */
 ::ng-deep .mat-mdc-button,
@@ -532,40 +540,40 @@
 }
 
 /* Material FAB Buttons - Neutral styling */
-::ng-deep .mat-mdc-fab,
-::ng-deep .mat-mdc-mini-fab {
+::ng-deep .mat-mdc-fab,:ng-deep .mat-mdc-mini-fab.mat-primary {
+::ng-deep .mat-mdc-mini-fab {  background-color: var(--contrast-dark) !important;
   background-color: var(--secondary-dark) !important;
   color: var(--text-secondary) !important;
   box-shadow: var(--shadow-medium) !important;
-}
-
+}:ng-deep .mat-mdc-fab.mat-accent,
+::ng-deep .mat-mdc-mini-fab.mat-accent {
 ::ng-deep .mat-mdc-fab:hover,
 ::ng-deep .mat-mdc-mini-fab:hover {
   background-color: var(--secondary-medium) !important;
   color: var(--text-primary) !important;
-  box-shadow: var(--shadow-heavy) !important;
-}
-
-::ng-deep .mat-mdc-fab.mat-primary,
-::ng-deep .mat-mdc-mini-fab.mat-primary {
-  background-color: var(--contrast-dark) !important;
-  color: var(--text-primary) !important;
-}
-
-::ng-deep .mat-mdc-fab.mat-accent,
-::ng-deep .mat-mdc-mini-fab.mat-accent {
-  background-color: var(--secondary-light) !important;
-  color: var(--text-primary) !important;
-}
-
-/* Material Icon Buttons - Neutral colors */
-::ng-deep .mat-mdc-icon-button {
-  color: var(--text-muted) !important;
-}
-
-::ng-deep .mat-mdc-icon-button:hover {
-  background-color: var(--hover-overlay) !important;
+  box-shadow: var(--shadow-heavy) !important;/* Material Icon Buttons - Neutral colors */
+  background-color: var(--secondary-dark) !important;
   color: var(--text-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+::ng-deep .mat-mdc-icon-button:hover {
+::ng-deep .mat-mdc-button-toggle:hover {  background-color: var(--hover-overlay) !important;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}  border: 1px solid var(--border-color) !important;::ng-deep .mat-mdc-button-toggle-group {}  color: var(--text-primary) !important;  background-color: var(--secondary-light) !important;::ng-deep .mat-mdc-button-toggle.mat-mdc-button-toggle-checked {}  color: var(--text-primary) !important;  background-color: var(--secondary-medium) !important;  color: var(--text-secondary) !important;
 }
 
 ::ng-deep .mat-mdc-icon-button[disabled] {
