@@ -387,22 +387,6 @@
   color: rgba(255, 255, 255, 0.6) !important;
 }
 
-/* Style for date picker fields */
-::ng-deep .ngx-multiple-dates {
-  color: var(--text-primary) !important;
-}
-
-::ng-deep .ngx-multiple-dates input {
-  color: var(--text-primary) !important;
-  background-color: transparent !important;
-}
-
-/* Fix for the date picker placeholder */
-::ng-deep .ngx-multiple-dates::placeholder {
-  color: var(--text-disabled) !important;
-  opacity: 1 !important;
-}
-
 /* Fix for all date picker text */
 ::ng-deep .mat-calendar {
   background-color: #242729 !important;
@@ -464,30 +448,9 @@
   color: var(--text-primary) !important;
 }
 
-/* Date picker input text visibility */
-::ng-deep .mat-datepicker-input {
-  color: var(--text-primary) !important;
-  opacity: 1 !important;
-  font-size: inherit !important;
-}
-
-/* Override previous hidden styles for normal date inputs */
-::ng-deep input.mat-datepicker-input:not([ng-reflect-value*="Jan 01 0000"]):not([value*="Jan 01 0000"]) {
-  color: var(--text-primary) !important;
-  opacity: 1 !important;
-  font-size: inherit !important;
-}
-
-/* Multiple dates component input visibility */
-::ng-deep ngx-multiple-dates input.mat-datepicker-input:not([ng-reflect-value*="Jan 01 0000"]) {
-  color: var(--text-primary) !important;
-  opacity: 1 !important;
-  font-size: inherit !important;
-}
-
 /* Show inputs when they have actual date values */
 ::ng-deep ngx-multiple-dates.has-value input,
-::ng-deep ngx-multiple-dates input[value]:not([value=""]):not([value*="Jan 01 0000"]) {
+::ng-deep ngx-multiple-dates {
   color: var(--text-primary) !important;
   opacity: 1 !important;
   font-size: inherit !important;
@@ -496,30 +459,6 @@
 /* Targeted fix for ONLY the hidden input with 1/1/1 value */
 ::ng-deep .mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
 ::ng-deep .mat-datepicker-input[value*="Jan 01 0000"] {
-  color: transparent !important;
-  opacity: 0 !important;
-  font-size: 0 !important;
-}
-
-/* Target ONLY the specific hidden input inside ngx-multiple-dates with default values */
-::ng-deep ngx-multiple-dates input.mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
-::ng-deep ngx-multiple-dates input.mat-datepicker-input[value*="Jan 01 0000"] {
-  color: transparent !important;
-  opacity: 0 !important;
-  font-size: 0 !important;
-}
-
-/* Hide ONLY inputs when no dates are selected AND they have default values */
-::ng-deep ngx-multiple-dates:not(.has-value) input[ng-reflect-value*="Jan 01 0000"],
-::ng-deep ngx-multiple-dates:not(.has-value) input[value*="Jan 01 0000"] {
-  color: transparent !important;
-  opacity: 0 !important;
-  font-size: 0 !important;
-}
-
-/* Target ONLY the specific chip input with default values */
-::ng-deep input.mat-mdc-chip-input.mat-datepicker-input[ng-reflect-value*="Jan 01 0000"],
-::ng-deep input.mat-mdc-chip-input.mat-datepicker-input[value*="Jan 01 0000"] {
   color: transparent !important;
   opacity: 0 !important;
   font-size: 0 !important;
