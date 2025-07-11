@@ -89,9 +89,7 @@ export interface dadosGrafico {
   graphColor: string;
 }
 
-
-
-interface MapaProcessado extends MapaInput { }
+interface MapaProcessado extends MapaInput {}
 
 @Component({
   selector: 'app-group-selecao-mapas',
@@ -216,9 +214,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
         this.isLoading = false;
 
         // Add timeout to check for results after metadata is processed
-        setTimeout(() => {
-
-        }, 0);
+        setTimeout(() => {}, 0);
       },
       error: (error) => {
         console.error('Erro ao buscar metadados:', error);
@@ -252,13 +248,11 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.tiposMapasDisponiveis =
       response.tiposMapasDisponiveis.map((tipo) => tipo.toUpperCase()) || [];
 
-
     // Create a completely new array for originalMapas
     this.originalMapas = [];
     if (response.mapasDisponiveis && response.mapasDisponiveis.length > 0) {
-      this.originalMapas = response.mapasDisponiveis
+      this.originalMapas = response.mapasDisponiveis;
     }
-
 
     // Create new groupings
     this.mapasResultadosGrouped = this.groupMapasByDate(this.originalMapas);
@@ -344,8 +338,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       const prioridadeMatch =
         this.selectedCategorias.prioridadesSelecionadas.length === 0 ||
         this.selectedCategorias.prioridadesSelecionadas.some(
-          (p: string) =>
-            p.toLowerCase() === (mapa.priority || '').toLowerCase()
+          (p: string) => p.toLowerCase() === (mapa.priority || '').toLowerCase()
         );
 
       // Grupo match - compare case-insensitively
@@ -355,12 +348,9 @@ export class GroupSelecaoMapasComponent implements OnInit {
           (grupo: string) =>
             grupo.toLowerCase() === (mapa.grupo || '').toLowerCase()
         );
-      
 
       // Viés match - Fix the comparison logic
-      const viesLabel = mapa.viez
-        ? 'Com remoção de viés'
-        : '';
+      const viesLabel = mapa.viez ? 'Com remoção de viés' : '';
       const viesMatch =
         this.selectedCategorias.viesesSelecionados.length === 0 ||
         this.selectedCategorias.viesesSelecionados.includes(viesLabel);
@@ -378,7 +368,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
             tipo.toLowerCase() === (mapa.mapType || '').toLowerCase()
         );
 
-      const finalMatch = (
+      const finalMatch =
         modelMatch &&
         rodadaMatch &&
         propagacaoMatch &&
@@ -386,8 +376,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
         grupoMatch &&
         viesMatch &&
         membroMatch &&
-        tipoMapaMatch
-      );
+        tipoMapaMatch;
 
       // Log detailed info for first few items or failed matches
       if (index < 3 || !finalMatch) {
@@ -445,8 +434,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
       const date = mapa.dataRodada
         ? mapa.dataRodada.split('T')[0] || mapa.dataRodada
         : 'unknown';
-      if (mapa.membro.toLowerCase() == 'ensemble' ||
-          Number(mapa.membro) == 0) {
+      if (mapa.membro.toLowerCase() == 'ensemble' || Number(mapa.membro) == 0) {
         if (!groupedObj[date]) {
           groupedObj[date] = { dataRodada: date, mapas: [] };
         }
@@ -524,7 +512,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.atualizarGrafico();
   }
 
-  clearSelections() {
+  clearAllSelections() {
     this.searchText = '';
     this.filteredMapasResultados = [];
     this.selectedModels = [];
@@ -617,6 +605,81 @@ export class GroupSelecaoMapasComponent implements OnInit {
       // Desativar loading após processar todos os mapas
       this.selectAllLoading = false;
     });
+  }
+
+  selectAllFilteredMaps(): void {
+    const allFilteredMapIds: string[] = [];
+
+    this.filteredMapasResultados.forEach((group) => {
+      group.mapas.forEach((mapa) => {
+        allFilteredMapIds.push(mapa.mapId);
+      });
+    });
+
+    if (allFilteredMapIds.length === 0) {
+      return;
+    }
+
+    // Merge with existing selections to avoid duplicates
+    const uniqueMapIds = [
+      ...new Set([...this.selectedMapsIDS, ...allFilteredMapIds]),
+    ];
+    this.selectedMapsIDS = uniqueMapIds;
+
+    // Ativar loading antes de buscar todos os mapas
+    this.selectAllLoading = true;
+
+    // Fetch only new maps that haven't been requested yet
+    const newMapIds = allFilteredMapIds.filter(
+      (id) => !this.mapasSolicitados.has(id)
+    );
+
+    if (newMapIds.length === 0) {
+      // All maps already fetched, just update
+      this.selectAllLoading = false;
+      this.atualizarGrafico();
+      return;
+    }
+
+    // Use Promise.all to ensure all new maps are fetched before updating
+    const fetchPromises = newMapIds.map((id) => {
+      this.mapasSolicitados.add(id);
+      return new Promise<void>((resolve) => {
+        this.mapasService.getMapById(id).subscribe(
+          (response: Map) => {
+            const responseComId = { ...response, _id: id };
+            const index = this.selectedMapValues.findIndex(
+              (valor) => valor._id === id
+            );
+            if (index === -1) {
+              this.selectedMapValues.push(responseComId);
+            } else {
+              this.selectedMapValues[index] = responseComId;
+            }
+            resolve();
+          },
+          (error) => {
+            console.error(`Error fetching map ${id}:`, error);
+            resolve();
+          }
+        );
+      });
+    });
+
+    // Wait for all maps to be fetched before updating UI
+    Promise.all(fetchPromises).then(() => {
+      this.mapasService.processAndUpdateMapAggregation(this.selectedMapValues);
+      this.atualizarGrafico();
+      this.selectAllLoading = false;
+    });
+  }
+
+  deselectAllMaps(): void {
+    this.selectedMapsIDS = [];
+    this.selectedMapValues = [];
+    this.mapasSolicitados.clear();
+    this.mapasService.processAndUpdateMapAggregation([]);
+    this.atualizarGrafico();
   }
 
   // Add these new functions to help with Angular change detection

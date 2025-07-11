@@ -159,6 +159,26 @@
         </mat-form-field>
       </div>
 
+      <!-- Action buttons inside dropdown -->
+      <div class="select-action-buttons">
+        <button 
+          mat-stroked-button 
+          color="primary" 
+          (click)="selectAllFilteredMaps(); $event.stopPropagation()"
+          [disabled]="!filteredMapasResultados || filteredMapasResultados.length === 0"
+          class="dropdown-action-btn">
+          Selecionar Todos
+        </button>
+        <button 
+          mat-stroked-button 
+          color="warn" 
+          (click)="deselectAllMaps(); $event.stopPropagation()"
+          [disabled]="selectedMapsIDS.length === 0"
+          class="dropdown-action-btn">
+          Desmarcar Todos
+        </button>
+      </div>
+
       <div style="color: #ffffff; margin-left:35px;" *ngIf="!filteredMapasResultados || filteredMapasResultados.length === 0" class="no-results-message">
         Nenhum resultado disponível para os critérios selecionados
       </div>
@@ -175,10 +195,7 @@
   </mat-form-field>
 
   <div class="filter-buttons-container">
-    <button mat-raised-button color="primary" (click)="selectAllMaps()">
-      TODOS
-    </button>
-    <button mat-raised-button color="primary" (click)="clearSelections()">
+    <button mat-raised-button color="primary" (click)="clearAllSelections()">
       LIMPAR
     </button>
   </div>

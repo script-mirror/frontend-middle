@@ -125,6 +125,58 @@ button.mat-mdc-raised-button {
   margin-bottom: 20px;
 }
 
+/* Dropdown Action Buttons */
+.select-action-buttons {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #333;
+  background-color: rgba(40, 40, 40, 0.9);
+}
+
+.dropdown-action-btn {
+  flex: 1;
+  font-size: 12px;
+  min-height: 32px;
+  background-color: #ffffff !important;
+  color: #333333 !important;
+  border: 1px solid #ffffff !important;
+}
+
+.dropdown-action-btn:hover {
+  background-color: #f5f5f5 !important;
+  color: #000000 !important;
+}
+
+.dropdown-action-btn:disabled {
+  opacity: 0.5;
+  background-color: #cccccc !important;
+  color: #666666 !important;
+  border-color: #cccccc !important;
+}
+
+.dropdown-action-btn.mat-stroked-button[color="primary"] {
+  background-color: #ffffff !important;
+  color: #1976d2 !important;
+  border-color: #1976d2 !important;
+}
+
+.dropdown-action-btn.mat-stroked-button[color="primary"]:hover {
+  background-color: #1976d2 !important;
+  color: #ffffff !important;
+}
+
+.dropdown-action-btn.mat-stroked-button[color="warn"] {
+  background-color: #ffffff !important;
+  color: #f44336 !important;
+  border-color: #f44336 !important;
+}
+
+.dropdown-action-btn.mat-stroked-button[color="warn"]:hover {
+  background-color: #f44336 !important;
+  color: #ffffff !important;
+}
+
 /* Responsive Design */
 @media screen and (max-width: 1200px) {
   .filtersBox {
