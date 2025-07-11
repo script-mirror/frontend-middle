@@ -6,9 +6,6 @@
           (mapasSelecionados)="defineMapasEscolhidos($event)"
           *ngIf="showMapComponent"
         ></app-group-selecao-mapas>
-        <app-group-selecao-rain-mapas
-          *ngIf="!showMapComponent"
-        ></app-group-selecao-rain-mapas>
       </div>
     </div>
   </div>
@@ -30,14 +27,6 @@
           aria-label="Change filter icon button"
           (click)="toggleComponents()"
           matTooltip="Alternar modo de seleção"
-          matTooltipPosition="above"
-        >
-          <mat-icon>change_circle</mat-icon>
-        </button>
-        <button 
-          mat-mini-fab 
-          aria-label="Favorite icon button"
-          matTooltip="Favoritar parâmetros"
           matTooltipPosition="above"
         >
           <mat-icon>favorite</mat-icon>
@@ -140,14 +129,14 @@
                 <h3>{{ chartData.agrupamentoValor }}</h3>
               </div>
               <div class="chart-content">
-                <app-grafico-ena [dadosGrafico]="chartData.dadosGrafico"></app-grafico-ena>
+                <app-grafico-box [dadosGrafico]="chartData.dadosGrafico"></app-grafico-box>
               </div>
             </div>
           </div>
           
           <!-- Single chart template (fallback) -->
           <ng-template #singleChart>
-            <app-grafico-ena [dadosGrafico]="dadosGraficoAtual"></app-grafico-ena>
+            <app-grafico-box [dadosGrafico]="dadosGraficoAtual"></app-grafico-box>
           </ng-template>
         </div>
         <div

@@ -224,17 +224,18 @@ export class GroupSelecaoMapasComponent implements OnInit {
   }
 
   fillSelects(response: MetadadosDisponiveisResponse) {
+    // Todos os metadados necessários dos modelos das datas selecionadas
     this.modelosDisponiveis = response.modelosDisponiveis || [];
 
-    // Separa os modelos em observados e previsões
+    // Dados para o select "Modelos" e "Categorias"
     this.modelosObservados = this.modelosDisponiveis.filter((modelo) =>
       ['ACOMPH', 'CHUVA-GPM'].includes(modelo.toUpperCase())
     );
-
     this.modelosPrevisao = this.modelosDisponiveis.filter(
       (modelo) => !['ACOMPH', 'CHUVA-GPM'].includes(modelo.toUpperCase())
     );
 
+    // Dados para os selects "Modelos"
     this.rodadasDisponiveis = response.rodadasDisponiveis || [];
     this.prioridadesDisponiveis =
       response.prioridadesDisponiveis
@@ -248,19 +249,18 @@ export class GroupSelecaoMapasComponent implements OnInit {
     this.tiposMapasDisponiveis =
       response.tiposMapasDisponiveis.map((tipo) => tipo.toUpperCase()) || [];
 
-    // Create a completely new array for originalMapas
     this.originalMapas = [];
     if (response.mapasDisponiveis && response.mapasDisponiveis.length > 0) {
       this.originalMapas = response.mapasDisponiveis;
     }
 
-    // Create new groupings
-    this.mapasResultadosGrouped = this.groupMapasByDate(this.originalMapas);
+    // Aplicar filtros existentes ou mostrar todos se não há filtros
+    this.fillMapasDisponiveis();
 
-    // Ensure a new reference is created for Angular change detection
-    this.filteredMapasResultados = JSON.parse(
-      JSON.stringify(this.mapasResultadosGrouped)
-    );
+    // Aplicar filtro de busca se existir
+    if (this.searchText) {
+      this.filterResults(this.searchText);
+    }
   }
 
   onModelsChange(event: any) {
@@ -315,6 +315,23 @@ export class GroupSelecaoMapasComponent implements OnInit {
     if (!this.originalMapas?.length) {
       this.mapasResultadosGrouped = [];
       this.filteredMapasResultados = [];
+      return;
+    }
+
+    const hasFilters =
+      this.selectedModels.length > 0 ||
+      this.selectedCategorias.rodadasSelecionadas.length > 0 ||
+      this.selectedCategorias.prioridadesSelecionadas.length > 0 ||
+      this.selectedCategorias.gruposSelecionados.length > 0 ||
+      this.selectedCategorias.viesesSelecionados.length > 0 ||
+      this.selectedCategorias.tiposMapasSelecionados.length > 0 ||
+      this.selectedMembers.length > 0;
+
+    if (!hasFilters) {
+      this.mapasResultadosGrouped = this.groupMapasByDate(this.originalMapas);
+      this.filteredMapasResultados = JSON.parse(
+        JSON.stringify(this.mapasResultadosGrouped)
+      );
       return;
     }
 
@@ -407,20 +424,10 @@ export class GroupSelecaoMapasComponent implements OnInit {
       return finalMatch;
     });
 
-    if (filteredMapas.length === 0) {
-    }
-
     this.mapasResultadosGrouped = this.groupMapasByDate(filteredMapas);
-
-    // Create completely new reference for Angular change detection
     this.filteredMapasResultados = JSON.parse(
       JSON.stringify(this.mapasResultadosGrouped)
     );
-
-    // Apply search filter if there's active search text
-    if (this.searchText) {
-      this.filterResults(this.searchText);
-    }
   }
 
   groupMapasByDate(mapas: MapaInput[]): MapaResultadoGroup[] {

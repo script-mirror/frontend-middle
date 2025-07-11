@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GraficoEnaComponent } from './grafico-ena.component';
+import { GraficoEnaComponent } from './grafico-box.component';
 
 describe('GraficoEnaComponent', () => {
   let component: GraficoEnaComponent;
@@ -8,9 +8,8 @@ describe('GraficoEnaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GraficoEnaComponent]
-    })
-    .compileComponents();
+      imports: [GraficoEnaComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(GraficoEnaComponent);
     component = fixture.componentInstance;

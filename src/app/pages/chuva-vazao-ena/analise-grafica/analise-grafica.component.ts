@@ -17,9 +17,8 @@ import {
   transition,
 } from '@angular/animations';
 import { GroupSelecaoMapasComponent } from '../components/group-selecao-mapas/group-selecao-mapas.component';
-import { GraficoEnaComponent } from '../components/grafico-ena/grafico-ena.component';
+import { GraficoBoxComponent } from '../components/grafico-box/grafico-box.component';
 import { GroupFilterMapasComponent } from '../components/group-filter-mapas/group-filter-mapas.component';
-import { GroupSelecaoRainMapasComponent } from '../components/group-selecao-rain-mapas/group-selecao-rain-mapas.component';
 import { MaterialModule } from '../../../modules/material.module';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { NgxEchartsModule } from 'ngx-echarts';
@@ -33,9 +32,8 @@ import { Map } from '../../../services/ENA/mapas.service';
     CommonModule,
     MatIconModule,
     GroupSelecaoMapasComponent,
-    GraficoEnaComponent,
+    GraficoBoxComponent,
     GroupFilterMapasComponent,
-    GroupSelecaoRainMapasComponent,
     MaterialModule,
     MatExpansionModule,
     NgxEchartsModule,

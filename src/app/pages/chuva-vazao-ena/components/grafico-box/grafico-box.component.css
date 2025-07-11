@@ -1,5 +1,3 @@
-
-
 /* Chart Container */
 .echart {
   width: 100%;
@@ -39,13 +37,14 @@ button {
 /* Graphic Container - Fixed for multiple charts */
 .grafico-container {
   width: 100%;
-  height: auto; /* Changed from 100% to auto */
+  height: 400px; /* Fixed height to match chart height */
   min-height: 300px; /* Ensure minimum height */
   position: relative;
   padding: 10px; /* Add padding for spacing */
   margin: 10px 0; /* Add vertical margin */
   transition: opacity 0.3s ease-in-out;
-  display: block; /* Changed from default to block */
+  display: flex; /* Changed to flex for proper centering */
+  flex-direction: column;
   flex-shrink: 0; /* Prevent shrinking in flex container */
   box-sizing: border-box; /* Include padding in size calculations */
 }
@@ -96,14 +95,16 @@ button {
 
 /* No Data State */
 .no-data-message {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
   text-align: center;
   color: var(--text-muted);
   font-weight: 100;
   font-family: 'Roboto', sans-serif;
+  flex: 1; /* Take full available space */
 }
 
 .no-data-message h3 {

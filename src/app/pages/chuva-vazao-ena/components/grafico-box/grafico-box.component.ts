@@ -25,7 +25,7 @@ import type {
 } from '../../../../services/ENA/mapas.service';
 
 @Component({
-  selector: 'app-grafico-ena',
+  selector: 'app-grafico-box',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -34,11 +34,11 @@ import type {
     NgxEchartsModule,
     MaterialModule,
   ],
-  templateUrl: './grafico-ena.component.html',
-  styleUrl: './grafico-ena.component.css',
+  templateUrl: './grafico-box.component.html',
+  styleUrl: './grafico-box.component.css',
   providers: [provideEcharts()],
 })
-export class GraficoEnaComponent
+export class GraficoBoxComponent
   implements OnInit, OnChanges, AfterViewInit, OnDestroy
 {
   @Input() dadosGrafico: Map[] = [];
@@ -101,7 +101,6 @@ export class GraficoEnaComponent
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['dadosGrafico']) {
-      
       // Check if data has actually changed
       if (this.hasDataChanged(this.previousData, this.dadosGrafico)) {
         // Trigger the update animation
@@ -137,7 +136,6 @@ export class GraficoEnaComponent
   onChartInit(event: any) {
     this.chartInstance = event;
     this.chartInitialized = true;
-
 
     // Enable transition animation in the chart
     this.chartInstance.setOption({
@@ -208,10 +206,11 @@ export class GraficoEnaComponent
       if (container) {
         // Get the actual container dimensions
         const containerRect = container.getBoundingClientRect();
-        const parentElement = container.closest('.chart-container') || 
-                             container.closest('.boxGraphicContent') ||
-                             container.parentElement;
-        
+        const parentElement =
+          container.closest('.chart-container') ||
+          container.closest('.boxGraphicContent') ||
+          container.parentElement;
+
         if (parentElement) {
           const parentRect = parentElement.getBoundingClientRect();
           const width = Math.max(parentRect.width - 32, 400); // Account for padding
@@ -254,7 +253,6 @@ export class GraficoEnaComponent
   }
 
   private atualizarGrafico() {
-
     if (!this.dadosGrafico || this.dadosGrafico.length === 0) {
       this.chartOptions = {};
       return;
@@ -341,31 +339,39 @@ export class GraficoEnaComponent
     const series = this.dadosGrafico.map((serie, index) => {
       const serieData = datas.map((data) => {
         let value = null;
-        
+
         // Search through all data items for this serie
         if (serie.data && Array.isArray(serie.data)) {
           for (const item of serie.data) {
             if (item.valoresMapa && Array.isArray(item.valoresMapa)) {
-              const valorMapa = item.valoresMapa.find((v: ValorMapa) => 
-                v.dataReferente && v.dataReferente.toString().split('T')[0] === data
+              const valorMapa = item.valoresMapa.find(
+                (v: ValorMapa) =>
+                  v.dataReferente &&
+                  v.dataReferente.toString().split('T')[0] === data
               );
-              if (valorMapa && valorMapa.valor !== undefined && valorMapa.valor !== null) {
+              if (
+                valorMapa &&
+                valorMapa.valor !== undefined &&
+                valorMapa.valor !== null
+              ) {
                 value = Number(valorMapa.valor);
                 break;
               }
             }
           }
         }
-        
+
         return value;
       });
 
-
       return {
         name: serie.mapName,
-        type: this.defaultTypeByMapType.get(serie.mapType?.toLowerCase() || '') || 'line',
+        type:
+          this.defaultTypeByMapType.get(serie.mapType?.toLowerCase() || '') ||
+          'line',
         yAxisIndex: unidadeToIndex.get(serie.measuringUnit),
-        color: serie.color || this.defaultColors[index % this.defaultColors.length],
+        color:
+          serie.color || this.defaultColors[index % this.defaultColors.length],
         graphType: serie.graphType,
         data: serieData,
       };
@@ -693,14 +699,13 @@ export class GraficoEnaComponent
       animation: true, // Enable animation for better visual feedback
     };
 
-
     // Force chart update if already initialized
     if (this.chartInitialized && this.chartInstance) {
       setTimeout(() => {
         try {
           this.chartInstance.setOption(this.chartOptions, true);
           this.chartInstance.resize();
-          
+
           // Ensure loading overlay is hidden after chart update
           this.isUpdating = false;
         } catch (error) {
@@ -711,7 +716,7 @@ export class GraficoEnaComponent
     } else {
       // If chart is not initialized yet, ensure loading state is cleared
       setTimeout(() => {
-        this.isUpdating = false;  
+        this.isUpdating = false;
       }, 1000);
     }
   }
