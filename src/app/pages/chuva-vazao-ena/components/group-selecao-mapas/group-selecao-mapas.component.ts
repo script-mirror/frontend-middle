@@ -441,13 +441,12 @@ export class GroupSelecaoMapasComponent implements OnInit {
       const date = mapa.dataRodada
         ? mapa.dataRodada.split('T')[0] || mapa.dataRodada
         : 'unknown';
-      if (mapa.membro.toLowerCase() == 'ensemble' || Number(mapa.membro) == 0) {
-        if (!groupedObj[date]) {
-          groupedObj[date] = { dataRodada: date, mapas: [] };
-        }
 
-        groupedObj[date].mapas.push(mapa);
+      if (!groupedObj[date]) {
+        groupedObj[date] = { dataRodada: date, mapas: [] };
       }
+
+      groupedObj[date].mapas.push(mapa);
     });
 
     const result = Object.values(groupedObj);
