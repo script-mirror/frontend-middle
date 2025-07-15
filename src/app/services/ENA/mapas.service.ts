@@ -183,7 +183,7 @@ export class MapasService extends Service {
     this.agrupamentosSubject.next(agrupamentosUnicos);
   }
 
-  findAllMetadataByDataRodada(
+  findModelFiltersAndMaps(
     datasEscolhidas: string[]
   ): Observable<ModelMetadata> {
     const params = datasEscolhidas

@@ -208,7 +208,7 @@ export class GroupSelecaoMapasComponent implements OnInit {
 
     this.isLoading = true;
 
-    this.mapasService.findAllMetadataByDataRodada(formattedDates).subscribe({
+    this.mapasService.findModelFiltersAndMaps(formattedDates).subscribe({
       next: (response) => {
         this.fillSelects(response);
         this.isLoading = false;
