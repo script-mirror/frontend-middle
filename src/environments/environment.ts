@@ -1,7 +1,7 @@
 export const environment = {
   production: true,
   apiUrl: 'https://tradingenergiarz.com/backend/api',
-  apiWebhookSintegre: 'https://tradingenergiarz.com/new-webhook/api',
+  apiWebhookSintegre: 'https://tradingenergiarz.com/webhook/api',
   auth: {
     authority:
       'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_rUKQfGd2H',
