@@ -24,3 +24,45 @@
   height: 0;
   background: transparent;
 }
+
+/* Estilos globais para o modal de autenticação do Swagger */
+.swagger-auth-dialog .mat-mdc-dialog-container {
+  --mdc-dialog-container-color: #2d2d2d;
+  border-radius: 8px;
+}
+
+.swagger-auth-dialog .mat-mdc-dialog-title {
+  color: #ffffff !important;
+}
+
+.swagger-auth-dialog .mat-mdc-dialog-content {
+  color: #ffffff !important;
+}
+
+.swagger-auth-dialog .mat-mdc-dialog-content p {
+  color: #ffffff !important;
+}
+
+.swagger-auth-dialog .mat-mdc-form-field {
+  --mdc-outlined-text-field-label-text-color: #ffffff;
+  --mdc-outlined-text-field-input-text-color: #ffffff;
+  --mdc-outlined-text-field-outline-color: #666666;
+  --mdc-outlined-text-field-hover-outline-color: #888888;
+  --mdc-outlined-text-field-focus-outline-color: #1976d2;
+}
+
+.swagger-auth-dialog .mat-mdc-form-field .mat-mdc-floating-label {
+  color: #ffffff !important;
+}
+
+.swagger-auth-dialog .mat-mdc-form-field.mat-focused .mat-mdc-form-field-focus-overlay {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.swagger-auth-dialog .mat-mdc-input-element {
+  color: #ffffff !important;
+}
+
+.swagger-auth-dialog .error-message {
+  color: #f44336 !important;
+}

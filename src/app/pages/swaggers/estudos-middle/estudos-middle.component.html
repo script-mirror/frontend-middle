@@ -1,9 +1,26 @@
 <div class="container">
-  <div class="swagger-container">
-    <iframe 
-      [src]="swaggerUrl" 
-      title="Estudos Middle Swagger Documentation"
-      class="swagger-iframe">
-    </iframe>
-  </div>
+  @if (isAuthenticated()) {
+    <div class="header">
+      <h2>{{ title }}</h2>
+      <button mat-icon-button (click)="logout()" title="Sair">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+    
+    <div class="swagger-container">
+      <iframe 
+        [src]="swaggerUrl" 
+        title="Estudos Middle Swagger Documentation"
+        class="swagger-iframe">
+      </iframe>
+    </div>
+  } @else {
+    <div class="loading-container">
+      <mat-card>
+        <mat-card-content>
+          <p>Carregando autenticação...</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
 </div>
