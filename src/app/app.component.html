@@ -63,6 +63,37 @@
           ><p style="color: white">Webhook Timeline</p></a
         >
       </div>
+      
+      <!-- Swagger Dropdown Menu -->
+      <div class="boxBtnNav swagger-menu" [class.active]="isSwaggerRoute()">
+        <div class="swagger-header" (click)="toggleSwaggerMenu()">
+          <mat-icon class="iconNav">api</mat-icon>
+          <p style="color: white; margin: 0; padding: 8px; flex: 1;">Swagger</p>
+          <mat-icon class="dropdown-icon" [class.expanded]="swaggerMenuExpanded">
+            expand_more
+          </mat-icon>
+        </div>
+        <div class="swagger-submenu" [class.expanded]="swaggerMenuExpanded">
+          <div class="boxBtnNav submenu-item" [class.active]="isCurrentRoute('/swagger/api-middle')">
+            <mat-icon class="iconNav submenu-icon">description</mat-icon>
+            <a mat-list-item (click)="navigateTo('/swagger/api-middle')">
+              <p style="color: white">API Middle</p>
+            </a>
+          </div>
+          <div class="boxBtnNav submenu-item" [class.active]="isCurrentRoute('/swagger/back-middle')">
+            <mat-icon class="iconNav submenu-icon">storage</mat-icon>
+            <a mat-list-item (click)="navigateTo('/swagger/back-middle')">
+              <p style="color: white">Back Middle</p>
+            </a>
+          </div>
+          <div class="boxBtnNav submenu-item" [class.active]="isCurrentRoute('/swagger/estudos-middle')">
+            <mat-icon class="iconNav submenu-icon">analytics</mat-icon>
+            <a mat-list-item (click)="navigateTo('/swagger/estudos-middle')">
+              <p style="color: white">Estudos Middle</p>
+            </a>
+          </div>
+        </div>
+      </div>
     </mat-nav-list>
   </mat-sidenav>
   <mat-sidenav-content>

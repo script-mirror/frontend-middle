@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
+import { MatExpansionModule } from '@angular/material/expansion';
 import {
   EventTypes,
   OidcSecurityService,
@@ -27,6 +28,7 @@ import { MatTabsModule } from '@angular/material/tabs';
     MatButtonModule,
     MatSidenavModule,
     MatListModule,
+    MatExpansionModule,
     HttpClientModule,
     NgIf,
     MatTabsModule, // Add this import here
@@ -37,6 +39,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 export class AppComponent implements OnInit {
   title = 'raizen-power-trading-front-angular-middle';
   isAuthenticated = false;
+  swaggerMenuExpanded = false;
 
   constructor(
     private router: Router,
@@ -101,5 +104,13 @@ export class AppComponent implements OnInit {
 
   isCurrentRoute(route: string): boolean {
     return this.router.url === route;
+  }
+
+  toggleSwaggerMenu() {
+    this.swaggerMenuExpanded = !this.swaggerMenuExpanded;
+  }
+
+  isSwaggerRoute(): boolean {
+    return this.router.url.startsWith('/swagger');
   }
 }
