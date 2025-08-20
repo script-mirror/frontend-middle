@@ -345,27 +345,59 @@ export class WebhookSintegreComponent implements OnInit {
 
   formatDate(dateString: string): string {
     if (!dateString) return '';
-    
+
     const date = new Date(dateString);
     if (isNaN(date.getTime())) return dateString; // Return original if invalid date
-    
+
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear().toString().slice(-2);
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
-    
+
     return `${day}/${month}/${year} ${hours}:${minutes}`;
   }
 
   formatPeriodicidade(periodicidadeString: string): string {
     if (!periodicidadeString) return '';
-    
+
     // Check if it's already in date format (contains 'T')
     if (periodicidadeString.includes('T')) {
       return this.formatDate(periodicidadeString);
     }
-    
+
     return periodicidadeString; // Return as-is if not a date
+  }
+
+  copyWebhookJson(webhook: WebhookSintegre): void {
+    const webhookData = {
+      dataProduto: webhook.dataProduto,
+      filename: webhook.filename,
+      macroProcesso: webhook.macroProcesso,
+      nome: webhook.nome,
+      periodicidade: webhook.periodicidade,
+      periodicidadeFinal: webhook.periodicidadeFinal,
+      processo: webhook.processo,
+      s3Key: webhook.s3Key,
+      url: webhook.url,
+      webhookId: webhook.id,
+    };
+
+    navigator.clipboard
+      .writeText(JSON.stringify(webhookData, null, 2))
+      .then(() => {
+        this.snackBar.open('Webhook JSON copied to clipboard', 'Close', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom',
+        });
+      })
+      .catch(() => {
+        this.snackBar.open('Failed to copy webhook JSON', 'Close', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom',
+        });
+      });
   }
 }

@@ -335,6 +335,7 @@
                 downloadingIds.has(element.id)
               "
               matTooltip="Download File"
+              aria-label="Download File"
             >
               <mat-icon>
                 {{
@@ -351,6 +352,7 @@
                 retryingDownloadIds.has(element.id)
               "
               matTooltip="Retry Download"
+              aria-label="Retry Download"
             >
               <mat-icon>
                 {{ retryingDownloadIds.has(element.id) ? "sync" : "replay" }}
@@ -365,10 +367,20 @@
                 reprocessingIds.has(element.id)
               "
               matTooltip="Reprocess Webhook"
+              aria-label="Reprocess Webhook"
             >
               <mat-icon>
                 {{ reprocessingIds.has(element.id) ? "sync" : "refresh" }}
               </mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="primary"
+              (click)="copyWebhookJson(element)"
+              matTooltip="Copy Webhook JSON"
+              aria-label="Copy Webhook JSON"
+            >
+              <mat-icon>content_copy</mat-icon>
             </button>
           </td>
         </ng-container>
