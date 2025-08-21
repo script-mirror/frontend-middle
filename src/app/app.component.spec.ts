@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AppComponent } from '../../../raizen-power-trading-front-middle/src/app/app.component';
+import { AppComponent } from '../../../frontend-middle/src/app/app.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -14,16 +14,16 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'raizen-power-trading-front-angular-middle' title`, () => {
+  it(`should have the 'frontend-middle' title`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('raizen-power-trading-front-angular-middle');
+    expect(app.title).toEqual('frontend-middle');
   });
 
   it('should render title', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, raizen-power-trading-front-angular-middle');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend-middle');
   });
 });
