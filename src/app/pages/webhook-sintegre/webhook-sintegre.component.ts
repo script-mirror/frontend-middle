@@ -370,9 +370,14 @@ export class WebhookSintegreComponent implements OnInit {
   }
 
   copyWebhookJson(webhook: WebhookSintegre): void {
+    // Extrair o filename do s3Key
+    const filename = webhook.s3Key
+      ? webhook.s3Key.split('_').slice(1).join('_') // Pega tudo após o primeiro underscore
+      : webhook.filename; // Fallback para o filename original se disponível
+
     const webhookData = {
       dataProduto: webhook.dataProduto,
-      filename: webhook.filename,
+      filename: filename,
       macroProcesso: webhook.macroProcesso,
       nome: webhook.nome,
       periodicidade: webhook.periodicidade,
