@@ -37,7 +37,7 @@ import { MatTabsModule } from '@angular/material/tabs';
   styleUrl: './app.component.css',
 })
 export class AppComponent implements OnInit {
-  title = 'raizen-power-trading-front-angular-middle';
+  title = 'frontend-middle';
   isAuthenticated = false;
   swaggerMenuExpanded = false;
 

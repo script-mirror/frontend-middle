@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "raizen-power-trading-front-angular-middle": {
+    "frontend-middle": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -13,7 +13,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/raizen-power-trading-front-angular-middle",
+            "outputPath": "dist/frontend-middle",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -85,13 +85,13 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "raizen-power-trading-front-angular-middle:build:production"
+              "buildTarget": "frontend-middle:build:production"
             },
             "production-debug": {
-              "buildTarget": "raizen-power-trading-front-angular-middle:build:production-debug"
+              "buildTarget": "frontend-middle:build:production-debug"
             },
             "development": {
-              "buildTarget": "raizen-power-trading-front-angular-middle:build:development"
+              "buildTarget": "frontend-middle:build:development"
             }
           },
           "defaultConfiguration": "development"
