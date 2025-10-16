@@ -1,0 +1,59 @@
+services:
+  frontend-middle:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: frontend-middle-prod
+    ports:
+      - "6010:80"
+      - "443:443"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - frontend-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend-middle.rule=Host(`0.0.0.0`) || Host(`localhost`)"
+      - "traefik.http.services.frontend-middle.loadbalancer.server.port=80"
+    volumes:
+      - ./logs:/var/log/nginx
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.1'
+          memory: 128M
+
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx-proxy.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend-middle
+    networks:
+      - frontend-network
+    restart: unless-stopped
+    profiles:
+      - proxy  # Ativar apenas quando necessário
+
+networks:
+  frontend-network:
+    driver: bridge
+    name: frontend-middle-network
+
+volumes:
+  logs:
+    driver: local
